@@ -7,7 +7,9 @@ const { handleRequest, agentManifest } = require('./mcp-server');
 process.env.FOXDESK_BASE_URL = process.env.FOXDESK_BASE_URL || 'https://foxdesk.invalid';
 
 async function call(id, method, params = {}) {
-  return handleRequest({ jsonrpc: '2.0', id, method, params });
+  const response = await handleRequest({ jsonrpc: '2.0', id, method, params });
+  assert(response, `Missing JSON-RPC response for ${method}`);
+  return response;
 }
 
 (async () => {

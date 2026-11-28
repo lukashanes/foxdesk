@@ -68,7 +68,6 @@ document.addEventListener('keydown', function (event) {
 
 function setSidebarCompact(isCompact, persist) {
     var sidebar = document.getElementById('sidebar');
-    var mainContent = document.getElementById('main-content');
     var button = document.getElementById('sidebar-collapse-btn');
     var shouldCompact = !!isCompact && window.innerWidth >= 1025;
     var compactWidth = '76px';

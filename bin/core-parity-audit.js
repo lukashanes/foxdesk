@@ -18,7 +18,8 @@ function readJson(filePath) {
   try {
     return JSON.parse(fs.readFileSync(filePath, 'utf8'));
   } catch (error) {
-    errors.push(`Cannot read JSON ${filePath}: ${error.message}`);
+    const message = error instanceof Error ? error.message : String(error);
+    errors.push(`Cannot read JSON ${filePath}: ${message}`);
     return null;
   }
 }
@@ -66,8 +67,8 @@ function walkFiles(baseRoot, relativeRoot) {
 
   const files = [];
   const pending = [absoluteRoot];
-  while (pending.length > 0) {
-    const current = pending.pop();
+  let current;
+  while ((current = pending.pop()) !== undefined) {
     for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
       const full = path.join(current, entry.name);
       if (entry.isDirectory()) {

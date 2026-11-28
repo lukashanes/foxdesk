@@ -69,6 +69,7 @@ function main() {
 try {
   main();
 } catch (error) {
-  process.stderr.write(`Release manifest failed: ${error.message}\n`);
+  const message = error instanceof Error ? error.message : String(error);
+  process.stderr.write(`Release manifest failed: ${message}\n`);
   process.exit(1);
 }

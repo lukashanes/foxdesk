@@ -4,22 +4,10 @@
     var features = window.FoxDeskTicketDetailFeatures = window.FoxDeskTicketDetailFeatures || {};
     features.timer = function (runtime) {
     var config = runtime.config;
-    var labels = runtime.labels;
     var icons = runtime.icons;
-    var ticketId = runtime.ticketId;
     var csrfToken = runtime.csrfToken;
     var t = runtime.t;
-    var escapeHtml = runtime.escapeHtml;
     var showToast = runtime.showToast;
-    var showUndoToast = runtime.showUndoToast;
-    var fadeRemove = runtime.fadeRemove;
-    var fillTemplate = runtime.fillTemplate;
-    var quillFieldValue = runtime.quillFieldValue;
-    var loadQuillContent = runtime.loadQuillContent;
-    var formatDateInput = runtime.formatDateInput;
-    var formatTimeInput = runtime.formatTimeInput;
-    var formatDateTimeLocal = runtime.formatDateTimeLocal;
-    var pad2 = runtime.pad2;
 
     function initTimer() {
         var controls = document.getElementById('timer-controls');

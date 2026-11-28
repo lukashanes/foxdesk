@@ -410,19 +410,12 @@ document.addEventListener('click', function(event) {
 /* =============================
    Sidebar Timer Widget Updater
    (polls API every 30s to sync sidebar timers)
-   Note: All user-provided text is escaped via textContent (escHtml helper)
-   to prevent XSS. The buildTimerRow function uses DOM methods for safe rendering.
+   The buildTimerRow function renders user-provided text with textContent.
    ============================= */
 
 (function() {
     var cfg = window.appConfig || {};
     if (!cfg.isStaff) return;
-
-    function escHtml(s) {
-        var d = document.createElement('div');
-        d.textContent = s || '';
-        return d.innerHTML;
-    }
 
     function buildTimerUrl(t) {
         if (t.ticket_hash) return 'index.php?page=ticket&t=' + encodeURIComponent(t.ticket_hash);

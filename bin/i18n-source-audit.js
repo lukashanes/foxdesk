@@ -55,8 +55,7 @@ for (const rule of allowlist.css || []) {
   let allowedCount = 0;
   while ((block = blockPattern.exec(css))) {
     cssPropertyPattern.lastIndex = 0;
-    let declaration;
-    while ((declaration = cssPropertyPattern.exec(block[2]))) {
+    while (cssPropertyPattern.test(block[2])) {
       if (!block[1].includes(rule.selectorIncludes)) {
         fail(`${rule.file}: physical declaration outside documented selector allowlist: ${block[1].trim()}`);
       } else {

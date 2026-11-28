@@ -3,7 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { URL, URLSearchParams } = require('url');
+const { URL } = require('url');
 
 const SCRIPT_DIR = __dirname;
 const DEFAULT_ENV_FILE = path.join(SCRIPT_DIR, '.env');

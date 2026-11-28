@@ -3,7 +3,7 @@
     var totalAmountEl = document.getElementById('detail-billable-amount');
     if (!rows.length || !totalAmountEl) return;
 
-    var surface = document.querySelector('[data-app-contract-surface="reporting-review"]');
+    var surface = /** @type {HTMLElement | null} */ (document.querySelector('[data-app-contract-surface="reporting-review"]'));
     var currency = surface && surface.dataset.reportCurrency ? surface.dataset.reportCurrency : 'CZK';
 
     function numberValue(value) {
@@ -30,29 +30,32 @@
         var form = document.getElementById('bulk-billing-form');
         if (!check || !check.checked || !form) return null;
 
-        var action = form.querySelector('[name="bulk_action"]');
+        var action = /** @type {HTMLSelectElement | null} */ (form.querySelector('[name="bulk_action"]'));
         var selectedAction = action ? action.value : 'set_rate';
-        var value = null;
         if (selectedAction === 'set_rate') {
-            value = numberValue(form.querySelector('[name="bulk_rate"]')?.value);
+            const input = /** @type {HTMLInputElement | null} */ (form.querySelector('[name="bulk_rate"]'));
+            const value = numberValue(input?.value);
             if (value === null) return null;
             return { rate: value, amount: billableMinutes > 0 ? (billableMinutes / 60) * value : 0 };
         }
         if (selectedAction === 'discount_percent') {
-            value = numberValue(form.querySelector('[name="bulk_discount_percent"]')?.value);
+            const input = /** @type {HTMLInputElement | null} */ (form.querySelector('[name="bulk_discount_percent"]'));
+            const value = numberValue(input?.value);
             if (value === null) return null;
             var discountedRate = originalRate * (1 - Math.min(Math.max(value, 0), 100) / 100);
             return { rate: discountedRate, amount: billableMinutes > 0 ? (billableMinutes / 60) * discountedRate : 0 };
         }
         if (selectedAction === 'discount_amount') {
-            value = numberValue(form.querySelector('[name="bulk_discount_amount"]')?.value);
+            const input = /** @type {HTMLInputElement | null} */ (form.querySelector('[name="bulk_discount_amount"]'));
+            const value = numberValue(input?.value);
             if (value === null) return null;
             var discountedAmount = Math.max(0, (billableMinutes > 0 ? (billableMinutes / 60) * originalRate : 0) - Math.max(0, value));
             var discountedAmountRate = billableMinutes > 0 ? discountedAmount / (billableMinutes / 60) : 0;
             return { rate: discountedAmountRate, amount: discountedAmount };
         }
         if (selectedAction === 'target_total') {
-            value = numberValue(form.querySelector('[name="bulk_target_total"]')?.value);
+            const input = /** @type {HTMLInputElement | null} */ (form.querySelector('[name="bulk_target_total"]'));
+            const value = numberValue(input?.value);
             if (value === null) return null;
             var selectedRows = rows.filter(function (candidate) {
                 var candidateCheck = candidate.querySelector('.bulk-entry-check');

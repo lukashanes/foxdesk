@@ -4,7 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 
 const args = process.argv.slice(2);
-const option = (name, fallback = null) => {
+/**
+ * @param {string} name
+ * @param {string} fallback
+ */
+const option = (name, fallback) => {
   const prefix = `--${name}=`;
   return args.find((arg) => arg.startsWith(prefix))?.slice(prefix.length) ?? fallback;
 };
@@ -13,8 +17,8 @@ const root = path.resolve(option("repo", path.join(import.meta.dirname, "..")));
 const catalogDir = path.resolve(root, option("catalog-dir", "locales/catalogs"));
 const registryPath = path.resolve(root, option("registry", "locales/registry.json"));
 const registry = JSON.parse(fs.readFileSync(registryPath, "utf8"));
-const englishDocument = JSON.parse(fs.readFileSync(path.join(catalogDir, "en.json"), "utf8"));
-const { _meta: _englishMeta, ...english } = englishDocument;
+const english = JSON.parse(fs.readFileSync(path.join(catalogDir, "en.json"), "utf8"));
+delete english._meta;
 const requested = new Set(
   option("locales", "")
     .split(",")

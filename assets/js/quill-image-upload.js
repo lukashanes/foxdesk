@@ -180,7 +180,7 @@
 
     function allowBlobImageSources() {
         if (blobImageSourcesAllowed || typeof window.Quill === 'undefined') return;
-        var imageFormat = null;
+        var imageFormat;
         try {
             imageFormat = window.Quill.import && window.Quill.import('formats/image');
         } catch (error) {
