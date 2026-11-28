@@ -1,34 +1,31 @@
 # FoxDesk self-hosted screenshots
 
-These screenshots document the current self-hosted FoxDesk UI. They are generated
-from a clean local Docker and Playwright installation with a deterministic,
-populated synthetic dataset. The capture contains multiple organizations, agents,
-tickets, comments, time entries, due dates, rates, and a running timer.
+These screenshots show self-hosted FoxDesk 0.3.153 on a local PHP and MariaDB
+installation. The example workspace contains fictional client companies,
+agents, tickets, comments, and work logs. Desktop captures are 1440 px wide
+and the phone capture is 390 px wide.
 
-Regenerate them from the repository root:
+| Screen | Light | Dark |
+| --- | --- | --- |
+| Overview | [Light](dashboard-light.png) | [Dark](dashboard-dark.png) |
+| Ticket queue | [Light](tickets-light.png) | [Dark](tickets-dark.png) |
+| Ticket detail | [Light](ticket-detail-light.png) | [Dark](ticket-detail-dark.png) |
+| Time reports | [Light](reports-light.png) | [Dark](reports-dark.png) |
+| Client directory | [Light](clients-light.png) | [Dark](clients-dark.png) |
+
+[Ticket detail on a 390 px phone viewport](ticket-detail-mobile-light.png)
+
+## Regenerate the gallery
+
+The repository's [capture script](../../scripts/local/capture-self-hosted-screenshots.js)
+uses Docker and Playwright to install FoxDesk locally, seed example data, and
+capture these screens. From the repository root, with Docker running, use:
 
 ```bash
+npm ci
+npm run e2e:install
 npm run local:screenshots
 ```
 
-Generated files:
-
-- `dashboard-light.png`
-- `dashboard-dark.png`
-- `tickets-light.png`
-- `tickets-dark.png`
-- `ticket-detail-light.png`
-- `ticket-detail-dark.png`
-- `reports-light.png`
-- `reports-dark.png`
-- `clients-light.png`
-- `clients-dark.png`
-- `ticket-detail-mobile-light.png`
-
-All names, messages, addresses, and work records are fictional. The generator only
-uses reserved `.example` and `.test` domains. Do not replace these assets with
-screenshots from a customer or production workspace.
-
-This folder is only for the open-source self-hosted release channel. It must not
-contain FoxDesk Cloud administration, billing, tenant management, or private SaaS
-screens.
+Use fictional workspaces with reserved `.example` or `.test` email domains
+for captures.

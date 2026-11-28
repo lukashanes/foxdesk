@@ -1,7 +1,10 @@
 # FoxDesk — Installation Guide
 
-> Fresh installation instructions for shared hosting (FTP), VPS, dedicated servers, or Docker.
-> Version: **0.3.153** | Requires: PHP 8.1+ | MySQL 5.7+ / MariaDB 10.2+ (the Docker setup includes both)
+> Fresh installation instructions for FoxDesk **0.3.153** on a PHP web server.
+
+For a containerized installation with PHP, Apache, and MariaDB included,
+follow the [Docker Compose guide](docs/DOCKER.md). After either installation,
+use the [configuration guide](docs/CONFIGURATION.md) to set up your workspace.
 
 ---
 
@@ -19,6 +22,7 @@
 10. [Email Configuration](#email-configuration)
 11. [Security Hardening](#security-hardening)
 12. [Troubleshooting](#troubleshooting)
+13. [Backups and Updates](#backups-and-updates)
 
 ---
 
@@ -57,7 +61,7 @@
 
 ## Quick Start (5 Minutes)
 
-1. **Upload** all files to your web root via FTP
+1. **Upload** the extracted [release source archive](https://github.com/lukashanes/foxdesk/releases) to your web root. Use a full source archive for a fresh install.
 2. **Create** a MySQL database and user
 3. **Ensure** PHP can write the FoxDesk root and the `uploads/`, `storage/`, and `backups/` directories
 4. **Open** `https://your-domain.tld/install.php` in your browser
@@ -79,7 +83,9 @@ exists, `install.php` redirects to the application instead of installing.
 
 ### Step 1: Prepare Files
 
-Download or extract the distribution package. You should have this structure:
+Extract the source archive for the release you want to install. A FoxDesk
+update ZIP is intended for an existing installation. The web root should
+contain these files and directories:
 
 ```
 your-web-root/
@@ -145,38 +151,32 @@ Do not copy `config.example.php` to `config.php` yourself. If `config.php`
 exists, `install.php` treats FoxDesk as installed and redirects to the
 application.
 
-### Step 4: Run Web Installer
+### Step 5: Run Web Installer
 
 Open `https://your-domain.tld/install.php` in your browser.
 
 **Step 1 of 2: Database Setup**
 - Enter the database credentials from Step 2
 - The installer tests the connection
-- Creates all database tables from `includes/schema.sql`
-- Writes the generated `config.php`
+- Creates the database tables from `includes/schema.sql`
+- Saves the connection details for the next step
 
 **Step 2 of 2: Admin Account**
 - Enter your app name
-- Create the admin account (email, name, password)
+- Create the admin account (email, name, password of at least 12 characters)
 - Sets up default statuses, priorities, and ticket types
 - Applies the bundled database migrations (the same steps as `upgrade.php`)
 - Writes `config.php` with the database credentials, a generated
   `SECRET_KEY`, and `APP_URL` taken from the address you opened the
   installer with
 
-### Step 5: Review config.php
+### Step 6: Review config.php
 
-The generated `config.php` contains only the required settings. Edit it to
-adjust the time zone or `APP_URL`, or to add optional settings from
-`config.example.php` such as IMAP, `TRUST_PROXY`, or Microsoft 365. See the
-[Configuration Reference](#configuration-reference) below. Afterwards make sure
-only the owner can write to it:
+Use the [configuration guide](docs/CONFIGURATION.md#application-configuration)
+to review the generated `config.php`, including the time zone and `APP_URL`.
+Configure mail in the FoxDesk Settings UI.
 
-```bash
-chmod 644 config.php
-```
-
-### Step 6: Post-Install Security
+### Step 7: Post-Install Security
 
 **IMPORTANT: Delete `install.php` after installation and restrict the generated
 configuration:**
@@ -373,6 +373,11 @@ server {
         deny all;
     }
 
+    # Serve only the well-known path from hidden directories.
+    location ~ /\.(?!well-known(?:/|$)) {
+        deny all;
+    }
+
     location ~ \.php$ {
         try_files $fastcgi_script_name =404;
         fastcgi_pass unix:/var/run/php/php8.1-fpm.sock;
@@ -410,28 +415,10 @@ server {
 
 ## Docker
 
-The repository includes a `Dockerfile` and `docker-compose.yml` that run
-FoxDesk with PHP 8.2, Apache, MariaDB 11, and a scheduler container for
-background tasks. The complete guide is [docs/DOCKER.md](docs/DOCKER.md).
-
-```bash
-git clone https://github.com/lukashanes/foxdesk.git
-cd foxdesk
-cp .env.example .env          # set DB_PASSWORD and DB_ROOT_PASSWORD
-docker compose up -d --build
-```
-
-1. Open `http://localhost:8080/install.php`.
-2. In the database step use host `db`, port `3306`, and the database name,
-   user, and password from `.env`.
-3. Create the admin account. `config.php` is written to a persistent volume.
-
-The `cron` container runs FoxDesk background tasks every minute, so no host
-cron jobs are needed. Install FoxDesk updates with the in-app updater as
-usual; application files live in a volume, so updates survive container
-rebuilds. Rebuild the image periodically for PHP and operating system fixes.
-Backups, HTTPS reverse proxy examples (Caddy, Traefik), and upgrade details
-are in [docs/DOCKER.md](docs/DOCKER.md).
+Follow the [Docker Compose guide](docs/DOCKER.md) to use the published image or
+build from source. It covers the web installer, scheduler, upgrades, backups,
+and HTTPS reverse proxies. Keep the Compose database, configuration, and files
+in their named volumes.
 
 ---
 
@@ -483,7 +470,7 @@ Configure in **Settings > Email**:
 
 **Microsoft 365 / Outlook:**
 
-Use the dedicated Microsoft 365 card in **Admin > Settings > Email**. It uses
+Use the dedicated Microsoft 365 card in **Settings > Email**. It uses
 OAuth2 and Microsoft Graph for both outgoing notifications and incoming
 email-to-ticket processing; mailbox passwords and app passwords are not
 supported. Follow [the Microsoft 365 mail setup guide](docs/MICROSOFT_365_MAIL.md).
@@ -611,3 +598,19 @@ session.cookie_samesite = Lax
 
 - Check for whitespace or BOM characters before `<?php` in config.php
 - Ensure no file has output before `session_start()` is called
+
+## Backups and Updates
+
+Before updating, export the database and copy the installation files,
+including `config.php`, `uploads/`, `storage/`, and any web-server or cron
+configuration you need to rebuild the site. Keep the copies private and
+off-host. Test a restore in an isolated environment with scheduled jobs and
+mail access disabled.
+
+Use **Settings > System > Updates** to check for releases or upload a FoxDesk
+update ZIP. The in-app restore point covers release files and includes a
+database export when the dump succeeds. Verify the database export before
+relying on it. **Settings > System > Backups** lets you download restore
+points and restore release files. For a full recovery, restore the matching
+database and file copies together. See the
+[maintenance section of the manual](MANUAL.md#15-updates--maintenance).

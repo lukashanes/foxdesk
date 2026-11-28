@@ -1,29 +1,33 @@
 # Security policy
 
-## Supported versions
-
-Security fixes are prepared for the current release and the current `main`
-branch. Upgrade to the latest FoxDesk release before reporting a problem that may
-already be fixed.
+This policy covers the open-source, self-hosted edition in this repository.
+The security maintenance targets are the current
+[release](https://github.com/lukashanes/foxdesk/releases/latest) and `main`.
+Check the release notes for a fix to the affected version.
 
 ## Report a vulnerability privately
 
 Use [GitHub private vulnerability reporting](https://github.com/lukashanes/foxdesk/security/advisories/new).
-Do not open a public issue or discussion for a suspected vulnerability.
+Keep suspected vulnerabilities out of public issues and discussions while the
+report is being investigated.
 
-Include:
+Include the affected version, installation method, PHP and database versions,
+the role or access needed, the affected behavior, and the potential impact.
+Describe the circumstances using a local installation and fictional records
+where possible. Redact passwords, tokens, mailbox contents, customer data,
+and private hostnames from reports and attachments.
 
-- affected FoxDesk version and deployment environment;
-- the permissions required to reproduce the issue;
-- clear reproduction steps and expected impact;
-- a minimal proof of concept without real customer data;
-- any suggested mitigation, if known.
+Use the private advisory thread for follow-ups and to coordinate disclosure.
+For FoxDesk Cloud, use the [FoxDesk contact page](https://foxdesk.net/contact/).
 
-Remove API tokens, passwords, email contents, personal information, and production
-identifiers from the report. We will confirm receipt as soon as practical and
-coordinate disclosure after a fix is available.
+## Secure a self-hosted installation
 
-## Scope
-
-This policy covers the self-hosted code in this repository. FoxDesk Cloud reports
-should use the security contact published on [foxdesk.net](https://foxdesk.net/).
+- Serve FoxDesk over HTTPS. For Docker, keep the backend reachable only by
+  your proxy or through loopback. See the [HTTPS setup](docs/DOCKER.md#https-and-reverse-proxies).
+- Protect `config.php`, `.env`, database exports, uploads, and backups from
+  direct web access. Keep off-host backups and verify recovery.
+- Set access by role, enable two-factor authentication where appropriate, and
+  grant API keys only the scopes they need.
+- Apply FoxDesk releases and maintain the PHP, web server, database, and OS
+  packages or images separately. See [installation](INSTALL.md) and
+  [configuration](docs/CONFIGURATION.md).

@@ -1,229 +1,244 @@
-# Running FoxDesk with Docker Compose
+# Run FoxDesk with Docker Compose
 
-The repository includes a `Dockerfile` and a `docker-compose.yml` for running
-the self-hosted edition on any machine with Docker. The stack is the same
-application as a ZIP installation: the web installer, the in-app updater,
-backups, and recovery all work the same way.
-
-- [What the stack contains](#what-the-stack-contains)
-- [Quick start](#quick-start)
-- [Background tasks (cron)](#background-tasks-cron)
-- [Updating FoxDesk](#updating-foxdesk)
-- [Backups and restore](#backups-and-restore)
-- [HTTPS and reverse proxies](#https-and-reverse-proxies)
-- [Configuration reference](#configuration-reference)
-- [Troubleshooting](#troubleshooting)
+The self-hosted stack requires Docker with the Compose plugin and Git to
+download the release files. The examples use Bash. On Windows, run the
+backup and restore examples from WSL with Docker integration. See the
+[configuration reference](CONFIGURATION.md) for Compose and application
+settings.
 
 ## What the stack contains
 
 | Service | Image | Purpose |
 | --- | --- | --- |
-| `app` | built from `Dockerfile` (PHP 8.2, Apache) | Web server. Publishes port 8080 on `127.0.0.1` by default. |
-| `cron` | same image | Runs FoxDesk background tasks once a minute. |
-| `db` | `mariadb:11` | Database. Not published outside the Compose network. |
+| `app` | FoxDesk on PHP 8.2 and Apache | Web app. The default mapping is `127.0.0.1:8080` to container port `80`. |
+| `cron` | Same FoxDesk image | Runs email intake, recurring tickets, reminders, reports, and maintenance. |
+| `db` | `mariadb:11` | Database. The Compose file publishes no database port. |
 
-The image includes the PHP extensions FoxDesk uses: `pdo_mysql`, `mysqli`,
-`mbstring`, `intl`, `zip`, `curl`, `fileinfo`, `imap` (email-to-ticket), and
-OPcache. Apache has `mod_rewrite`, `mod_headers`, `mod_expires`, and
-`mod_deflate` enabled.
-
-Data lives in named volumes:
-
-| Volume | Mounted at | Contents |
+| Named volume | Container path | Contents |
 | --- | --- | --- |
-| `app` | `/var/www/html` | Application files. The in-app updater writes here. |
-| `config` | `/var/lib/foxdesk/config` | `config.php`. `/var/www/html/config.php` is a symlink to it. |
+| `app` | `/var/www/html` | Application files. The entrypoint copies them from the image and the in-app updater can modify them. |
+| `config` | `/var/lib/foxdesk/config` | Installer-generated `config.php`, linked from the web root. |
 | `uploads` | `/var/www/html/uploads` | Uploaded files. |
-| `storage` | `/var/www/html/storage` | Sessions and email attachments. |
-| `backups` | `/var/www/html/backups` | Backups made by the in-app updater and by container upgrades. |
+| `storage` | `/var/www/html/storage` | Email attachments and fallback sessions. |
+| `backups` | `/var/www/html/backups` | In-app restore points and image upgrade backups. |
 | `db` | `/var/lib/mysql` | MariaDB data. |
 
-Compose prefixes volume names with the project name, for example
-`foxdesk_uploads` when the repository folder is called `foxdesk`.
+Compose scopes volumes to the project name. Keep the same project name when
+restarting or updating an existing installation.
 
 ## Quick start
 
-Requirements: Docker Engine with the Compose plugin (`docker compose`).
+### Use the release image
+
+The [image workflow](../.github/workflows/docker-publish.yml) builds the
+repository's [Dockerfile](../Dockerfile) for Linux amd64 and arm64. Image tags
+use the release version without the `v` prefix. This example pins a matching
+checkout and image.
 
 ```bash
-git clone https://github.com/lukashanes/foxdesk.git
+git clone --branch v0.3.153 --depth 1 https://github.com/lukashanes/foxdesk.git
 cd foxdesk
 cp .env.example .env
 ```
 
-Edit `.env` and set `DB_PASSWORD` and `DB_ROOT_PASSWORD` (Compose refuses to
-start without them). One way to generate a value is `openssl rand -hex 24`.
-Then build and start the stack:
+Edit `.env` and set `DB_PASSWORD` and `DB_ROOT_PASSWORD` to different strong
+passwords. Add or uncomment `FOXDESK_IMAGE` and give it this value:
+
+```dotenv
+FOXDESK_IMAGE=ghcr.io/lukashanes/foxdesk:0.3.153
+```
+
+```bash
+docker compose config --quiet
+docker compose pull app cron db
+docker compose up -d --no-build
+docker compose ps
+```
+
+### Build from source
+
+From a checkout of the source you want to build, copy `.env.example` to
+`.env` if needed and set both database passwords. Leave `FOXDESK_IMAGE` unset
+so Compose uses the local tag `foxdesk-selfhosted:local`. Build and start the
+stack:
 
 ```bash
 docker compose up -d --build
-docker compose ps        # app and db should report "healthy"
+docker compose ps
 ```
 
-Open `http://localhost:8080/install.php` and complete the two installer steps.
-In the database step enter:
+To preview source changes that keep the same `APP_VERSION`, use a fresh
+disposable Compose project and its own free HTTP port. Rebuilding the image
+with the same version keeps the application files in an existing app volume.
+
+### Complete the web installer
+
+Wait for `app` and `db` to show as healthy, then open
+[http://127.0.0.1:8080/install.php](http://127.0.0.1:8080/install.php).
+Use your configured host port if you changed it. For a public deployment,
+open the installer through the final HTTPS address so it saves the correct
+`APP_URL`. Enter these values in the first step.
 
 | Field | Value |
 | --- | --- |
 | Database host | `db` |
-| Port | `3306` |
-| Database name | `DB_NAME` from `.env` (default `foxdesk`) |
-| Database user | `DB_USER` from `.env` (default `foxdesk`) |
-| Password | `DB_PASSWORD` from `.env` |
+| Database port | `3306` |
+| Database name | `DB_NAME` from `.env`, defaults to `foxdesk` |
+| Database user | `DB_USER` from `.env`, defaults to `foxdesk` |
+| Database password | `DB_PASSWORD` from `.env` |
 
-The installer creates the database schema, applies the bundled migrations,
-and writes `config.php` into the `config` volume, so it survives container
-rebuilds and in-app updates. Once `config.php` exists, `install.php`
-redirects to the application and cannot be run again without the recovery
-token, so you do not need to delete it inside the container.
-
-> The installer stores the URL you used as `APP_URL` in `config.php`. If
-> FoxDesk will be reached through a reverse proxy, run the installer through
-> that public HTTPS address, or change `APP_URL` afterwards (see
-> [Editing config.php](#editing-configphp)).
-
-To try FoxDesk on another machine in your network without a proxy, set
-`FOXDESK_HTTP_BIND=0.0.0.0` in `.env`. Note that FoxDesk redirects plain HTTP
-to HTTPS for every host name except `localhost` and `127.0.0.1`, so a real
-deployment needs HTTPS in front (see below).
-
-### Prebuilt image instead of building locally
-
-Every release is also published as a multi-architecture image (amd64 and
-arm64) on GitHub Container Registry, built from the same `Dockerfile`:
-
-```
-ghcr.io/lukashanes/foxdesk:<version>   # for example ghcr.io/lukashanes/foxdesk:0.3.153
-ghcr.io/lukashanes/foxdesk:latest
-```
-
-To use it, pin the release version in `.env` and start the stack without a
-local build:
-
-```bash
-echo "FOXDESK_IMAGE=ghcr.io/lukashanes/foxdesk:0.3.153" >> .env
-docker compose pull app cron
-docker compose up -d --no-build
-```
-
-Pin a version rather than `latest`, so a restart never changes the release
-unexpectedly. To move to a newer release, either use the in-app updater as
-described below, or change the version in `FOXDESK_IMAGE` and run the same
-`pull` and `up -d --no-build` commands; the container backs up and upgrades
-the persistent application files exactly as with a locally built image.
+In the second step, name the workspace and create the administrator with a
+password of at least 12 characters. The installer applies the bundled
+migrations and writes `config.php` to the config volume. Subsequent visits
+to the installer redirect to FoxDesk during normal operation. Sign in and
+follow the [first configuration steps](CONFIGURATION.md#first-configuration-steps).
 
 ## Background tasks (cron)
 
-The `cron` service runs `/usr/local/lib/foxdesk/cron.php` every
-`FOXDESK_CRON_INTERVAL` seconds (default 60) as `www-data`. It executes the
-same task runner as the built-in pseudo-cron endpoint: IMAP email ingest,
-recurring tickets, due-date reminders, scheduled reports, attachment cleanup,
-notification cleanup, and the daily update check. Each task keeps its own
-interval and a shared lock prevents overlapping runs, so the one-minute loop
-does not run tasks more often than intended.
-
-Until FoxDesk is installed the service waits and logs that it is waiting.
-Check it with:
+The `cron` service invokes the task runner every `FOXDESK_CRON_INTERVAL`
+seconds, with a default of 60 and a minimum of 30. Individual tasks keep their
+own schedules and share a run lock with the page-triggered runner
+(pseudo-cron). The scheduler waits until the installer creates `config.php`.
 
 ```bash
-docker compose logs -f cron
+docker compose logs --tail=50 cron
 ```
 
-The pseudo-cron (tasks triggered by page loads) stays enabled after
-installation. It shares the same lock, so leaving it on is harmless; you can
-turn it off in **Admin > Settings** once the `cron` service is running.
+Once the scheduler is running, you can disable the page-triggered runner
+under **Settings > System > Background tasks**.
 
 ## Updating FoxDesk
 
-There are two ways to move a Docker installation to a new FoxDesk release.
+Make and verify a [full backup](#backups-and-restore) before updating.
+Read the [release notes](https://github.com/lukashanes/foxdesk/releases) for
+the version you plan to install.
 
-| | In-app updater (recommended) | Rebuilding the image |
-| --- | --- | --- |
-| How | **Admin > Settings > System**, review the changelog, install. | `git pull`, then `docker compose up -d --build`. |
-| Backup | Automatic files and database backup, listed in the admin UI. | Automatic database dump and files archive in `backups/docker-upgrades/`. |
-| Database migrations | Run by the updater. | Run by the container (`php upgrade.php`) on start. |
-| Rollback | One click from the backup list. | Restore the dump and archive manually. |
-| Updates PHP, Apache, OS packages | No | Yes |
+### Update from the web interface
 
-**Recommendation:** install FoxDesk releases with the in-app updater, exactly
-as on any other server, and rebuild the image periodically to pick up PHP,
-Apache, and Debian security fixes:
+Open **Settings > System > Updates**. Check for updates or use **Upload
+update package** with a FoxDesk update ZIP. The updater writes release
+files to the persistent `app` volume. PHP, Apache, and OS packages still
+come from the existing container image.
+
+### Update the container image
+
+For the published image, set `FOXDESK_IMAGE` in `.env` to the target release
+tag and refresh the two services that use it:
 
 ```bash
-git pull
-docker compose build --pull
-docker compose pull db
-docker compose up -d
+docker compose pull app cron
+docker compose up -d --no-build
+docker compose ps
+docker compose logs --tail=50 app
 ```
 
-How the two paths fit together:
+For a local build, check out the target release or source revision, then
+refresh the base image and rebuild:
 
-- Application files live in the `app` volume, so files installed by the in-app
-  updater survive container restarts, recreation, and image rebuilds.
-- When the container starts, it compares `APP_VERSION` in the image with the
-  version in the `app` volume:
-  - **volume empty** - the image files are copied in (first start);
-  - **image newer** - the container writes a backup to
-    `backups/docker-upgrades/<time>_<old>_to_<new>/` (`database.sql.gz` and
-    `files.tar.gz`), copies the new release files, removes files that the
-    release no longer ships from `assets`, `bin`, `includes`, `locales`,
-    `migrations`, and `pages`, and runs `php upgrade.php`;
-  - **volume newer** (installed by the in-app updater) - the volume is kept;
-    the image is never used to downgrade FoxDesk.
-- If the pre-upgrade backup fails, the container keeps the old files and logs
-  the reason. Set `FOXDESK_UPGRADE_BACKUP=0` only if you have your own backup.
+```bash
+docker compose build --pull app
+docker compose up -d --no-build
+docker compose ps
+docker compose logs --tail=50 app
+```
 
-`config.php`, uploads, storage, and backups are never touched by either path.
+The entrypoint compares the version in the image with the version in the
+`app` volume. When the image version is newer, it backs up an installed
+application to `backups/docker-upgrades/`, replaces release files, and runs
+database migrations via `upgrade.php`. If the pre-upgrade backup fails, it
+keeps the existing files and logs the error. An image with an older or equal
+version keeps the application files already in the volume. Use a restore
+point for rollback.
 
-The `db` service uses the `mariadb:11` tag with `MARIADB_AUTO_UPGRADE=1`, so a
-newer 11.x MariaDB pulled with `docker compose pull` upgrades its system
-tables on start. Pin a specific tag such as `mariadb:11.8` in
-`docker-compose.yml` if you prefer to choose when that happens.
+After an update, check the installed version in FoxDesk, review the
+application log, and confirm that existing tickets and attachments open.
+The health check tests the installer before setup and the database connection
+after setup.
+
+Refresh the database image separately when planned. The Compose file uses
+the moving `mariadb:11` tag and sets `MARIADB_AUTO_UPGRADE=1`.
 
 ## Backups and restore
 
-The in-app backups in **Admin > Settings > System** contain the database and
-the application files. They do not include uploads or storage. For a complete
-backup, save the database and the data volumes:
+**Settings > System > Backups** lists in-app restore points. They contain
+release files and a database dump when the dump succeeds. The UI's **Restore**
+action restores application files. Configuration, attachments, and storage
+need their own copies. The entrypoint's automatic image-upgrade backup also
+excludes these paths.
+
+### Make a full copy
+
+Pick a maintenance window. Run from the Compose project directory. Pause web
+and scheduler writes while you save the database and all five FoxDesk file
+volumes. Pause any other integrations that write to the database as well.
 
 ```bash
-# Database dump
-docker compose exec -T db sh -c 'exec mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" --single-transaction --routines --triggers "$MARIADB_DATABASE"' > foxdesk-db-$(date +%F).sql
-
-# Uploads, storage, and config.php
-docker compose exec -T app tar -czf - -C /var/www/html uploads storage -C /var/lib/foxdesk config > foxdesk-files-$(date +%F).tar.gz
+umask 077
+backup_dir="$(mktemp -d "${TMPDIR:-/tmp}/foxdesk-backup-XXXXXXXX")"
+docker compose stop cron app
 ```
 
-Store both files outside the server. Keep `config.php` private: it contains
-the database password and `SECRET_KEY`.
-
-To restore into a fresh stack (same `.env`):
+Run both exports and check that they exit successfully.
 
 ```bash
-docker compose up -d
-docker compose exec -T db sh -c 'exec mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" "$MARIADB_DATABASE"' < foxdesk-db-YYYY-MM-DD.sql
-docker compose exec -T app tar -xzf - -C /var/lib/foxdesk config < foxdesk-files-YYYY-MM-DD.tar.gz
-docker compose exec -T app tar -xzf - -C /var/www/html uploads storage < foxdesk-files-YYYY-MM-DD.tar.gz
-docker compose restart app cron
+docker compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" exec mariadb-dump -uroot --single-transaction --routines --triggers "$MARIADB_DATABASE"' > "$backup_dir/database.sql"
+docker compose run --rm --no-deps --pull never -T --user root --entrypoint tar app \
+  -czf - -C /var/www html -C /var/lib/foxdesk config > "$backup_dir/files.tar.gz"
+test -s "$backup_dir/database.sql"
+tar -tzf "$backup_dir/files.tar.gz" > /dev/null
 ```
 
-The restart reapplies file ownership. If the backup came from a newer FoxDesk
-release than the image, install that release again with the in-app updater.
+Restart the services after the copy, even if an export fails.
+
+```bash
+docker compose start app cron
+```
+
+Save the archive and SQL dump off-host along with a protected copy of
+`.env`, Compose files and overrides, and a record of the running FoxDesk
+and MariaDB images. The archive includes `config.php` and can contain
+customer records and secrets.
+
+### Restore into an empty stack
+
+Use a separate Compose project with empty volumes, the backed-up Compose
+configuration and database credentials, and the recorded images. Select an
+unused local HTTP port for a restore test. Have the FoxDesk image pulled or
+built before running the archive import. Keep external access and background
+jobs disabled during a recovery test.
+
+In the restore project directory, assign `backup_dir` to the absolute path
+of the backup directory. Start only MariaDB. Run the imports in order and
+check the result of each command before moving to the next.
+
+```bash
+docker compose up -d --wait db
+docker compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" exec mariadb -uroot "$MARIADB_DATABASE"' < "$backup_dir/database.sql"
+docker compose run --rm --no-deps --pull never -T --user root --entrypoint tar app \
+  -xzf - -C /var/www html < "$backup_dir/files.tar.gz"
+docker compose run --rm --no-deps --pull never -T --user root --entrypoint tar app \
+  -xzf - -C /var/lib/foxdesk config < "$backup_dir/files.tar.gz"
+docker compose up -d --no-build app
+docker compose ps
+```
+
+Check the installed version, sign-in, tickets, and attachment downloads.
+If the hostname changed, update the saved
+[`APP_URL`](CONFIGURATION.md#application-configuration). Start `cron` when
+the restored installation is ready to run background jobs.
 
 ## HTTPS and reverse proxies
 
-FoxDesk redirects HTTP requests to HTTPS unless the host is `localhost` or
-`127.0.0.1`, or the request carries `X-Forwarded-Proto: https`. Run a TLS
-reverse proxy in front of the `app` service; Caddy and Traefik send the
-forwarded headers by default.
-
-FoxDesk accepts `X-Forwarded-*` headers from private network addresses, which
-includes Docker networks. Keep the published port on `127.0.0.1` (the
-default) or remove it, so that only your proxy can reach the container.
+The default loopback binding is for local access. For public access, put
+a TLS reverse proxy in front of the app. The proxy should send the public
+host and HTTPS scheme and replace client-supplied forwarding headers.
+FoxDesk recognizes forwarding headers from loopback and private networks.
+Restrict access to the backend to the proxy and trusted local clients.
 
 ### Caddy on the host
 
-With the default `FOXDESK_HTTP_BIND=127.0.0.1` and `FOXDESK_HTTP_PORT=8080`:
+With the default `FOXDESK_HTTP_BIND=127.0.0.1` and
+`FOXDESK_HTTP_PORT=8080`, configure:
 
 ```caddyfile
 helpdesk.example.com {
@@ -233,9 +248,9 @@ helpdesk.example.com {
 
 ### Traefik in Docker
 
-Create `docker-compose.override.yml` next to `docker-compose.yml` (Compose
-loads it automatically) and attach `app` to the network your Traefik instance
-uses:
+In `docker-compose.override.yml`, remove the published app port and attach
+`app` to the network that Traefik uses. Use a Compose plugin that supports
+the `!reset` tag.
 
 ```yaml
 services:
@@ -255,73 +270,27 @@ networks:
     external: true
 ```
 
-Adjust the network, entry point, and certificate resolver names to your
-Traefik configuration. `!reset` requires Docker Compose 2.24 or newer.
-
-### Editing config.php
-
-`config.php` is in the `config` volume. To change `APP_URL`, the time zone,
-or IMAP settings:
-
-```bash
-docker compose cp app:/var/lib/foxdesk/config/config.php ./config.php
-# edit ./config.php
-docker compose cp ./config.php app:/var/lib/foxdesk/config/config.php
-docker compose restart app cron
-rm ./config.php
-```
-
-The installer writes the `TZ` value from `.env` (UTC by default) into
-`config.php` with `date_default_timezone_set()`. Set `TZ` before running the
-installer, or change both later so that PHP and MariaDB agree on the current
-time.
+Adjust the hostname, network, entry point, and certificate resolver to match
+your proxy.
 
 ## Configuration reference
 
-Variables read from `.env`:
-
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `FOXDESK_HTTP_BIND` | `127.0.0.1` | Host address for the published web port. |
-| `FOXDESK_HTTP_PORT` | `8080` | Host port for the web server. |
-| `DB_NAME` | `foxdesk` | Database created on first start. |
-| `DB_USER` | `foxdesk` | Database user created on first start. |
-| `DB_PASSWORD` | required | Password for `DB_USER`. |
-| `DB_ROOT_PASSWORD` | required | MariaDB root password. |
-| `TZ` | `UTC` | Time zone of the containers and the default written to `config.php` by the installer. |
-| `PHP_UPLOAD_MAX_FILESIZE` | `32M` | PHP upload limit. FoxDesk's own limit is `MAX_UPLOAD_SIZE` in `config.php` (10 MB by default). |
-| `PHP_POST_MAX_SIZE` | `40M` | PHP request body limit. |
-| `PHP_MEMORY_LIMIT` | `256M` | PHP memory limit. |
-| `FOXDESK_CRON_INTERVAL` | `60` | Seconds between background task runs (minimum 30). |
-| `FOXDESK_UPGRADE_BACKUP` | `1` | Back up before the container upgrades application files from a newer image. |
-| `FOXDESK_IMAGE` | `foxdesk-selfhosted:local` | Tag of the locally built image, or a pinned prebuilt image such as `ghcr.io/lukashanes/foxdesk:0.3.153`. |
-
-`DB_NAME`, `DB_USER`, and the passwords only take effect when the `db` volume
-is created. Changing them later does not change the existing database.
+See [Compose variables](CONFIGURATION.md#compose-variables) for defaults
+and [editing config.php](CONFIGURATION.md#editing-configphp-in-docker) for
+settings saved by the installer.
 
 ## Troubleshooting
 
-**Logs.** `docker compose logs app`, `docker compose logs cron`, and
-`docker compose logs db`. PHP errors are written to the `app` log.
-
-**The in-app updater reports a directory or file is not writable.** Restart
-the container with `docker compose restart app`; the entrypoint gives
-`www-data` ownership of the application files again. This can happen after
-copying files in with `docker cp` or `docker compose cp`.
-
-**The browser is redirected to `https://` and fails.** You opened FoxDesk by
-IP address or host name over plain HTTP. Use `http://localhost:<port>` for
-local access or put an HTTPS proxy in front.
-
-**"Database upgrade required".** Run
-`docker compose exec -u www-data app php upgrade.php`.
-
-**Start over.** `docker compose down` stops the stack and keeps all volumes.
-`docker compose down -v` deletes every volume, including the database and
-uploads.
-
-**Security notes.** The web server user owns the application files so that
-the in-app updater can replace them, as on typical PHP hosting. The database
-is reachable only inside the Compose network, `config.php` is readable only by
-`www-data`, and `backups/`, `storage/`, `uploads/`, `includes/`, and `bin/`
-are blocked from direct web access.
+- **Compose refuses to start.** Run `docker compose config --quiet` from
+  the project directory and check that both required passwords are set.
+- **Database access denied.** Use `db:3306` inside the stack and enter the
+  application user's credentials. Editing `.env` alone leaves the credentials
+  in an existing database unchanged.
+- **The browser redirects to HTTPS.** Use the loopback URL for local access
+  or reach the app through the HTTPS proxy.
+- **An update reports unwritable files.** Check `docker compose logs app`.
+  Starting the app container reapplies ownership for `www-data`.
+- **The app reports a required database upgrade.** After backing up the stack,
+  run `docker compose exec -u www-data app php upgrade.php` and check the output.
+- **Stop the stack.** `docker compose down` keeps named volumes by default.
+  The `--volumes` option removes the database and all named file volumes.
