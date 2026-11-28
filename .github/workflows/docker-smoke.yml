@@ -1,0 +1,22 @@
+name: Docker installation smoke test
+
+on:
+  push:
+    branches: [main, 'codex/docker-smoke-*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install FoxDesk and check HTTP endpoints
+        run: bash scripts/docker-smoke.sh
