@@ -68,6 +68,12 @@ function safe_html_dom(string $html): string
 
     $sanitize = function (DOMNode $node) use (&$sanitize, $allowed, $doc): void {
         foreach (iterator_to_array($node->childNodes) as $child) {
+            if (!($child instanceof DOMElement) && $child->nodeType !== XML_TEXT_NODE) {
+                // Comments, processing instructions and CDATA are written back
+                // unescaped, and browsers end them differently than the parser.
+                $node->removeChild($child);
+                continue;
+            }
             if ($child instanceof DOMElement) {
                 $tag = strtolower($child->tagName);
                 if (in_array($tag, ['script', 'style', 'iframe', 'object', 'embed', 'form', 'input'], true)) {
@@ -75,6 +81,9 @@ function safe_html_dom(string $html): string
                     continue;
                 }
                 if (!in_array($tag, $allowed, true)) {
+                    // Clean the contents before they are moved up: the loop
+                    // works on a snapshot and never sees the moved nodes.
+                    $sanitize($child);
                     while ($child->firstChild) {
                         $node->insertBefore($child->firstChild, $child);
                     }
@@ -84,14 +93,18 @@ function safe_html_dom(string $html): string
 
                 $href = $tag === 'a' ? trim((string) $child->getAttribute('href')) : '';
                 $src = $tag === 'img' ? trim((string) $child->getAttribute('src')) : '';
-                $alt = $tag === 'img' ? trim((string) $child->getAttribute('alt')) : '';
+                // No angle brackets in alt: the serializer writes some of them
+                // unescaped, and a tag must never contain a ">" of its own.
+                $alt = $tag === 'img' ? trim(str_replace(['<', '>'], '', (string) $child->getAttribute('alt'))) : '';
 
-                $attrs = [];
-                foreach ($child->attributes as $attr) {
-                    $attrs[] = $attr->name;
+                // Remove by node: removeAttribute() resolves "xml:" and "xmlns"
+                // names through namespaces and silently leaves them in place.
+                foreach (iterator_to_array($child->attributes, false) as $attr) {
+                    $child->removeAttributeNode($attr);
                 }
-                foreach ($attrs as $attr) {
-                    $child->removeAttribute($attr);
+                if ($child->hasAttributes()) {
+                    $child->parentNode?->removeChild($child);
+                    continue;
                 }
 
                 if ($tag === 'a') {
@@ -128,7 +141,7 @@ function safe_html_dom(string $html): string
 
 function safe_html_url_allowed(string $url, string $context): bool
 {
-    if ($url === '' || preg_match('/[\x00-\x1F\x7F]/', $url)) {
+    if ($url === '' || preg_match('/[\x00-\x1F\x7F<>"`]/', $url)) {
         return false;
     }
 
@@ -141,53 +154,15 @@ function safe_html_url_allowed(string $url, string $context): bool
 
 function safe_html_regex_fallback(string $html): string
 {
-    // Allow only safe HTML tags (img allowed for uploaded images)
-    $allowed_tags = '<p><br><strong><b><em><i><u><s><strike><h1><h2><h3><h4><h5><h6><ul><ol><li><a><img><blockquote><pre><code><span><div><table><thead><tbody><tfoot><tr><td><th><hr>';
-    $clean = strip_tags($html, $allowed_tags);
+    // Without the DOM extension markup cannot be cleaned reliably (regular
+    // expressions miss unquoted event handlers), so the content is shown as
+    // plain text with its line breaks.
+    $text = preg_replace('#<(script|style)\b[^>]*>.*?</\1\s*>#is', '', $html) ?? $html;
+    $text = preg_replace('#<br\s*/?>|</(?:p|div|li|h[1-6]|tr|blockquote|pre)\s*>#i', "\n", $text) ?? $text;
+    $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $text = trim(preg_replace("/\n{3,}/", "\n\n", $text) ?? $text);
 
-    // Sanitize <img> tags — only allow src with safe URLs (no base64 data URIs)
-    $clean = preg_replace_callback('/<img\s+([^>]*)>/i', function($matches) {
-        $attrs = $matches[1];
-        if (preg_match('/src\s*=\s*["\']([^"\']+)["\']/i', $attrs, $srcMatch)) {
-            $src = $srcMatch[1];
-            // Allow proxied local images and https URLs; block direct uploads/ paths and data URIs.
-            if (preg_match('/^(https:|image\.php|attachment\.php)/i', $src)) {
-                $alt = '';
-                if (preg_match('/alt\s*=\s*["\']([^"\']*)["\']/i', $attrs, $altMatch)) {
-                    $alt = $altMatch[1];
-                }
-
-                return '<img src="' . e($src) . '" alt="' . e($alt) . '" loading="lazy" class="rich-inline-image">';
-            }
-        }
-        // Strip base64/data URI images and any other invalid src
-        return '';
-    }, $clean);
-
-    // Clean up attributes - only allow href on links (with safe protocols) and class
-    $clean = preg_replace_callback('/<a\s+([^>]*)>/i', function($matches) {
-        $attrs = $matches[1];
-        // Extract href if present
-        if (preg_match('/href\s*=\s*["\']([^"\']+)["\']/i', $attrs, $hrefMatch)) {
-            $href = $hrefMatch[1];
-            // Only allow safe protocols
-            if (preg_match('/^(https?:|mailto:|\/)/i', $href)) {
-                return '<a href="' . e($href) . '" target="_blank" rel="noopener noreferrer">';
-            }
-        }
-        return '<a>';
-    }, $clean);
-
-    // Remove all other attributes except class on certain elements
-    $clean = preg_replace('/<(p|div|span|ul|ol|li|h[1-6]|blockquote|pre|code|table|thead|tbody|tfoot|tr|td|th)\s+[^>]*>/i', '<$1>', $clean);
-
-    // Remove any script/style/event handler content that might have slipped through
-    $clean = preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $clean);
-    $clean = preg_replace('/<style\b[^>]*>(.*?)<\/style>/is', '', $clean);
-    $clean = preg_replace('/\s*on\w+\s*=\s*["\'][^"\']*["\']/i', '', $clean);
-    $clean = preg_replace('/\s*javascript\s*:/i', '', $clean);
-
-    return $clean;
+    return nl2br(e($text));
 }
 
 /**
@@ -202,7 +177,17 @@ function linkify_urls(string $html): string
     // Split HTML into segments: <a>...</a> blocks and other tags vs. text.
     // Odd-indexed parts are captured anchors or tag markup (for example an
     // <img src="https://..."> attribute) — pass through unchanged.
-    $parts = preg_split('/(<a\s[^>]*>.*?<\/a>|<[^>]+>)/is', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+    // A ">" inside a quoted attribute value does not end the tag.
+    $tag_body = '(?:[^>"\']++|"[^"]*+"|\'[^\']*+\')';
+    $parts = preg_split(
+        '/(<a\s' . $tag_body . '*+>.*?<\/a>|<' . $tag_body . '++>|<[^>]+>)/is',
+        $html,
+        -1,
+        PREG_SPLIT_DELIM_CAPTURE
+    );
+    if ($parts === false) {
+        return $html;
+    }
 
     $result = '';
     foreach ($parts as $i => $part) {

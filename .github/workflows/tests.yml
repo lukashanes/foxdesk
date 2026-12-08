@@ -37,5 +37,8 @@ jobs:
       - name: Database clock contracts
         run: npm run test:db-clock
 
+      - name: Rich-text sanitizer
+        run: npm run test:safe-html
+
       - name: Validate self-hosted parity metadata
         run: npm run test:core-parity
