@@ -365,7 +365,7 @@ html .app-shell-page .ticket-registry-toolbar .ticket-view-tab.is-active > span 
 .app-shell-page .ticket-view-tab.is-active .ticket-view-tab__count {
   color: var(--tone);
   background: color-mix(in srgb, var(--tone) 14%, transparent);
-  border-radius: 999px;
+  border-radius: var(--fd-radius-pill);
   padding: 0 .375rem;
 }
 .app-shell-page .ticket-view-tab:hover:not(.is-active) { background: var(--tone-soft); color: var(--tone); }
