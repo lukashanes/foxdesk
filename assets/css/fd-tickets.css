@@ -176,7 +176,7 @@
   display: table-cell !important;
 }
 .app-shell-page[data-app-page="tickets"]:has(#ticket-extra-columns:checked) #filter-form .tickets-table {
-  min-inline-size: 1120px;
+  min-inline-size: 1172px;
 }
 
 /* Column headers sort the list; the active one carries a small arrow. ----- */

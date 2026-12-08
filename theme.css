@@ -16423,12 +16423,16 @@ html[dir="rtl"] .work-readiness-row__chevron {
 .ticket-table-scroll .tickets-table {min-inline-size:760px;}
 .tickets-table .tickets-col-date {inline-size:110px;}
 .tickets-table .tickets-col-company {inline-size:160px;}
-.tickets-table .tickets-col-status {inline-size:125px;}
+.tickets-table .tickets-col-status {inline-size:176px;}
 .tickets-table .tickets-col-updated {inline-size:120px;}
+/* The status column fits the longest built-in status. A longer custom name is cut with an ellipsis instead of running into the next column. */
+.app-shell-page .tickets-table td .tl-inline-anchor:has(> .ticket-status-inline) {max-inline-size:100%; vertical-align:middle;}
+.app-shell-page .tickets-table td .ticket-status-inline {display:inline-block; position:relative; max-inline-size:100%; padding-inline-start:1.3125rem; overflow:hidden; text-overflow:ellipsis; vertical-align:middle;}
+.app-shell-page .tickets-table td .ticket-status-inline::before {position:absolute; inset-inline-start:.5rem; inset-block-start:50%; transform:translateY(-50%);}
 .tickets-table .ticket-cell-updated {color:var(--text-muted); font-size:12px; white-space:nowrap;}
 .tickets-table .ticket-row-date-link {font-size:12px; font-weight:500; color:var(--text-secondary);}
 #filter-form:has(#ticket-extra-columns:checked) .tickets-table,
-#filter-form:has(#new-ticket-row:not(.hidden)) .tickets-table {min-inline-size:1120px;}
+#filter-form:has(#new-ticket-row:not(.hidden)) .tickets-table {min-inline-size:1172px;}
 
 .workflow-handoff {inline-size:min(30rem,calc(100vw - 2rem)); border:1px solid var(--border-color); border-radius:var(--fd-radius-card); padding:1.25rem; background:var(--bg-primary); color:var(--text-primary);}
 .workflow-handoff::backdrop {background:rgb(11 22 51 / .4);}
