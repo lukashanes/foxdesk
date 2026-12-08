@@ -1,14 +1,12 @@
 {
-    "version": "0.3.153",
-    "date": "2026-11-18",
+    "version": "0.3.154",
+    "date": "2026-12-08",
     "min_php": "8.1",
     "changelog": [
-        "Fixed: dates and time windows are now compared on the application clock instead of the database clock. When PHP and MariaDB use different time zones (for example MariaDB in UTC in Docker), password reset links, report share links and Microsoft sign-in could expire too early or too late, and dashboard, ticket list, due-date notification and activity windows were shifted by one to two hours",
-        "Fixed: the API token rate limit used the database clock and could block a key for an hour; rejected calls no longer count, and responses carry X-RateLimit-Limit, X-RateLimit-Remaining and Retry-After headers. Idempotency expiry, undo, running timer durations and recurring task end dates use the same clock",
-        "Work log: entries keep their exact from-to times and are never shown with an invented 12:00; entries without known times are marked as such (database migration 2026111201). Conflicting or incomplete times are rejected instead of being dropped",
-        "API: new agent-update-work-entry action (time:write, Idempotency-Key required) corrects a saved work-log entry and records the old and new values in the ticket history",
-        "API keys: the scopes of an active key can be changed in place (Profile > API access > Permissions); each change is written to the security log",
-        "Documentation: INSTALL, MANUAL and README refreshed for the current Settings navigation, the installer and the agent API"
+        "Security: the cleaner for formatted text in ticket descriptions, comments and shared reports let active content through. A person able to create a ticket or send an e-mail to the helpdesk could run script in the browser of whoever opened it. All installations should update",
+        "Security: content inside a tag that is not allowed is now cleaned before it is kept, HTML comments in content are dropped, and every attribute except a checked link address and image address is removed",
+        "Security: automatic link detection no longer changes text inside a tag; links and images whose address contains <, >, a double quote or a backtick lose that address",
+        "Servers without the PHP DOM extension (php-xml) now show formatted text as plain text with line breaks instead of cleaning it with regular expressions, which missed some cases. Install the extension to keep formatting and inline images"
     ],
     "delete_files": []
 }
