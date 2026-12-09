@@ -2,9 +2,13 @@
 // Self-hosted report partial. Data is prepared by report_admin_page_context().
 ?>
         <?php if ($tab !== 'published'): ?>
+            <details class="card mb-2" id="report-filters" <?php echo !$filter_collapsed ? 'open' : ''; ?>>
+                <summary class="card-header report-filter-summary">
+                    <div class="report-filter-summary__main">
+                        <?php echo get_icon('sliders-horizontal', 'w-3.5 h-3.5'); ?>
+                        <span class="report-filter-summary__title"><?php echo e(t('Filters')); ?></span>
             <?php if ($has_active_filters): ?>
-            <div class="report-filter-pills" id="report-filter-pills">
-                <span class="report-filter-pills__label"><?php echo e(t('Filters')); ?>:</span>
+            <span class="report-filter-pills" id="report-filter-pills">
                 <?php foreach ($active_filters as $af): ?>
                     <?php
                     $remove_params = $_GET;
@@ -41,14 +45,10 @@
                     </a>
                     <?php endif; ?>
                 <?php endforeach; ?>
-            </div>
+            </span>
+            <?php else: ?>
+            <span class="report-filter-summary__text"><?php echo e($filter_summary_text); ?></span>
             <?php endif; ?>
-            <details class="card mb-2" id="report-filters" <?php echo !$filter_collapsed ? 'open' : ''; ?>>
-                <summary class="card-header report-filter-summary">
-                    <div class="report-filter-summary__main">
-                        <?php echo get_icon('sliders-horizontal', 'w-3.5 h-3.5'); ?>
-                        <span class="report-filter-summary__title"><?php echo e(t('Filters')); ?></span>
-                        <span class="report-filter-summary__text"><?php echo e($filter_summary_text); ?></span>
                     </div>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="rpt-chevron report-filter-summary__chevron"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </summary>

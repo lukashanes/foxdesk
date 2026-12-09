@@ -73,14 +73,24 @@ include BASE_PATH . '/includes/components/page-header.php';
             </form>
         </div>
         <div class="reporting-flow-side">
-            <div class="reporting-flow-steps">
+            <?php
+            // One quiet line of steps: the first is done once a client is chosen, the next one is current.
+            $reporting_flow_current_step = $selected_flow_org === null ? 0 : 1;
+            ?>
+            <ol class="reporting-flow-steps">
                 <?php foreach (reporting_flow_steps() as $index => $step): ?>
-                    <div class="reporting-flow-step">
+                    <?php
+                    $reporting_flow_step_state = (int) $index < $reporting_flow_current_step
+                        ? ' is-done'
+                        : ((int) $index === $reporting_flow_current_step ? ' is-current' : '');
+                    ?>
+                    <li class="reporting-flow-step<?php echo $reporting_flow_step_state; ?>"
+                        <?php echo (int) $index === $reporting_flow_current_step ? 'aria-current="step"' : ''; ?>>
                         <span><?php echo (int) $index + 1; ?></span>
                         <strong><?php echo e($step['label']); ?></strong>
-                    </div>
+                    </li>
                 <?php endforeach; ?>
-            </div>
+            </ol>
             <div class="admin-hero-actions">
             <a href="<?php echo url('admin', ['section' => 'reports-list']); ?>"
                 class="btn btn-secondary btn-sm">

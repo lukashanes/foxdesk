@@ -19099,3 +19099,148 @@ display: none;
 .ticket-preview-time-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; margin-block-start: 8px; border-radius: var(--fd-radius-control); background: var(--surface-secondary); font-size: 13px; color: var(--text-secondary); }
 @media (max-width: 1023px) { .ticket-audience-preview .ticket-detail-layout { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 720px) { .ledger-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ── Reports page: one header line, one filter line, ruled preview (2026-12-09) ──
+   The page used to stack four step boxes in a corner, two filter rows and grey boxes
+   inside grey boxes. It now reads top to bottom: title with a quiet step line, the
+   client form in one row, one filter bar, a ruled preview with the amount last. */
+.workflow-surface--reports.admin-legacy-page .reporting-flow-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "heading side" "form form"; align-items: center; gap: 14px 24px; padding: 16px 18px 18px; }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-main { display: contents; }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-heading { grid-area: heading; min-width: 0; }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-heading .page-header-title { margin: 0; }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-side { grid-area: side; display: flex; flex-direction: row; align-items: center; justify-content: flex-end; gap: 20px; min-width: 0; width: auto; }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-side .admin-hero-actions { display: flex; flex: none; margin: 0; }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-side .btn-sm { min-height: 34px; padding: 0 12px; white-space: nowrap; }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-steps { display: flex; flex-wrap: nowrap; align-items: center; gap: 0; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-step { display: flex; align-items: center; gap: 6px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text-muted); font-size: 12.5px; line-height: 1.2; white-space: nowrap; }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-step + .reporting-flow-step::before { content: ""; flex: none; inline-size: 18px; block-size: 1px; margin-inline: 10px 4px; background: var(--border-medium, var(--border-light)); }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-step span { display: grid; flex: none; place-items: center; inline-size: 20px; block-size: 20px; width: 20px; height: 20px; border: 1px solid var(--border-medium, var(--border-light)); border-radius: 50%; background: var(--surface-primary); color: var(--text-muted); font-size: 11px; font-weight: 600; line-height: 1; }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-step strong { overflow: visible; color: inherit; font-size: inherit; font-weight: 500; white-space: nowrap; }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-step.is-current { color: var(--text-primary); }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-step.is-current span { border-color: var(--primary); background: var(--primary); color: #fff; }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-step.is-current strong { font-weight: 600; }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-step.is-done span { border-color: var(--primary); color: var(--primary); }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-form { grid-area: form; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; margin: 0; }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-form label { display: grid; gap: 4px; min-width: 0; margin: 0; }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-form label > span { color: var(--text-secondary); font-size: 12px; font-weight: 500; }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-form .form-select { width: 100%; min-height: 38px; height: 38px; }
+.workflow-surface--reports.admin-legacy-page .reporting-flow-form .btn { grid-column: auto; width: auto; min-height: 38px; height: 38px; padding: 0 16px; white-space: nowrap; box-shadow: none; }
+
+/* Tabs sit directly on the page as a ruled line. */
+.workflow-surface--reports.admin-legacy-page .report-page-toolbar--modes { margin-block: 14px 12px; padding: 0; border: 0; border-block-end: 1px solid var(--border-light); border-radius: 0; background: none; }
+.workflow-surface--reports.admin-legacy-page .report-mode-switch { gap: 4px; padding: 0; border: 0; background: none; }
+.workflow-surface--reports.admin-legacy-page .report-mode-link { min-height: 36px; margin-block-end: -1px; padding: 0 12px; border: 0; border-block-end: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--text-secondary); font-size: 13.5px; font-weight: 500; display: inline-flex; align-items: center; }
+.workflow-surface--reports.admin-legacy-page .report-mode-link:hover { background: none; color: var(--text-primary); }
+.workflow-surface--reports.admin-legacy-page .report-mode-link.is-active { border-block-end-color: var(--primary); background: none; color: var(--primary); font-weight: 600; }
+
+/* One filter bar: the active filters are the summary. */
+.workflow-surface--reports.admin-legacy-page #report-filters { margin-block-end: 12px; }
+.workflow-surface--reports.admin-legacy-page .report-filter-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 6px 12px; }
+.workflow-surface--reports.admin-legacy-page .report-filter-summary__main { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.workflow-surface--reports.admin-legacy-page .report-filter-pills { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; }
+
+/* Preview: header, a ruled strip of numbers with the amount last, a ruled list of tickets. */
+.workflow-surface--reports.admin-legacy-page .report-preview-card { display: block; padding: 0; overflow: visible; }
+.workflow-surface--reports.admin-legacy-page .report-preview-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 16px; margin: 0; padding: 16px 18px 14px; }
+.workflow-surface--reports.admin-legacy-page .report-preview-kicker { margin: 0 0 2px; color: var(--text-muted); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.workflow-surface--reports.admin-legacy-page .report-preview-header h3 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25; }
+.workflow-surface--reports.admin-legacy-page .report-preview-header p:not(.report-preview-kicker) { margin: 4px 0 0; color: var(--text-secondary); font-size: 13px; }
+.workflow-surface--reports.admin-legacy-page .report-preview-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin: 0; }
+.workflow-surface--reports.admin-legacy-page .report-preview-actions .report-mini-action,
+.workflow-surface--reports.admin-legacy-page .report-preview-actions .btn { display: inline-flex; align-items: center; gap: 6px; width: auto; min-height: 34px; height: 34px; padding: 0 12px; border-radius: var(--fd-radius-control); font-size: 13px; font-weight: 500; line-height: 1; white-space: nowrap; box-shadow: none; }
+.workflow-surface--reports.admin-legacy-page .report-preview-actions .report-mini-action { border: 1px solid var(--border-light); background: var(--surface-primary); color: var(--text-primary); }
+.workflow-surface--reports.admin-legacy-page .report-preview-actions .report-mini-action:hover { border-color: var(--border-medium, var(--border-light)); background: var(--surface-secondary); }
+.workflow-surface--reports.admin-legacy-page .report-preview-actions .btn-primary { font-weight: 600; }
+.workflow-surface--reports.admin-legacy-page .report-preview-actions svg { width: 14px; height: 14px; }
+.workflow-surface--reports.admin-legacy-page .report-preview-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0; margin: 0; padding: 0; border-block: 1px solid var(--border-light); }
+.workflow-surface--reports.admin-legacy-page .report-preview-metric { min-width: 0; padding: 12px 18px; border: 0; border-inline-start: 1px solid var(--border-light); border-radius: 0; background: none; box-shadow: none; }
+.workflow-surface--reports.admin-legacy-page .report-preview-metric:first-child { border-inline-start: 0; }
+.workflow-surface--reports.admin-legacy-page .report-preview-metric span { display: block; color: var(--text-muted); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.workflow-surface--reports.admin-legacy-page .report-preview-metric strong { display: block; margin-block-start: 2px; color: var(--text-primary); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; white-space: nowrap; }
+.workflow-surface--reports.admin-legacy-page .report-preview-metric--money { background: var(--surface-secondary); }
+.workflow-surface--reports.admin-legacy-page .report-preview-metric--money strong { color: var(--primary); }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview { display: block; margin: 0; padding: 0; border: 0; }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview .report-ticket-card { margin: 0; overflow: visible; border: 0; border-block-end: 1px solid var(--border-light); border-radius: 0; background: none; box-shadow: none; }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview .report-ticket-card:last-child { border-block-end: 0; }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview .report-ticket-summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 0; padding: 12px 18px; border: 0; border-radius: 0; background: none; text-align: start; }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview .report-ticket-summary:hover { background: var(--surface-secondary); }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview .report-ticket-card:last-child .report-ticket-summary[aria-expanded="false"] { border-end-start-radius: var(--fd-radius-card); border-end-end-radius: var(--fd-radius-card); }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview .report-ticket-summary__main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview .report-ticket-summary__icon { display: grid; flex: none; place-items: center; width: 20px; height: 20px; border: 0; background: none; color: var(--text-muted); }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview .report-ticket-summary__icon svg { width: 16px; height: 16px; }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview .report-ticket-summary__title { display: block; color: var(--text-primary); font-size: 14px; font-weight: 600; line-height: 1.35; }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview .report-ticket-summary__meta { display: block; margin: 0; color: var(--text-muted); font-size: 12.5px; }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview .report-ticket-summary__totals { display: flex; flex: none; flex-direction: row; align-items: baseline; gap: 24px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview .report-ticket-summary__totals strong { color: var(--text-primary); font-size: 14px; font-weight: 600; }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview .report-ticket-summary__totals span { min-width: 96px; color: var(--text-primary); font-size: 14px; font-weight: 600; text-align: end; }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview__details { padding: 0 18px 12px 50px; border: 0; background: none; }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview__details thead { background: none; }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview__details th { padding: 6px 12px 6px 0; border-block-end: 1px solid var(--border-light); background: none; color: var(--text-muted); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview__details td { padding: 8px 12px 8px 0; font-size: 13px; vertical-align: top; }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview__details td:first-child,
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview__details td.text-right { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview__details th:last-child,
+.workflow-surface--reports.admin-legacy-page .report-ticket-preview__details td:last-child { padding-inline-end: 0; }
+
+/* Detail table: compact controls, numbers that do not wrap. */
+.workflow-surface--reports.admin-legacy-page .reporting-review-surface { margin-block-start: 12px; }
+.workflow-surface--reports.admin-legacy-page .reporting-review-surface[data-single-client] [data-col="company"] { display: none; }
+.workflow-surface--reports.admin-legacy-page .report-bulk-billing .form-select,
+.workflow-surface--reports.admin-legacy-page .report-bulk-billing .form-input,
+.workflow-surface--reports.admin-legacy-page .report-bulk-billing .btn { min-height: 34px; height: 34px; }
+.workflow-surface--reports.admin-legacy-page .report-detail-row td { padding-block: 10px; vertical-align: top; }
+.workflow-surface--reports.admin-legacy-page .report-detail-row td[data-col="duration"],
+.workflow-surface--reports.admin-legacy-page .report-detail-row td[data-col="start"],
+.workflow-surface--reports.admin-legacy-page .report-detail-row td[data-col="end"],
+.workflow-surface--reports.admin-legacy-page .report-detail-row td[data-col="cost"],
+.workflow-surface--reports.admin-legacy-page .report-detail-row td[data-col="profit"],
+.workflow-surface--reports.admin-legacy-page .report-detail-row td[data-col="agent"] { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.workflow-surface--reports.admin-legacy-page .reporting-review-surface .report-detail-row td .form-select,
+.workflow-surface--reports.admin-legacy-page .reporting-review-surface .report-detail-row td .form-input { min-height: 30px; height: 30px; padding-block: 0; font-size: 12.5px; line-height: 1.2; }
+.workflow-surface--reports.admin-legacy-page .report-detail-row td[data-col="billable"] .form-select { min-width: 128px; }
+.workflow-surface--reports.admin-legacy-page .reporting-review-surface table th,
+.workflow-surface--reports.admin-legacy-page .reporting-review-surface table td { padding-inline: 8px; }
+.workflow-surface--reports.admin-legacy-page .reporting-review-surface table th:first-child,
+.workflow-surface--reports.admin-legacy-page .reporting-review-surface table td:first-child { padding-inline-start: 14px; }
+.workflow-surface--reports.admin-legacy-page .reporting-review-surface table th:last-child,
+.workflow-surface--reports.admin-legacy-page .reporting-review-surface table td:last-child { padding-inline: 8px 14px; }
+.workflow-surface--reports.admin-legacy-page .reporting-review-surface table th { white-space: nowrap; }
+.workflow-surface--reports.admin-legacy-page .report-bulk-billing label { margin-block-end: 4px; line-height: 1.2; }
+.workflow-surface--reports.admin-legacy-page .report-bulk-billing .form-select { margin: 0; }
+.workflow-surface--reports.admin-legacy-page .report-amount-col { min-width: 216px; }
+.workflow-surface--reports.admin-legacy-page .report-amount-col [data-entry-amount] { color: var(--text-primary); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.workflow-surface--reports.admin-legacy-page .entry-billing-form { display: grid; grid-template-columns: minmax(100px, 1fr) 84px auto; align-items: center; gap: 4px; margin-block-start: 6px; }
+.workflow-surface--reports.admin-legacy-page .entry-billing-form .report-adjust-action,
+.workflow-surface--reports.admin-legacy-page .entry-billing-form .report-adjust-value { width: 100%; min-width: 0; }
+
+@media (max-width: 1400px) {
+    /* Not enough room for four labels beside the title: keep the numbers, name only the current step. */
+    .workflow-surface--reports.admin-legacy-page .reporting-flow-step:not(.is-current) strong { display: none; }
+    .workflow-surface--reports.admin-legacy-page .reporting-flow-step + .reporting-flow-step::before { inline-size: 12px; margin-inline: 6px; }
+}
+@media (max-width: 860px) {
+    .workflow-surface--reports.admin-legacy-page .reporting-flow-card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "heading" "side" "form"; gap: 12px; padding: 14px; }
+    .workflow-surface--reports.admin-legacy-page .reporting-flow-side { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .workflow-surface--reports.admin-legacy-page .reporting-flow-steps { inline-size: 100%; }
+    .workflow-surface--reports.admin-legacy-page .reporting-flow-step.is-current { flex: 0 1 auto; min-width: 0; }
+    .workflow-surface--reports.admin-legacy-page .reporting-flow-step.is-current strong { overflow: hidden; text-overflow: ellipsis; }
+    .workflow-surface--reports.admin-legacy-page .reporting-flow-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .workflow-surface--reports.admin-legacy-page .reporting-flow-form label:first-of-type,
+    .workflow-surface--reports.admin-legacy-page .reporting-flow-form .btn { grid-column: 1 / -1; }
+    .workflow-surface--reports.admin-legacy-page .reporting-flow-form .btn { width: 100%; justify-content: center; }
+    .workflow-surface--reports.admin-legacy-page .report-mode-switch { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); inline-size: 100%; gap: 0; }
+    .workflow-surface--reports.admin-legacy-page .report-mode-link { justify-content: center; min-height: 44px; padding: 6px 4px; font-size: 13px; line-height: 1.2; text-align: center; white-space: normal; }
+    .workflow-surface--reports.admin-legacy-page .report-preview-header { padding: 14px; }
+    .workflow-surface--reports.admin-legacy-page .reporting-flow-form label { grid-column: 1 / -1; }
+    .workflow-surface--reports.admin-legacy-page .report-preview-actions { justify-content: flex-start; width: 100%; }
+    .workflow-surface--reports.admin-legacy-page .report-preview-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .workflow-surface--reports.admin-legacy-page .report-preview-metric { padding: 10px 14px; }
+    .workflow-surface--reports.admin-legacy-page .report-preview-metric:nth-child(odd) { border-inline-start: 0; }
+    .workflow-surface--reports.admin-legacy-page .report-preview-metric:nth-child(n + 3) { border-block-start: 1px solid var(--border-light); }
+    .workflow-surface--reports.admin-legacy-page .report-preview-metric strong { font-size: 18px; }
+    .workflow-surface--reports.admin-legacy-page .report-preview-metric--money:nth-child(odd) { grid-column: 1 / -1; }
+    .workflow-surface--reports.admin-legacy-page .report-ticket-preview .report-ticket-summary { align-items: flex-start; padding: 12px 14px; }
+    .workflow-surface--reports.admin-legacy-page .report-ticket-preview .report-ticket-summary__totals { flex-direction: column; align-items: flex-end; gap: 0; }
+    .workflow-surface--reports.admin-legacy-page .report-ticket-preview .report-ticket-summary__totals span { min-width: 0; color: var(--text-muted); font-size: 12.5px; font-weight: 500; }
+    .workflow-surface--reports.admin-legacy-page .report-ticket-preview__details { padding: 0 14px 12px; }
+}

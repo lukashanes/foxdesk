@@ -11,18 +11,32 @@
         return Number.isFinite(parsed) ? parsed : null;
     }
 
+    var moneyLocale = document.documentElement.lang || 'en';
+    var moneySymbol = !!(surface && surface.dataset.reportMoneyFormat === 'symbol');
+
+    // Same text as the server-rendered amounts: the currency symbol of the page language when the
+    // server formats with intl, otherwise the number and the currency code.
     function formatMoney(amount) {
-        return Number(amount || 0).toLocaleString('cs-CZ', {
+        var value = Number(amount || 0);
+        if (moneySymbol) {
+            try {
+                return new Intl.NumberFormat(moneyLocale, { style: 'currency', currency: currency }).format(value);
+            } catch (error) {
+                // Unknown currency code: fall through to the plain format.
+            }
+        }
+        return value.toLocaleString(moneyLocale, {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
-        }).replace(/\u00a0/g, ' ') + ' ' + currency;
+        }) + '\u00a0' + currency;
     }
 
     function formatDuration(minutes) {
         minutes = Math.max(0, Math.round(Number(minutes) || 0));
         var hours = Math.floor(minutes / 60);
         var mins = minutes % 60;
-        return hours > 0 ? hours + 'h ' + mins + 'min' : mins + ' min';
+        if (hours > 0) return mins > 0 ? hours + ' h ' + mins + ' min' : hours + ' h';
+        return mins + ' min';
     }
 
     function bulkPreviewForRow(row, billableMinutes, originalRate) {

@@ -241,7 +241,7 @@
             var diffMins = Math.floor((end - start) / 60000);
             var hours = Math.floor(diffMins / 60);
             var mins = diffMins % 60;
-            duration.textContent = hours > 0 ? hours + 'h ' + mins + 'min' : mins + ' min';
+            duration.textContent = hours > 0 ? (mins > 0 ? hours + ' h ' + mins + ' min' : hours + ' h') : mins + ' min';
             duration.classList.remove('text-red-600');
             duration.classList.add('text-blue-600');
         } else {

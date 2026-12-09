@@ -432,7 +432,7 @@ function send_status_change_notification($ticket, $old_status, $new_status, $com
         $hours = floor($time_spent / 60);
         $mins = $time_spent % 60;
         if ($hours > 0) {
-            $time_spent_text = $hours . 'h ' . $mins . 'min';
+            $time_spent_text = $mins > 0 ? $hours . ' h ' . $mins . ' min' : $hours . ' h';
         } else {
             $time_spent_text = $mins . ' min';
         }
@@ -563,7 +563,7 @@ function send_new_comment_notification($ticket, $comment, $commenter, $comment_i
         $hours = floor($comment['time_spent'] / 60);
         $mins = $comment['time_spent'] % 60;
         if ($hours > 0) {
-            $time_spent = $hours . 'h ' . $mins . 'min';
+            $time_spent = $mins > 0 ? $hours . ' h ' . $mins . ' min' : $hours . ' h';
         } else {
             $time_spent = $mins . ' min';
         }
@@ -1390,7 +1390,7 @@ function send_long_timer_alert($user, $time_entry, $ticket)
     $elapsed_seconds = time() - $started_at;
     $hours = floor($elapsed_seconds / 3600);
     $minutes = floor(($elapsed_seconds % 3600) / 60);
-    $elapsed_str = $hours . 'h ' . $minutes . 'min';
+    $elapsed_str = $hours . ' h ' . $minutes . ' min';
 
     if (!$template) {
         $subject = t('Timer running too long on ticket {ticket_code}', ['ticket_code' => $ticket_code]);
