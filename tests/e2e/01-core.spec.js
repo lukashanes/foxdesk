@@ -107,8 +107,14 @@ test('admin can create a ticket, upload an attachment, and download it', async (
   await expect(page.locator('body')).toContainText('Attachments');
   await expect(page.locator('body')).toContainText('foxdesk-e2e-attachment.txt');
 
-  const downloadPromise = page.waitForEvent('download');
+  // Text attachments open in the document preview first; its Download link saves the file.
   await page.getByText('foxdesk-e2e-attachment.txt').first().click();
+  const preview = page.locator('[data-document-dialog]');
+  await expect(preview).toBeVisible();
+  await expect(preview.locator('[data-document-title]')).toContainText('foxdesk-e2e-attachment.txt');
+  await expect(preview.locator('[data-document-body]')).toContainText('hello from foxdesk e2e');
+  const downloadPromise = page.waitForEvent('download');
+  await preview.locator('[data-document-download]').click();
   const download = await downloadPromise;
   const downloadedPath = await download.path();
   expect(fs.readFileSync(downloadedPath, 'utf8')).toContain('hello from foxdesk e2e');
@@ -186,7 +192,7 @@ test('new ticket does not carry over previous company or assignee selection', as
     input.value = '<p>First ticket with company and assignee.</p>';
   });
   await page.locator('select[name="organization_id"]').selectOption(String(ids.org_id));
-  await page.locator('details').first().evaluate(details => { details.open = true; });
+  // The assignee select is part of the ticket properties; it is no longer inside a collapsed <details>.
   await page.locator('select[name="assignee_id"]').selectOption(String(ids.agent_id));
   await page.locator('button[type="submit"]').click();
   await page.waitForURL(/page=ticket|ticket/);
