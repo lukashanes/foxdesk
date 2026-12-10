@@ -104,258 +104,783 @@ $extract_report_tags = static function ($value) {
 };
 ?>
 <!DOCTYPE html>
-<html lang="<?php echo $template['report_language'] ?? 'en'; ?>" dir="<?php echo get_app_direction($template['report_language'] ?? 'en'); ?>">
+<html lang="<?php echo e($template['report_language'] ?? 'en'); ?>" dir="<?php echo get_app_direction($template['report_language'] ?? 'en'); ?>">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title><?php echo e($template['title']); ?> - <?php echo e($template['organization_name']); ?></title>
 
-    <!-- Tailwind CSS (self-hosted build) -->
-    <link href="tailwind.min.css?v=<?php echo e((string) APP_VERSION); ?>" rel="stylesheet">
-
     <!-- Icons are inline SVG from get_icon(); no icon font is loaded. -->
-
-    <!-- Inter font is loaded via assets/css/theme.min.css @font-face -->
 
     <!-- Chart.js -->
     <script src="assets/vendor/chartjs/4.4.0/chart.umd.js?v=<?php echo e((string) APP_VERSION); ?>"></script>
 
+    <?php
+    // The report is a self-contained document: it does not load the application theme,
+    // so every rule it needs lives here. Colours are fixed (light) on purpose: the page is
+    // read by clients and printed.
+    $report_accent = preg_match('/^#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?$/', (string) $theme_color) ? (string) $theme_color : '#2563eb';
+    ?>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
+        @font-face {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: 100 900;
+            font-display: swap;
+            src: url(assets/fonts/inter-latin-ext.woff2) format('woff2');
+            unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+        }
+
+        @font-face {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: 100 900;
+            font-display: swap;
+            src: url(assets/fonts/inter-latin.woff2) format('woff2');
+            unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+        }
+
+        :root {
+            --rp-accent: <?php echo $report_accent; ?>;
+            --rp-ink: #0f172a;
+            --rp-text: #334155;
+            --rp-muted: #64748b;
+            --rp-line: #e2e8f0;
+            --rp-line-soft: #eef2f6;
+            --rp-paper: #ffffff;
+            --rp-desk: #f4f6f9;
+        }
+
+        *,
+        *::before,
+        *::after {
             box-sizing: border-box;
         }
 
+        html {
+            -webkit-text-size-adjust: 100%;
+        }
+
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            margin: 0;
+            background: var(--rp-desk);
+            color: var(--rp-text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 15px;
+            line-height: 1.5;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
         }
 
+        h1,
+        h2,
+        p,
+        dl,
+        dd,
+        dt {
+            margin: 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .rp-sheet {
+            max-inline-size: 980px;
+            margin: 40px auto;
+            padding: 48px 56px 40px;
+            background: var(--rp-paper);
+            border: 1px solid var(--rp-line);
+            border-radius: 8px;
+        }
+
+        /* Head: who issued the report, what it is. */
+        .rp-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding-block-end: 20px;
+            border-block-end: 2px solid var(--rp-ink);
+        }
+
+        .rp-brand {
+            color: var(--rp-ink);
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .rp-brand img,
+        .rp-client img {
+            display: block;
+            max-block-size: 44px;
+            max-inline-size: 200px;
+            object-fit: contain;
+        }
+
+        .rp-kind {
+            color: var(--rp-muted);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .rp-title {
+            padding-block: 28px 24px;
+        }
+
+        .rp-title h1 {
+            color: var(--rp-ink);
+            font-size: 30px;
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            overflow-wrap: anywhere;
+        }
+
+        .rp-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 48px;
+            margin-block-start: 18px;
+        }
+
+        .rp-meta dt {
+            color: var(--rp-muted);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .rp-meta dd {
+            color: var(--rp-ink);
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .rp-summary {
+            padding: 16px 20px;
+            border-inline-start: 3px solid var(--rp-accent);
+            background: #f8fafc;
+            border-radius: 0 6px 6px 0;
+            color: var(--rp-text);
+        }
+
+        .rp-summary h2 {
+            margin-block-end: 4px;
+            color: var(--rp-muted);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        /* The four numbers sit in one ruled strip, the amount last and strongest. */
+        .rp-kpis {
+            display: grid;
+            grid-template-columns: repeat(var(--rp-kpi-count, 4), minmax(0, 1fr));
+            margin-block-start: 28px;
+            border: 1px solid var(--rp-line);
+            border-radius: 6px;
+        }
+
+        .rp-kpi {
+            padding: 16px 20px;
+            border-inline-start: 1px solid var(--rp-line);
+        }
+
+        .rp-kpi:first-child {
+            border-inline-start: 0;
+        }
+
+        .rp-kpi span {
+            display: block;
+            color: var(--rp-muted);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .rp-kpi strong {
+            display: block;
+            margin-block-start: 2px;
+            color: var(--rp-ink);
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .rp-kpi--money {
+            background: #f8fafc;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .rp-kpi--money strong {
+            color: var(--rp-accent);
+        }
+
+        .rp-block {
+            margin-block-start: 36px;
+        }
+
+        .rp-block > h2 {
+            margin-block-end: 12px;
+            color: var(--rp-ink);
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .rp-chart {
+            block-size: 200px;
+        }
+
+        /* Work log: one ruled list, a ticket per row, details inside. */
+        .report-ticket-list {
+            border-block-start: 1px solid var(--rp-line);
+        }
+
+        .report-ticket-card {
+            border-block-end: 1px solid var(--rp-line);
+        }
+
+        .report-ticket-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            inline-size: 100%;
+            padding: 14px 4px;
+            border: 0;
+            background: none;
+            color: inherit;
+            font: inherit;
+            text-align: start;
+            cursor: pointer;
+        }
+
+        .report-ticket-summary:hover .report-ticket-summary__title {
+            color: var(--rp-accent);
+        }
+
+        .report-ticket-summary:focus-visible {
+            outline: 2px solid var(--rp-accent);
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        .report-ticket-summary__main {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-inline-size: 0;
+        }
+
+        .report-ticket-summary__icon {
+            display: grid;
+            flex: none;
+            place-items: center;
+            inline-size: 20px;
+            block-size: 20px;
+            color: var(--rp-muted);
+            transition: transform 0.15s ease;
+        }
+
+        .report-ticket-summary__icon svg {
+            inline-size: 16px;
+            block-size: 16px;
+        }
+
+        [dir="rtl"] .report-ticket-summary__icon {
+            transform: scaleX(-1);
+        }
+
+        .report-ticket-summary[aria-expanded="true"] .report-ticket-summary__icon {
+            transform: rotate(90deg);
+        }
+
+        .report-ticket-summary__title {
+            display: block;
+            color: var(--rp-ink);
+            font-size: 15px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .report-ticket-summary__meta {
+            display: block;
+            color: var(--rp-muted);
+            font-size: 13px;
+        }
+
+        .report-ticket-summary__totals {
+            display: flex;
+            flex: none;
+            align-items: baseline;
+            gap: 24px;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .report-ticket-summary__totals strong {
+            color: var(--rp-ink);
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .report-ticket-summary__totals span {
+            min-inline-size: 96px;
+            color: var(--rp-ink);
+            font-size: 15px;
+            font-weight: 600;
+            text-align: end;
+        }
+
+        .report-ticket-details {
+            padding: 0 4px 16px 36px;
+        }
+
+        .rp-entries {
+            inline-size: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .rp-entries th {
+            padding: 6px 12px 6px 0;
+            border-block-end: 1px solid var(--rp-line);
+            color: var(--rp-muted);
+            font-size: 12px;
+            font-weight: 500;
+            text-align: start;
+            white-space: nowrap;
+        }
+
+        .rp-entries td {
+            padding: 10px 12px 10px 0;
+            border-block-end: 1px solid var(--rp-line-soft);
+            vertical-align: top;
+        }
+
+        .rp-entries tr:last-child td {
+            border-block-end: 0;
+        }
+
+        .rp-entries th:last-child,
+        .rp-entries td:last-child {
+            padding-inline-end: 0;
+        }
+
+        .rp-entries .rp-num {
+            text-align: end;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .rp-entries td.rp-num {
+            color: var(--rp-ink);
+            font-weight: 500;
+        }
+
+        .rp-entries .rp-date,
+        .rp-entries .rp-who,
+        .rp-entries .rp-range {
+            color: var(--rp-muted);
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .report-comment-body > :first-child {
+            margin-block-start: 0;
+        }
+
+        .report-comment-body > :last-child {
+            margin-block-end: 0;
+        }
+
+        .report-comment-body p,
+        .report-comment-body ul,
+        .report-comment-body ol {
+            margin-block: 0 6px;
+        }
+
+        .report-comment-body ul,
+        .report-comment-body ol {
+            padding-inline-start: 20px;
+        }
+
+        .report-comment-body a {
+            color: var(--rp-accent);
+        }
+
+        .rp-note {
+            color: var(--rp-muted);
+            font-size: 13px;
+        }
+
+        .rp-total {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 4px 0;
+            border-block-start: 2px solid var(--rp-ink);
+            margin-block-start: -1px;
+        }
+
+        .rp-total > span {
+            color: var(--rp-ink);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .rp-total__values {
+            display: flex;
+            align-items: baseline;
+            gap: 24px;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .rp-total__values strong {
+            color: var(--rp-ink);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .rp-total__values .rp-total__money {
+            min-inline-size: 96px;
+            color: var(--rp-accent);
+            font-size: 22px;
+            text-align: end;
+        }
+
+        .rp-empty {
+            padding: 32px 0;
+            color: var(--rp-muted);
+            text-align: center;
+        }
+
+        .rp-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-block-start: 36px;
+            padding-block-start: 16px;
+            border-block-start: 1px solid var(--rp-line);
+            color: var(--rp-muted);
+            font-size: 13px;
+        }
+
+        .rp-foot a {
+            color: inherit;
+        }
+
+        .rp-print {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border: 1px solid var(--rp-line);
+            border-radius: 6px;
+            background: var(--rp-paper);
+            color: var(--rp-ink);
+            font: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .rp-print:hover {
+            border-color: #cbd5e1;
+            background: #f8fafc;
+        }
+
+        .rp-print svg {
+            inline-size: 16px;
+            block-size: 16px;
+        }
+
+        @media screen and (max-width: 720px) {
+            body {
+                background: var(--rp-paper);
+            }
+
+            .rp-sheet {
+                margin: 0;
+                padding: 24px 20px 28px;
+                border: 0;
+                border-radius: 0;
+            }
+
+            .rp-title h1 {
+                font-size: 24px;
+            }
+
+            .rp-meta {
+                gap: 12px 32px;
+            }
+
+            .rp-kpis {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .rp-kpi {
+                padding: 12px 14px;
+            }
+
+            .rp-kpi:nth-child(odd) {
+                border-inline-start: 0;
+            }
+
+            .rp-kpi:nth-child(n + 3) {
+                border-block-start: 1px solid var(--rp-line);
+            }
+
+            .rp-kpi strong {
+                font-size: 20px;
+            }
+
+            .rp-kpi--money {
+                border-radius: 0 0 5px 0;
+            }
+
+            .rp-chart {
+                block-size: 160px;
+            }
+
+            .report-ticket-summary {
+                align-items: flex-start;
+                padding-inline: 0;
+            }
+
+            .report-ticket-summary__totals {
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 0;
+            }
+
+            .report-ticket-summary__totals span {
+                min-inline-size: 0;
+                color: var(--rp-muted);
+                font-size: 13px;
+                font-weight: 500;
+            }
+
+            .report-ticket-details {
+                padding: 0 0 12px;
+            }
+
+            /* Each entry becomes a small block: text first, then who, when and how much. */
+            .rp-entries thead {
+                display: none;
+            }
+
+            .rp-entries tr {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 2px 12px;
+                padding-block: 10px;
+                border-block-end: 1px solid var(--rp-line-soft);
+            }
+
+            .rp-entries tr:last-child {
+                border-block-end: 0;
+            }
+
+            .rp-entries td {
+                padding: 0;
+                border: 0;
+                font-size: 13px;
+            }
+
+            .rp-entries td.rp-work {
+                order: -1;
+                flex: 0 0 100%;
+                font-size: 14px;
+            }
+
+            .rp-entries td.rp-money {
+                margin-inline-start: auto;
+            }
+
+            .rp-total {
+                padding-inline: 0;
+            }
+
+            .rp-total__values {
+                gap: 16px;
+            }
+
+            .rp-total__values .rp-total__money {
+                min-inline-size: 0;
+            }
+
+            .rp-foot {
+                flex-direction: column-reverse;
+                align-items: flex-start;
+            }
+        }
+
         @media print {
+            @page {
+                margin: 14mm;
+            }
+
+            body {
+                background: #fff;
+                font-size: 10pt;
+            }
+
+            .rp-sheet {
+                max-inline-size: none;
+                margin: 0;
+                padding: 0;
+                border: 0;
+            }
+
             .no-print {
                 display: none !important;
             }
 
-            .page-break {
-                page-break-before: always;
+            .report-ticket-details {
+                display: block !important;
             }
 
-            body {
-                font-size: 10pt;
+            .report-ticket-summary__icon {
+                display: none;
             }
 
-            a[href]:after {
+            /* Compact on paper: a month of work should fit on two or three A4 pages. */
+            .rp-head { padding-block-end: 12px; }
+            .rp-title { padding-block: 16px 14px; }
+            .rp-title h1 { font-size: 20pt; }
+            .rp-meta { margin-block-start: 10px; }
+            .rp-summary { padding: 10px 14px; }
+            .rp-kpis { margin-block-start: 16px; }
+            .rp-kpi { padding: 8px 12px; }
+            .rp-kpi strong { font-size: 14pt; }
+            .rp-block { margin-block-start: 20px; }
+            .rp-block > h2 { margin-block-end: 8px; font-size: 12pt; }
+            .rp-chart { block-size: 130px; }
+            .report-ticket-summary { padding-block: 8px; break-after: avoid; }
+            .report-ticket-summary__title, .report-ticket-summary__totals strong, .report-ticket-summary__totals span { font-size: 10.5pt; }
+            .rp-entries td { font-size: 9pt; }
+            .rp-entries th { font-size: 8pt; }
+            .report-ticket-details { padding: 0 0 8px; }
+            .rp-total { padding-block-start: 10px; }
+            .rp-foot { margin-block-start: 20px; }
+
+            .rp-entries tr,
+            .rp-kpis,
+            .rp-total {
+                break-inside: avoid;
+            }
+
+            a[href]::after {
                 content: none !important;
             }
-        }
-
-        .kpi-card {
-            background: var(--surface-primary);
-            border: 1px solid var(--border-light);
-            box-shadow: var(--shadow-sm);
-            color: var(--text-primary);
-            transition: border-color 0.15s ease, background 0.15s ease;
-        }
-
-        .kpi-card:hover {
-            border-color: var(--border-medium);
-        }
-
-        .kpi-card-alt-1 {
-            background: var(--surface-primary);
-            border: 1px solid var(--border-light);
-            box-shadow: var(--shadow-sm);
-            color: var(--text-primary);
-            transition: border-color 0.15s ease, background 0.15s ease;
-        }
-
-        .kpi-card-alt-1:hover {
-            border-color: var(--border-medium);
-        }
-
-        .kpi-card-alt-2 {
-            background: var(--surface-primary);
-            border: 1px solid var(--border-light);
-            box-shadow: var(--shadow-sm);
-            color: var(--text-primary);
-            transition: border-color 0.15s ease, background 0.15s ease;
-        }
-
-        .kpi-card-alt-2:hover {
-            border-color: var(--border-medium);
-        }
-
-        .kpi-card-alt-3 {
-            background: var(--surface-primary);
-            border: 1px solid var(--border-light);
-            box-shadow: var(--shadow-sm);
-            color: var(--text-primary);
-            transition: border-color 0.15s ease, background 0.15s ease;
-        }
-
-        .kpi-card-alt-3:hover {
-            border-color: var(--border-medium);
-        }
-
-        table {
-            border-collapse: collapse;
-            width: 100%;
-        }
-
-        thead th {
-            background-color: #f9fafb;
-            border-bottom: 2px solid #e5e7eb;
-            padding: 12px 16px;
-            text-align: left;
-            font-weight: 600;
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #6b7280;
-        }
-
-        tbody td {
-            padding: 12px 16px;
-            border-bottom: 1px solid #f3f4f6;
-            color: #374151;
-            font-size: 14px;
-        }
-
-        tbody tr:hover {
-            background-color: #f9fafb;
-        }
-
-        tbody tr:last-child td {
-            border-bottom: none;
         }
     </style>
 </head>
 
-<body class="bg-gray-50">
+<?php
+$report_has_money = !empty($template['show_financials']);
+$report_has_row_money = $report_has_money && !empty($template['show_cost_breakdown']);
+$report_has_team = !empty($template['show_team_attribution']);
+// Clock times are worth a column only when at least one entry really has them;
+// a manual entry would just repeat its duration there.
+$report_has_clock_times = false;
+foreach ($ticket_detail_rows as $report_ticket_row) {
+    foreach ($report_ticket_row['entries'] as $report_entry_row) {
+        if (preg_match('/^\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}$/', (string) $report_entry_row['time_range'])) {
+            $report_has_clock_times = true;
+            break 2;
+        }
+    }
+}
+$report_kpi_count = 2 + ($report_has_team ? 1 : 0) + ($report_has_money ? 1 : 0);
+?>
 
-    <!-- Report Container -->
-    <div class="max-w-7xl mx-auto p-4 lg:p-8">
+<body>
+    <main class="rp-sheet" style="--rp-kpi-count: <?php echo (int) $report_kpi_count; ?>;">
 
-        <!-- Report Header -->
-        <div class="card card-body mb-5">
-            <div class="flex items-start justify-between">
-                <!-- Left: Report Company Logo -->
-                <div class="flex-shrink-0">
-                    <?php if ($report_company_logo): ?>
-                        <img src="<?php echo e(upload_url($report_company_logo)); ?>" alt="Company Logo" class="h-16 object-contain">
-                    <?php else: ?>
-                        <div class="text-2xl font-bold" style="color: <?php echo $theme_color; ?>;">
-                            <?php echo e($report_company_name); ?>
-                        </div>
-                    <?php endif; ?>
-                </div>
-
-                <!-- Center: Report Title -->
-                <div class="flex-1 text-center px-4">
-                    <h1 class="text-3xl lg:text-4xl font-bold text-gray-900"><?php echo e($template['title']); ?></h1>
-                    <div class="mt-2 inline-flex items-center px-4 py-2 bg-blue-50 dark:bg-blue-900/20 rounded-full">
-                        <?php echo get_icon('calendar-alt', 'text-blue-600 mr-2 inline-block'); ?>
-                        <span class="text-sm font-medium text-blue-900">
-                            <?php echo e($date_from_formatted); ?> - <?php echo e($date_to_formatted); ?>
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Right: Client Logo -->
-                <div class="flex-shrink-0">
-                    <?php if ($template['organization_logo']): ?>
-                        <img src="<?php echo e(upload_url($template['organization_logo'])); ?>"
-                            alt="<?php echo e($template['organization_name']); ?>" class="h-16 object-contain">
-                    <?php else: ?>
-                        <div class="text-lg font-semibold text-gray-600 text-right">
-                            <?php echo e($template['organization_name']); ?>
-                        </div>
-                    <?php endif; ?>
-                </div>
+        <header class="rp-head">
+            <div class="rp-brand">
+                <?php if ($report_company_logo): ?>
+                    <img src="<?php echo e(upload_url($report_company_logo)); ?>" alt="<?php echo e($report_company_name); ?>">
+                <?php else: ?>
+                    <bdi dir="auto"><?php echo e($report_company_name); ?></bdi>
+                <?php endif; ?>
             </div>
-        </div>
+            <div class="rp-kind"><?php echo e(t('Time Report')); ?></div>
+        </header>
 
-        <!-- Executive Summary -->
+        <section class="rp-title">
+            <h1 dir="auto"><?php echo e($template['title']); ?></h1>
+            <dl class="rp-meta">
+                <div class="rp-client">
+                    <dt><?php echo e(t('Client')); ?></dt>
+                    <dd>
+                        <?php if ($template['organization_logo']): ?>
+                            <img src="<?php echo e(upload_url($template['organization_logo'])); ?>"
+                                alt="<?php echo e($template['organization_name']); ?>">
+                        <?php else: ?>
+                            <bdi dir="auto"><?php echo e($template['organization_name']); ?></bdi>
+                        <?php endif; ?>
+                    </dd>
+                </div>
+                <div>
+                    <dt><?php echo e(t('Period')); ?></dt>
+                    <dd><bdi><?php echo e($date_from_formatted); ?></bdi> – <bdi><?php echo e($date_to_formatted); ?></bdi></dd>
+                </div>
+            </dl>
+        </section>
+
         <?php if (!empty($template['executive_summary'])): ?>
-            <div class="card card-body mb-5">
-                <h2 class="text-xl font-bold text-gray-900 mb-4">
-                    <span
-                        style="color: <?php echo $theme_color; ?>;"><?php echo get_icon('file-alt', 'mr-2 inline-block'); ?></span>
-                    <?php echo e(t('Executive Summary')); ?>
-                </h2>
-                <div class="prose max-w-none text-gray-700 leading-relaxed">
-                    <?php echo nl2br(e($template['executive_summary'])); ?>
-                </div>
-            </div>
+            <section class="rp-summary">
+                <h2><?php echo e(t('Executive Summary')); ?></h2>
+                <div dir="auto"><?php echo nl2br(e($template['executive_summary'])); ?></div>
+            </section>
         <?php endif; ?>
 
-        <!-- KPI Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-5">
-            <!-- Total Time -->
-            <div class="kpi-card fd-rounded-card p-6">
-                <div class="flex items-center justify-between mb-2">
-                    <?php echo get_icon('clock', 'text-3xl opacity-80 inline-block'); ?>
-                    <span class="text-xs font-semibold uppercase tracking-wide"><?php echo e(t('Total Time')); ?></span>
-                </div>
-                <div class="text-4xl font-bold"><?php echo e(format_duration_minutes((int) ($kpis['total_minutes'] ?? 0))); ?></div>
+        <section class="rp-kpis">
+            <div class="rp-kpi">
+                <span><?php echo e(t('Total Time')); ?></span>
+                <strong><?php echo e(format_duration_minutes((int) ($kpis['total_minutes'] ?? 0))); ?></strong>
             </div>
-
-            <!-- Total Tasks -->
-            <div class="kpi-card-alt-1 fd-rounded-card p-6">
-                <div class="flex items-center justify-between mb-2">
-                    <?php echo get_icon('tasks', 'text-3xl opacity-80 inline-block'); ?>
-                    <span class="text-xs font-semibold uppercase tracking-wide"><?php echo e(t('Tasks')); ?></span>
-                </div>
-                <div class="text-4xl font-bold"><?php echo $kpis['total_tasks']; ?></div>
+            <div class="rp-kpi">
+                <span><?php echo e(t('Tasks')); ?></span>
+                <strong><?php echo (int) $kpis['total_tasks']; ?></strong>
             </div>
-
-            <!-- Total Amount (if enabled) -->
-            <?php if ($template['show_financials']): ?>
-                <div class="kpi-card-alt-2 fd-rounded-card p-6">
-                    <div class="flex items-center justify-between mb-2">
-                        <?php echo get_icon('coins', 'text-3xl opacity-80 inline-block'); ?>
-                        <span
-                            class="text-xs font-semibold uppercase tracking-wide"><?php echo e(t('Total Amount')); ?></span>
-                    </div>
-                    <div class="text-4xl font-bold"><?php echo format_money($kpis['total_cost']); ?></div>
+            <?php if ($report_has_team): ?>
+                <div class="rp-kpi">
+                    <span><?php echo e(t('Team Members')); ?></span>
+                    <strong><?php echo (int) $kpis['team_member_count']; ?></strong>
                 </div>
             <?php endif; ?>
-
-            <!-- Team Members (if enabled) -->
-            <?php if ($template['show_team_attribution']): ?>
-                <div class="kpi-card-alt-3 fd-rounded-card p-6">
-                    <div class="flex items-center justify-between mb-2">
-                        <?php echo get_icon('users', 'text-3xl opacity-80 inline-block'); ?>
-                        <span
-                            class="text-xs font-semibold uppercase tracking-wide"><?php echo e(t('Team Members')); ?></span>
-                    </div>
-                    <div class="text-4xl font-bold"><?php echo $kpis['team_member_count']; ?></div>
+            <?php if ($report_has_money): ?>
+                <div class="rp-kpi rp-kpi--money">
+                    <span><?php echo e(t('Total Amount')); ?></span>
+                    <strong><?php echo format_money($kpis['total_cost']); ?></strong>
                 </div>
             <?php endif; ?>
-        </div>
+        </section>
 
-        <!-- Time Distribution Chart -->
-        <div class="card card-body mb-5">
-            <h2 class="text-xl font-bold text-gray-900 mb-5">
-                <span
-                    style="color: <?php echo $theme_color; ?>;"><?php echo get_icon('chart-bar', 'mr-2 inline-block'); ?></span>
-                <?php echo e(t('Time Distribution')); ?>
-            </h2>
-            <div style="height: 300px;">
+        <section class="rp-block">
+            <h2><?php echo e(t('Time Distribution')); ?></h2>
+            <div class="rp-chart">
                 <canvas id="timeChart"></canvas>
             </div>
-        </div>
+        </section>
 
-        <!-- Detailed Time Log -->
-        <div class="card card-body mb-5">
-            <h2 class="text-xl font-bold text-gray-900 mb-5">
-                <span
-                    style="color: <?php echo $theme_color; ?>;"><?php echo get_icon('list', 'mr-2 inline-block'); ?></span>
-                <?php echo e(t('Detailed Time Log')); ?>
-            </h2>
+        <section class="rp-block">
+            <h2><?php echo e(t('Detailed Time Log')); ?></h2>
 
             <?php if (count($ticket_detail_rows) > 0): ?>
                 <div class="report-ticket-list">
@@ -379,138 +904,135 @@ $extract_report_tags = static function ($value) {
                                 </span>
                                 <span class="report-ticket-summary__totals">
                                     <strong><?php echo e(format_duration_minutes($ticket['minutes'])); ?></strong>
-                                    <?php if ($template['show_financials']): ?>
+                                    <?php if ($report_has_money): ?>
                                         <span><?php echo e(format_money($ticket['amount'])); ?></span>
                                     <?php endif; ?>
                                 </span>
                             </button>
 
                             <div id="<?php echo e($detail_id); ?>" class="report-ticket-details hidden" data-report-ticket-details>
-                                <div class="overflow-x-auto">
-                                    <table class="w-full">
-                                        <thead class="bg-gray-50 text-xs uppercase tracking-wide text-gray-600">
-                                            <tr>
-                                                <th class="px-4 py-3 text-left"><?php echo e(t('Date')); ?></th>
-                                                <th class="px-4 py-3 text-left"><?php echo e(t('Work details')); ?></th>
-                                                <th class="px-4 py-3 text-left"><?php echo e(t('Time Range')); ?></th>
-                                                <th class="px-4 py-3 text-right"><?php echo e(t('Duration')); ?></th>
-                                                <?php if ($template['show_team_attribution']): ?>
-                                                    <th class="px-4 py-3 text-left"><?php echo e(t('Member')); ?></th>
+                                <table class="rp-entries">
+                                    <thead>
+                                        <tr>
+                                            <th><?php echo e(t('Date')); ?></th>
+                                            <th><?php echo e(t('Work details')); ?></th>
+                                            <?php if ($report_has_team): ?>
+                                                <th><?php echo e(t('Member')); ?></th>
+                                            <?php endif; ?>
+                                            <?php if ($report_has_clock_times): ?>
+                                                <th><?php echo e(t('Time Range')); ?></th>
+                                            <?php endif; ?>
+                                            <th class="rp-num"><?php echo e(t('Duration')); ?></th>
+                                            <?php if ($report_has_row_money): ?>
+                                                <th class="rp-num"><?php echo e(t('Amount')); ?></th>
+                                            <?php endif; ?>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($ticket['entries'] as $entry): ?>
+                                            <?php $entry_has_clock = (bool) preg_match('/^\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}$/', (string) $entry['time_range']); ?>
+                                            <tr data-report-comment-row>
+                                                <td class="rp-date">
+                                                    <?php echo e($entry['date'] !== '' && function_exists('format_date') ? format_date($entry['date'], 'd.m.Y') : $entry['date']); ?>
+                                                </td>
+                                                <td class="rp-work" dir="auto">
+                                                    <?php if ($entry['comment_html'] !== ''): ?>
+                                                        <div class="report-comment-body">
+                                                            <?php echo safe_html($entry['comment_html']); ?>
+                                                        </div>
+                                                    <?php else: ?>
+                                                        <div><?php echo e($entry['summary']); ?></div>
+                                                        <div class="rp-note"><?php echo e(t('No public comment was added for this time entry.')); ?></div>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <?php if ($report_has_team): ?>
+                                                    <td class="rp-who"><bdi dir="auto"><?php echo e($entry['agent_name']); ?></bdi></td>
                                                 <?php endif; ?>
-                                                <?php if ($template['show_financials'] && $template['show_cost_breakdown']): ?>
-                                                    <th class="px-4 py-3 text-right"><?php echo e(t('Amount')); ?></th>
+                                                <?php if ($report_has_clock_times): ?>
+                                                    <td class="rp-range"><?php echo $entry_has_clock ? e($entry['time_range']) : ''; ?></td>
+                                                <?php endif; ?>
+                                                <td class="rp-num"><?php echo e(format_duration_minutes($entry['duration_minutes'])); ?></td>
+                                                <?php if ($report_has_row_money): ?>
+                                                    <td class="rp-num rp-money"><?php echo e(format_money($entry['amount'])); ?></td>
                                                 <?php endif; ?>
                                             </tr>
-                                        </thead>
-                                        <tbody class="divide-y divide-gray-200">
-                                            <?php foreach ($ticket['entries'] as $entry): ?>
-                                                <tr data-report-comment-row>
-                                                    <td class="px-4 py-3 text-sm text-gray-600">
-                                                        <?php echo e($entry['date'] !== '' && function_exists('format_date') ? format_date($entry['date'], 'd.m.Y') : $entry['date']); ?>
-                                                    </td>
-                                                    <td class="px-4 py-3">
-                                                        <?php if ($entry['comment_html'] !== ''): ?>
-                                                            <div class="report-comment-body">
-                                                                <?php echo safe_html($entry['comment_html']); ?>
-                                                            </div>
-                                                        <?php else: ?>
-                                                            <div class="text-sm text-gray-700"><?php echo e($entry['summary']); ?></div>
-                                                            <div class="text-xs text-gray-500"><?php echo e(t('No public comment was added for this time entry.')); ?></div>
-                                                        <?php endif; ?>
-                                                    </td>
-                                                    <td class="px-4 py-3 text-sm text-gray-600 font-mono">
-                                                        <?php echo e($entry['time_range']); ?>
-                                                    </td>
-                                                    <td class="px-4 py-3 text-sm text-right font-medium text-gray-900">
-                                                        <?php echo e(format_duration_minutes($entry['duration_minutes'])); ?>
-                                                    </td>
-                                                    <?php if ($template['show_team_attribution']): ?>
-                                                        <td class="px-4 py-3 text-sm text-gray-600">
-                                                            <?php echo e($entry['agent_name']); ?>
-                                                        </td>
-                                                    <?php endif; ?>
-                                                    <?php if ($template['show_financials'] && $template['show_cost_breakdown']): ?>
-                                                        <td class="px-4 py-3 text-sm text-right font-medium text-gray-900">
-                                                            <?php echo e(format_money($entry['amount'])); ?>
-                                                        </td>
-                                                    <?php endif; ?>
-                                                </tr>
-                                            <?php endforeach; ?>
-                                        </tbody>
-                                    </table>
-                                </div>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     <?php endforeach; ?>
                 </div>
-            <?php endif; ?>
 
-            <?php if (count($ticket_detail_rows) === 0): ?>
-                <div class="text-center py-12 text-gray-500">
-                    <?php echo get_icon('inbox', 'text-4xl mb-4 opacity-50 inline-block'); ?>
-                    <p><?php echo e(t('No time entries found for this period')); ?></p>
+                <div class="rp-total">
+                    <span><?php echo e(t('Total')); ?></span>
+                    <span class="rp-total__values">
+                        <strong><?php echo e(format_duration_minutes((int) ($kpis['total_minutes'] ?? 0))); ?></strong>
+                        <?php if ($report_has_money): ?>
+                            <strong class="rp-total__money"><?php echo format_money($kpis['total_cost']); ?></strong>
+                        <?php endif; ?>
+                    </span>
                 </div>
+            <?php else: ?>
+                <p class="rp-empty"><?php echo e(t('No time entries found for this period')); ?></p>
             <?php endif; ?>
-        </div>
+        </section>
 
-        <!-- Action Buttons -->
-        <div class="flex justify-center gap-4 mb-5 no-print">
-            <button onclick="window.print()" class="fd-button fd-button--primary">
-                <?php echo get_icon('print', 'mr-2 inline-block'); ?><?php echo e(t('Print / Save as PDF')); ?>
-            </button>
-        </div>
-
-        <!-- Footer Branding -->
-        <?php if ($show_branding): ?>
-            <div class="text-center py-6 text-sm text-gray-500 border-t border-gray-200">
-                <?php echo e(t('Generated by')); ?> <strong><?php echo e($report_company_name); ?></strong>
-                <span class="mx-2">—</span>
-                <a href="<?php echo APP_URL; ?>" class="text-blue-600 hover:underline"><?php echo e(APP_URL); ?></a>
+        <footer class="rp-foot">
+            <div>
+                <?php if ($show_branding): ?>
+                    <?php echo e(t('Generated by')); ?> <strong><bdi dir="auto"><?php echo e($report_company_name); ?></bdi></strong>
+                <?php endif; ?>
             </div>
-        <?php endif; ?>
+            <button type="button" onclick="window.print()" class="rp-print no-print">
+                <?php echo get_icon('print'); ?><?php echo e(t('Print')); ?>
+            </button>
+        </footer>
 
-    </div>
+    </main>
 
     <script>
         // Chart.js - Time Distribution
         document.addEventListener('DOMContentLoaded', function () {
             const chartElement = document.getElementById('timeChart');
-            if (!chartElement) {
-                console.error('Chart canvas element not found');
+            if (!chartElement || typeof Chart === 'undefined') {
                 return;
             }
 
-            const ctx = chartElement.getContext('2d');
-            const chartData = <?php echo json_encode($chart_data); ?>;
-
-            if (!chartData || !chartData.labels || !chartData.datasets) {
-                console.error('Invalid chart data:', chartData);
+            const chartData = <?php echo json_encode($chart_data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+            if (!chartData || !chartData.labels || !chartData.datasets || !chartData.datasets[0]) {
                 return;
             }
 
-            new Chart(ctx, {
+            const accent = getComputedStyle(document.documentElement).getPropertyValue('--rp-accent').trim() || '#2563eb';
+            const hoursLabel = <?php echo json_encode(t('Hours'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+            Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+            Chart.defaults.font.size = 11;
+            Chart.defaults.color = '#64748b';
+
+            new Chart(chartElement.getContext('2d'), {
                 type: 'bar',
                 data: {
                     labels: chartData.labels,
                     datasets: [{
                         label: chartData.datasets[0].label,
                         data: chartData.datasets[0].data,
-                        backgroundColor: chartData.datasets[0].backgroundColor + '80', // 50% opacity
-                        borderColor: chartData.datasets[0].borderColor,
-                        borderWidth: 2
+                        backgroundColor: accent,
+                        borderWidth: 0,
+                        borderRadius: 2,
+                        maxBarThickness: 18
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    animation: false,
                     plugins: {
-                        legend: {
-                            display: false
-                        },
+                        legend: { display: false },
                         tooltip: {
                             callbacks: {
                                 label: function (context) {
-                                    return context.parsed.y + ' <?php echo e(t('Hours')); ?>';
+                                    return context.parsed.y + ' ' + hoursLabel;
                                 }
                             }
                         }
@@ -518,16 +1040,15 @@ $extract_report_tags = static function ($value) {
                     scales: {
                         y: {
                             beginAtZero: true,
-                            title: {
-                                display: true,
-                                text: '<?php echo e(t('Hours')); ?>'
-                            }
+                            border: { display: false },
+                            grid: { color: '#eef2f6' },
+                            ticks: { maxTicksLimit: 5 },
+                            title: { display: true, text: hoursLabel }
                         },
                         x: {
-                            title: {
-                                display: true,
-                                text: '<?php echo e(t('Date')); ?>'
-                            }
+                            border: { color: '#e2e8f0' },
+                            grid: { display: false },
+                            ticks: { maxRotation: 0, autoSkip: true, autoSkipPadding: 12 }
                         }
                     }
                 }

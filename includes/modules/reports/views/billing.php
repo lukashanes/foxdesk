@@ -19,6 +19,7 @@
                             </button>
                             <div id="col-picker-dropdown" class="report-col-picker-dropdown hidden absolute right-0 mt-1 w-44 fd-rounded-card shadow-lg border z-50 p-1.5">
                                 <?php foreach ($billing_col_defs as $col_key => $col_label): ?>
+                                <?php if ($col_key === 'company' && $selected_flow_org !== null) { continue; } ?>
                                 <label class="flex items-center gap-2 px-2 py-1 text-xs fd-rounded-control cursor-pointer text-theme-primary">
                                     <input type="checkbox" class="fd-rounded-control col-toggle" data-col="<?php echo e($col_key); ?>" checked>
                                     <?php echo e($col_label); ?>
@@ -55,20 +56,39 @@
                     </div>
                     <div class="report-preview-metric">
                         <span><?php echo e(t('Total time')); ?></span>
-                        <strong><?php echo e(format_duration_minutes($totals['minutes'])); ?></strong>
+                        <strong id="detail-total-time" data-report-total="minutes"><?php echo e(format_duration_minutes($totals['minutes'])); ?></strong>
                     </div>
                     <div class="report-preview-metric">
                         <span><?php echo e(t('Billable time')); ?></span>
-                        <strong><?php echo e(format_duration_minutes($totals['billable_minutes'])); ?></strong>
+                        <strong id="detail-billable-time" data-report-total="billable_minutes"><?php echo e(format_duration_minutes($totals['billable_minutes'])); ?></strong>
                     </div>
-                    <?php if ($show_money): ?>
+                    <?php if ($show_money && $has_cost_data): ?>
                     <div class="report-preview-metric">
+                        <span><?php echo e(t('Profit')); ?></span>
+                        <strong id="detail-profit" data-report-total="profit"><?php echo e(format_money($totals['profit'])); ?></strong>
+                    </div>
+                    <?php endif; ?>
+                    <?php if ($show_money): ?>
+                    <div class="report-preview-metric report-preview-metric--money">
                         <span><?php echo e(t('Billable amount')); ?></span>
-                        <strong><?php echo e(format_money($totals['billable_amount'])); ?></strong>
+                        <strong id="detail-billable-amount" data-report-total="billable_amount"><?php echo e(format_money($totals['billable_amount'])); ?></strong>
                     </div>
                     <?php endif; ?>
                 </div>
                 <?php if (!empty($billing_ticket_details['tickets'])): ?>
+                <?php
+                // Clock times get a column only when an entry really has them; a manual entry would repeat its duration.
+                $preview_clock_pattern = '/^\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}$/';
+                $preview_has_clock_times = false;
+                foreach ($billing_ticket_details['tickets'] as $preview_ticket_row) {
+                    foreach ($preview_ticket_row['entries'] as $preview_entry_row) {
+                        if (preg_match($preview_clock_pattern, (string) $preview_entry_row['time_range'])) {
+                            $preview_has_clock_times = true;
+                            break 2;
+                        }
+                    }
+                }
+                ?>
                 <div class="report-ticket-preview" data-report-ticket-preview>
                     <?php foreach ($billing_ticket_details['tickets'] as $ticket): ?>
                         <?php $preview_detail_id = 'billing-ticket-' . (int) $ticket['id']; ?>
@@ -102,7 +122,9 @@
                                             <tr>
                                                 <th class="px-3 py-2 text-left th-label"><?php echo e(t('Date')); ?></th>
                                                 <th class="px-3 py-2 text-left th-label"><?php echo e(t('Work details')); ?></th>
+                                                <?php if ($preview_has_clock_times): ?>
                                                 <th class="px-3 py-2 text-left th-label"><?php echo e(t('Time Range')); ?></th>
+                                                <?php endif; ?>
                                                 <th class="px-3 py-2 text-right th-label"><?php echo e(t('Duration')); ?></th>
                                                 <th class="px-3 py-2 text-left th-label"><?php echo e(t('Agent')); ?></th>
                                                 <?php if ($show_money): ?>
@@ -122,7 +144,9 @@
                                                         <div class="text-[11px] text-theme-muted"><?php echo e(t('No public comment was added for this time entry.')); ?></div>
                                                     <?php endif; ?>
                                                 </td>
-                                                <td class="px-3 py-2 text-xs text-theme-secondary"><?php echo e($entry['time_range']); ?></td>
+                                                <?php if ($preview_has_clock_times): ?>
+                                                <td class="px-3 py-2 text-xs text-theme-secondary"><?php echo preg_match($preview_clock_pattern, (string) $entry['time_range']) ? e($entry['time_range']) : ''; ?></td>
+                                                <?php endif; ?>
                                                 <td class="px-3 py-2 text-xs text-right text-theme-primary"><?php echo e(format_duration_minutes($entry['duration_minutes'])); ?></td>
                                                 <td class="px-3 py-2 text-xs text-theme-secondary"><?php echo e($entry['agent_name']); ?></td>
                                                 <?php if ($show_money): ?>
@@ -159,9 +183,12 @@
                 </div>
             <?php else: ?>
             <div class="reporting-review-surface"
+                <?php echo $selected_flow_org !== null ? 'data-single-client' : ''; ?>
                 data-app-contract-surface="reporting-review"
                 data-app-contract-action="app-reporting-review"
-                data-report-currency="<?php echo e(function_exists('get_currency_label') ? get_currency_label() : 'CZK'); ?>">
+                data-report-currency="<?php echo e(function_exists('get_currency_label') ? get_currency_label() : 'CZK'); ?>"
+                data-report-money-format="<?php echo class_exists('NumberFormatter') ? 'symbol' : 'code'; ?>">
+            <?php if ($selected_flow_org === null): ?>
             <div class="report-detail-totals" id="report-detail-totals">
                 <div class="report-metric">
                     <div class="report-metric__label"><?php echo e(t('Total time')); ?></div>
@@ -184,6 +211,7 @@
                 <?php endif; ?>
                 <?php endif; ?>
             </div>
+            <?php endif; ?>
             <?php if ($billable_time_notice): ?>
             <div class="report-billing-note report-billing-note--<?php echo e($billable_time_notice['tone']); ?>">
                 <div class="report-billing-note__head">

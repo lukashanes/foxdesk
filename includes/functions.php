@@ -1012,7 +1012,7 @@ function format_duration_minutes($minutes)
     $hours = (int) floor($minutes / 60);
     $mins = $minutes % 60;
     if ($hours > 0) {
-        return $hours . 'h ' . $mins . 'min';
+        return $mins > 0 ? $hours . ' h ' . $mins . ' min' : $hours . ' h';
     }
     return $mins . ' min';
 }

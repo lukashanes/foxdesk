@@ -384,7 +384,7 @@ document.addEventListener('click', function(event) {
                     ? (h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'))
                     : (m + ':' + String(s).padStart(2, '0'));
             } else {
-                span.textContent = h > 0 ? (h + 'h ' + m + 'min') : (m + ' min');
+                span.textContent = h > 0 ? (m > 0 ? h + ' h ' + m + ' min' : h + ' h') : (m + ' min');
             }
         });
         return displays.length;
