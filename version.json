@@ -1,12 +1,14 @@
 {
-    "version": "0.3.154",
-    "date": "2026-12-08",
+    "version": "0.3.155",
+    "date": "2026-12-10",
     "min_php": "8.1",
     "changelog": [
-        "Security: the cleaner for formatted text in ticket descriptions, comments and shared reports let active content through. A person able to create a ticket or send an e-mail to the helpdesk could run script in the browser of whoever opened it. All installations should update",
-        "Security: content inside a tag that is not allowed is now cleaned before it is kept, HTML comments in content are dropped, and every attribute except a checked link address and image address is removed",
-        "Security: automatic link detection no longer changes text inside a tag; links and images whose address contains <, >, a double quote or a backtick lose that address",
-        "Servers without the PHP DOM extension (php-xml) now show formatted text as plain text with line breaks instead of cleaning it with regular expressions, which missed some cases. Install the extension to keep formatting and inline images"
+        "Reports: header, steps, filters and tabs each take one line, and the layout stacks on narrow screens. The client preview shows its totals in one strip with the billed amount last. The per-entry billing adjustment (rate, value, save) sits in the amount cell instead of an extra row under every entry",
+        "Client report (public link and print): reads as one document with issuer, client and period, summary, totals, chart, work log table and total. Header and footer stay in print, and a month of work fits on two A4 pages",
+        "Durations read \"1 h 20 min\" and \"2 h\" everywhere (app, e-mails, ticket records) instead of \"1h 20min\" and \"2h 0min\"",
+        "Amounts written by the browser in reports match the server text: the currency symbol when the server formats with intl, otherwise number and currency code",
+        "Smaller corner radius across the signed-in app: cards, groups and the app frame 6 px; buttons, inputs, pills and badges 4 px; avatars and status dots stay round",
+        "Tests: the shared behavior test now expects billable time rounded up to the next increment (17 min with 15 min increments is 30 min), as the product already does; two browser tests follow the new attachment preview and ticket properties"
     ],
     "delete_files": []
 }
