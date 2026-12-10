@@ -185,7 +185,7 @@ require_once BASE_PATH . '/includes/header.php';
 <header class="work-canvas-intro fdd-section">
     <div class="fdd-head__title">
         <h1><?php echo e(t('Overview')); ?></h1>
-        <time datetime="<?php echo e(date('Y-m-d')); ?>"><?php echo e(format_date_localized(date('Y-m-d'), 'l, F j, Y')); ?></time>
+        <time datetime="<?php echo e(date('Y-m-d')); ?>"><?php echo e(foxdesk_format_long_date(date('Y-m-d'))); ?></time>
     </div>
     <div class="work-canvas-intro__controls work-range-controls">
         <?php if (!empty($time_view_scope['can_view_team'])): ?>
@@ -485,7 +485,7 @@ foreach ($chart_days as $chart_index => $chart_day) {
         <p><?php echo e(t('New and active tickets')); ?></p>
     </div>
     <div class="work-canvas-intro__controls">
-        <time datetime="<?php echo e(date('Y-m-d')); ?>"><?php echo e(format_date_localized(date('Y-m-d'), 'l, F j, Y')); ?></time>
+        <time datetime="<?php echo e(date('Y-m-d')); ?>"><?php echo e(foxdesk_format_long_date(date('Y-m-d'))); ?></time>
     </div>
 </header>
 

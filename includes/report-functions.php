@@ -515,7 +515,7 @@ function group_report_entries($time_entries, $group_by, $template) {
             if (!isset($grouped[$key])) {
                 $grouped[$key] = [
                     'group_key' => $key,
-                    'group_label' => format_date_localized($key, 'l, j. F Y'),
+                    'group_label' => foxdesk_format_long_date($key),
                     'total_minutes' => 0,
                     'total_cost' => 0,
                     'entries' => []

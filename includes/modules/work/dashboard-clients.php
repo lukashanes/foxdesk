@@ -19,7 +19,7 @@ function dashboard_clients_model(array $user, array $period, bool $team = false)
     // Keep every date in the explicit range; do not silently truncate chart totals.
     for ($cursor = $from_ts; $cursor <= $to_ts; $cursor = strtotime('+1 day', $cursor)) {
         $key = date('Y-m-d', $cursor);
-        $days[$key] = ['key' => $key, 'label' => date('j.n.', $cursor), 'full_label' => format_date_localized($key, 'l, j. F'), 'minutes' => 0, 'users' => []];
+        $days[$key] = ['key' => $key, 'label' => date('j.n.', $cursor), 'full_label' => foxdesk_format_long_date($key, false), 'minutes' => 0, 'users' => []];
     }
     $clients = [];
     if (ticket_time_table_exists() && (int) ($user['id'] ?? 0) > 0) {
