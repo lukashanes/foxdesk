@@ -55,7 +55,7 @@ Every release is published as an image for amd64 and arm64: `ghcr.io/lukashanes/
 git clone https://github.com/lukashanes/foxdesk.git
 cd foxdesk
 cp .env.example .env          # set DB_PASSWORD and DB_ROOT_PASSWORD
-echo "FOXDESK_IMAGE=ghcr.io/lukashanes/foxdesk:0.3.154" >> .env
+echo "FOXDESK_IMAGE=ghcr.io/lukashanes/foxdesk:0.3.155" >> .env
 docker compose pull app cron
 docker compose up -d --no-build
 ```
@@ -167,7 +167,7 @@ Calls use `index.php?page=api&action=agent-*`. Load `agent-docs`, then `agent-me
 
 ## Releases and updates
 
-FoxDesk 0.3.154 (December 8, 2026) is a security release: the cleaner for formatted text in ticket descriptions, comments and shared reports let active content through, so a person able to create a ticket or e-mail the helpdesk could run script in the browser of whoever opened it. All installations should update. 0.3.153 fixed time windows when PHP and the database run in different time zones (password reset, share links, dashboard, notifications and the API rate limit), kept exact work-log times and added agent-update-work-entry. 0.3.152 brought the flight deck interface: a new dashboard, a redesigned ticket list, a consolidated ticket workspace, an icon rail sidebar and a bottom navigation on phones.
+FoxDesk 0.3.155 (December 10, 2026) redesigns the Reports page and the client report, which now reads as one document and prints on A4, lowers the corner radius across the app and writes durations as "1 h 20 min". 0.3.154 (December 8, 2026) was a security release: the cleaner for formatted text in ticket descriptions, comments and shared reports let active content through, so a person able to create a ticket or e-mail the helpdesk could run script in the browser of whoever opened it. All installations should update. 0.3.153 fixed time windows when PHP and the database run in different time zones (password reset, share links, dashboard, notifications and the API rate limit), kept exact work-log times and added agent-update-work-entry. 0.3.152 brought the flight deck interface: a new dashboard, a redesigned ticket list, a consolidated ticket workspace, an icon rail sidebar and a bottom navigation on phones.
 
 The [latest release page](https://github.com/lukashanes/foxdesk/releases/latest) always shows the current version, its changelog, and its download assets. Earlier versions are listed under [GitHub Releases](https://github.com/lukashanes/foxdesk/releases).
 
