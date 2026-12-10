@@ -32,9 +32,13 @@ if (!function_exists('t')) {
 }
 
 if (!function_exists('round_minutes_nearest')) {
-    function round_minutes_nearest(int $minutes, int $increment): int
+    // Same rule as includes/functions.php in both editions: billable time is
+    // rounded up to the next increment (17 min with 15 -> 30).
+    function round_minutes_nearest($minutes, $increment)
     {
-        return $increment > 1 ? (int) (round($minutes / $increment) * $increment) : $minutes;
+        $minutes = max(0, (int) $minutes);
+        $increment = max(1, (int) $increment);
+        return (int) ceil($minutes / $increment) * $increment;
     }
 }
 
@@ -43,7 +47,7 @@ require_once $root . '/includes/modules/reports/report-totals.php';
 $tracked = ['duration_minutes' => 17, 'is_billable' => 1];
 $template = ['rounding_minutes' => 15];
 parity_assert(report_entry_model_minutes($tracked, $template) === 17, 'Report preview must show the 17 tracked minutes.');
-parity_assert(report_entry_model_billable_minutes($tracked, $template) === 15, 'Configured rounding may affect billable time only.');
+parity_assert(report_entry_model_billable_minutes($tracked, $template) === 30, 'Configured rounding rounds billable time up to the next increment.');
 parity_assert(report_entry_model_minutes(['actual_minutes' => 23, 'duration_minutes' => 17], $template) === 23, 'Explicit actual minutes must be authoritative.');
 parity_assert(report_entry_model_billable_minutes(['duration_minutes' => 17, 'is_billable' => 0], $template) === 0, 'Non-billable work must not create billable time.');
 
