@@ -1,6 +1,7 @@
 <?php
 require dirname(__DIR__) . '/includes/modules/work/dashboard-clients.php';
 function format_date_localized($date, $format) { return date($format, strtotime($date)); }
+function foxdesk_format_long_date($date, $withYear = true) { return date($withYear ? 'l, F j, Y' : 'l, F j', strtotime($date)); }
 function ticket_time_table_exists() { return true; }
 function t($value) { return $value; }
 function build_ticket_visibility_filters_for_user($user) { return ['visible_to' => $user['id']]; }

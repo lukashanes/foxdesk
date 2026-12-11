@@ -578,6 +578,61 @@ function foxdesk_fallback_date_pattern(string $locale, bool $withTime): string
     return $withTime ? $date . ' H:i' : $date;
 }
 
+/**
+ * Weekday date written the way each language writes it, with or without the year:
+ * "Thursday, December 10, 2026" / "čtvrtek 10. prosince 2026",
+ * "Tuesday, December 8" / "úterý 8. prosince".
+ */
+function foxdesk_format_long_date($date, bool $withYear = true, ?string $locale = null): string
+{
+    if ($date === null || $date === '') {
+        return '';
+    }
+    $timestamp = is_numeric($date) ? (int) $date : strtotime((string) $date);
+    if ($timestamp === false) {
+        return '';
+    }
+
+    $locale = foxdesk_canonical_locale($locale ?? (function_exists('get_app_language') ? get_app_language() : 'en')) ?? 'en';
+    $formatLocale = $locale === 'en-XA' ? 'en' : ($locale === 'ar-XB' ? 'ar' : $locale);
+    if (class_exists('IntlDateFormatter')) {
+        $formatter = new IntlDateFormatter(
+            $formatLocale,
+            IntlDateFormatter::FULL,
+            IntlDateFormatter::NONE,
+            date_default_timezone_get()
+        );
+        if (!$withYear) {
+            $pattern = class_exists('IntlDatePatternGenerator')
+                ? (new IntlDatePatternGenerator($formatLocale))->getBestPattern('EEEEdMMMM')
+                : false;
+            if (!is_string($pattern) || $pattern === '' || !$formatter->setPattern($pattern)) {
+                $formatter = null;
+            }
+        }
+        $formatted = $formatter ? $formatter->format($timestamp) : false;
+        if (is_string($formatted) && $formatted !== '') {
+            return $formatted;
+        }
+    }
+
+    // Without ICU, follow the short pattern's word order: "d.m.Y" languages put the day first.
+    $short = foxdesk_fallback_date_pattern($locale, false);
+    if ($locale === 'en') {
+        $pattern = 'l, F j';
+    } elseif ($short === 'd.m.Y') {
+        $pattern = 'l j. F';
+    } else {
+        $pattern = 'l, j F';
+    }
+    if ($withYear) {
+        $pattern .= $locale === 'en' ? ', Y' : ' Y';
+    }
+    return function_exists('format_date_localized')
+        ? format_date_localized($timestamp, $pattern)
+        : date($pattern, $timestamp);
+}
+
 function foxdesk_format_datetime($date, bool $withTime = true, ?string $locale = null): string
 {
     if ($date === null || $date === '') {

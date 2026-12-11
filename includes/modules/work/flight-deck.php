@@ -317,7 +317,7 @@ function work_flight_deck_days(array $user, bool $team, int $count = 14): array
             'key' => $key,
             'label' => date('j.', $timestamp),
             'short_label' => format_date_localized($key, 'j. n.'),
-            'full_label' => format_date_localized($key, 'l, j. F'),
+            'full_label' => foxdesk_format_long_date($key, false),
             'minutes' => 0,
             'is_today' => $key === $today,
             'is_weekend' => (int) date('N', $timestamp) >= 6,
@@ -705,7 +705,7 @@ function work_flight_deck_feed_groups(array $items): array
         $day = date('Y-m-d', (int) $item['timestamp']);
         if (!isset($groups[$day])) {
             $groups[$day] = [
-                'label' => $day === $today ? t('Today') : ($day === $yesterday ? t('Yesterday') : format_date_localized($day, 'l, j. F')),
+                'label' => $day === $today ? t('Today') : ($day === $yesterday ? t('Yesterday') : foxdesk_format_long_date($day, false)),
                 'items' => [],
             ];
         }
