@@ -123,19 +123,24 @@ assert_admin_ui(str_contains($page_header, "\$is_admin_child_page"), 'Admin chil
 assert_admin_ui(str_contains($page_header, "url('admin', ['section' => 'settings'])"), 'Admin child breadcrumbs must link back to Settings.');
 
 foreach ([
-    'data-settings-management',
-    'render_admin_settings_management_links',
+    'data-settings-toggle',
+    'aria-controls="settings-links"',
+    'render_admin_settings_tabs',
+    'id="settings-links"',
     "url('admin', ['section' => 'users'])",
     "url('admin', ['section' => 'clients'])",
     "url('admin', ['section' => 'organizations'])",
     "url('admin', ['section' => 'statuses'])",
     "url('admin', ['section' => 'recurring-tasks'])",
-    "url('admin', ['section' => 'reports'])",
-    "url('admin', ['section' => 'reports-list'])",
-    "url('admin', ['section' => 'activity'])",
+    "url('admin', ['section' => 'reports', 'tab' => 'time'])",
+    "url('profile') . '#api-access'",
 ] as $needle) {
-    assert_admin_ui(str_contains($admin_settings . "\n" . $admin_nav . "\n" . $admin_settings_tabs, $needle), 'Settings must expose moved admin area: ' . $needle);
+    assert_admin_ui(str_contains($admin_settings . "\n" . $admin_settings_tabs, $needle), 'Settings must expose moved admin area: ' . $needle);
 }
+
+assert_admin_ui(str_contains($header, "['section' => 'reports-list', 'review' => 1]"), 'Reports must open the review from primary navigation.');
+assert_admin_ui(str_contains(read_admin_ui_file($root, 'includes/modules/settings/views/logs.php'), "url('admin', ['section' => 'activity'])"), 'Logs must link to the activity view.');
+assert_admin_ui(substr_count($admin_users . $admin_clients . $admin_organizations, 'data-create-panel') === 3, 'All three create forms must retain launchers.');
 
 foreach ([
     "t('Companies')",

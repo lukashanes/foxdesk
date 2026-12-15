@@ -134,7 +134,7 @@ require_once BASE_PATH . '/includes/header.php';
 <?php
 $page_header_title = $page_title;
 $page_header_subtitle = '';
-$page_header_actions = '<a href="#new-client-contact" class="btn btn-primary">'
+$page_header_actions = '<a href="#new-client-contact" data-create-panel data-close-label="' . e(t('Close')) . '" class="btn btn-primary">'
     . get_icon('plus', 'w-4 h-4')
     . '<span>' . e(t('Add client')) . '</span></a>';
 include BASE_PATH . '/includes/components/page-header.php';

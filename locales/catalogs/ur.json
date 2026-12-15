@@ -1937,5 +1937,15 @@
     "settings.api.change_permissions": "اجازتیں",
     "settings.api.change_permissions_hint": "تبدیلیاں اس کلید پر فوراً لاگو ہوتی ہیں۔ کلید خود وہی رہتی ہے۔",
     "settings.api.save_permissions": "اجازتیں محفوظ کریں",
-    "settings.api.permissions_saved": "API کلید کی اجازتیں محفوظ ہو گئیں۔"
+    "settings.api.permissions_saved": "API کلید کی اجازتیں محفوظ ہو گئیں۔",
+    "review.choose": "کلائنٹ منتخب کریں",
+    "review.scope": "صرف مکمل اور قابل بل کام شامل ہے جس کا عوامی جواب موجود ہے۔",
+    "review.omitted": "شامل نہیں",
+    "review.empty": "اس ماہ شیئر کرنے کے لیے کوئی کام نہیں۔",
+    "review.select": "اندراجات منتخب کریں",
+    "review.share": "لنک بنائیں اور کاپی کریں",
+    "review.copy": "لنک کاپی کریں",
+    "review.manual": "لنک خود کاپی کریں۔",
+    "review.changed": "اندراجات بدل گئے ہیں۔ شیئر کرنے سے پہلے دوبارہ جائزہ لیں۔",
+    "review.revoke": "یہ لنک منسوخ کریں؟"
 }

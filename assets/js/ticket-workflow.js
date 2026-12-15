@@ -101,13 +101,8 @@
         var replyDuration = replyTime?.querySelector('[name="manual_duration_minutes"]');
         var replyStart = replyTime?.querySelector('[name="manual_start_time"]');
         var replyEnd = replyTime?.querySelector('[name="manual_end_time"]');
-        var replyTimeAnchor, replyTimeBadge, replyTimeError;
+        var replyTimeAnchor, replyTimeError;
         function hasReplyTime() { return !!(replyDuration?.value || replyStart?.value || replyEnd?.value); }
-        function updateReplyTimeBadge() {
-            if (!replyTimeBadge) return;
-            replyTimeBadge.textContent = replyDuration.value ? replyDuration.value + ' min' : '';
-            replyTimeBadge.hidden = !replyDuration.value;
-        }
         function showReplyTime(show, clear) {
             if (!replyTime) return;
             if (clear) {
@@ -120,12 +115,12 @@
             replyTime.hidden = !show; replyTime.disabled = !show && !hasReplyTime();
             replyTime.querySelector('[name="reply_manual_time"]').value = replyTime.disabled ? '' : '1';
             replyTimeToggle.setAttribute('aria-expanded', String(show));
-            validateReplyTime(); updateReplyTimeBadge(); submitLabel();
+            validateReplyTime(); submitLabel();
         }
         function validateReplyTime() {
             if (!replyTime) return true;
             var range = !!(replyStart.value || replyEnd.value);
-            replyDuration.required = !range;
+            replyDuration.required = !range && !replyTime.hidden;
             replyDuration.readOnly = range;
             replyEnd.required = !!replyStart.value;
             replyStart.required = !!replyEnd.value;
@@ -141,13 +136,16 @@
         if (replyTime) {
             replyTimeAnchor = document.createElement('div'); replyTimeAnchor.className = 'ticket-reply-time-anchor';
             replyTimeToggle.before(replyTimeAnchor); replyTimeAnchor.append(replyTimeToggle, replyTime);
-            replyTimeBadge = document.createElement('span'); replyTimeBadge.className = 'ticket-reply-time-badge'; replyTimeBadge.hidden = true;
-            replyTimeToggle.append(replyTimeBadge);
+            // Keep a single submitted field. Date and exact hours stay in the popover.
+            var durationLabel = replyDuration.parentElement;
+            durationLabel.className = 'reply-minutes';
+            replyTimeAnchor.prepend(durationLabel);
+            replyDuration.required = false;
             replyTimeError = document.createElement('p'); replyTimeError.className = 'ticket-reply-time__error'; replyTimeError.id = 'reply-time-error'; replyTimeError.setAttribute('role', 'alert');
             replyTime.querySelector('.ticket-reply-time__actions').before(replyTimeError);
             replyTimeToggle.addEventListener('click', function () {
                 showReplyTime(replyTime.hidden, false); schedule();
-                if (!replyTime.hidden) replyDuration.focus({preventScroll: true});
+                if (!replyTime.hidden) replyTime.querySelector('summary').focus({preventScroll: true});
             });
             replyTime.querySelector('[data-reply-time-remove]').addEventListener('click', function () { showReplyTime(false, true); schedule(); replyTimeToggle.focus({preventScroll: true}); });
             replyTime.querySelector('[data-workspace-time-add]').addEventListener('click', function () { showReplyTime(false, true); schedule(); });
@@ -175,7 +173,10 @@
                 event.target.removeAttribute('aria-invalid');
             });
             [replyStart, replyEnd, replyDuration].forEach(function (input) {
-                input.addEventListener('input', function () { validateReplyTime(); updateReplyTimeBadge(); submitLabel(); });
+                input.addEventListener('input', function () {
+                    if (replyTime.hidden) showReplyTime(false, false);
+                    else { validateReplyTime(); submitLabel(); }
+                });
             });
             form.addEventListener('submit', function(event) {
                 if (replyTime.disabled) return;

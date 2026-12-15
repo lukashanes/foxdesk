@@ -12,7 +12,7 @@ Create a local env file first:
 cp examples/agent-api/.env.example examples/agent-api/.env
 ```
 
-Paste a token from **Settings -> API & agents** into that file, then start the
+Paste a token from **Profile → API access → Work log** into that file, then start the
 server:
 
 ```bash
@@ -75,7 +75,7 @@ Use absolute paths in real client configs:
 401 means the key is missing or invalid. 403 means the key is valid but the
 user or token scope cannot perform that action.
 
-Never print `FOXDESK_API_TOKEN`. Rotate the key from **Settings -> API & agents**
+Never print `FOXDESK_API_TOKEN`. Rotate the key from **Profile → API access → Work log**
 if it is exposed.
 
 ## Write Safety
@@ -109,3 +109,21 @@ explicitly asks for them there.
 npm run test:agent-mcp
 npm run test:agent-mcp-smoke
 ```
+
+## One completed task
+
+For a **new** task, call `foxdesk_plan_work_log` (HTTP action `agent-plan-work-log`) with just:
+
+```json
+{"client":"Ateliér Javor","content":"Checked the order form on mobile","worked_on":"2026-12-15","duration_minutes":45}
+```
+
+Use the exact active client name and a confirmed work date and duration. If the
+name is missing or ambiguous, ask instead of guessing. Requires clients:read,
+tickets:read, tickets:write, comments:write and time:write. The preview creates
+no work. Show the client, day, client-facing result and billable minutes.
+Only after explicit approval, pass the unchanged plan and plan_hash to
+`foxdesk_apply_work_log_plan` with confirm=true and a stable idempotency_key.
+Retry with the same plan and key. Never send a report as part of this step.
+For an existing ticket use `foxdesk_add_work_entry`. Use the full plan format
+for exact times, non-billable work or internal notes.

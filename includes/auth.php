@@ -457,7 +457,7 @@ function api_tokens_table_exists()
     return table_exists('api_tokens');
 }
 
-function api_token_scope_catalog(array $user = null): array
+function api_token_scope_catalog(?array $user = null): array
 {
     $user = $user ?: (current_user() ?: []);
     $is_staff = in_array((string) ($user['role'] ?? ''), ['admin', 'agent'], true);

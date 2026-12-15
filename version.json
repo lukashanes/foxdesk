@@ -1,14 +1,12 @@
 {
-    "version": "0.3.155",
-    "date": "2026-12-10",
+    "version": "0.3.156",
+    "date": "2026-12-15",
     "min_php": "8.1",
     "changelog": [
-        "Reports: header, steps, filters and tabs each take one line, and the layout stacks on narrow screens. The client preview shows its totals in one strip with the billed amount last. The per-entry billing adjustment (rate, value, save) sits in the amount cell instead of an extra row under every entry",
-        "Client report (public link and print): reads as one document with issuer, client and period, summary, totals, chart, work log table and total. Header and footer stay in print, and a month of work fits on two A4 pages",
-        "Durations read \"1 h 20 min\" and \"2 h\" everywhere (app, e-mails, ticket records) instead of \"1h 20min\" and \"2h 0min\"",
-        "Amounts written by the browser in reports match the server text: the currency symbol when the server formats with intl, otherwise number and currency code",
-        "Smaller corner radius across the signed-in app: cards, groups and the app frame 6 px; buttons, inputs, pills and badges 4 px; avatars and status dots stay round",
-        "Tests: the shared behavior test now expects billable time rounded up to the next increment (17 min with 15 min increments is 30 min), as the product already does; two browser tests follow the new attachment preview and ticket properties"
+        "Review a month of work directly from a client record. Leave out individual entries, then create a shareable copy. You can revoke its link later.",
+        "Connect an agent and record work with a preview and confirmation. Repeating the same confirmed plan returns its original result.",
+        "Start a ticket with the essentials. Expand ticket properties to change the defaults. Manual time entry now has a text label.",
+        "Forms, tables and buttons share the same 4 px corners. Company, contact and user forms open on request. Settings and notifications fit smaller screens."
     ],
     "delete_files": []
 }

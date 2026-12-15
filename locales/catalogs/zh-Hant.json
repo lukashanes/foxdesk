@@ -1937,5 +1937,15 @@
     "settings.api.change_permissions": "權限",
     "settings.api.change_permissions_hint": "變更會立即套用到此金鑰。金鑰本身保持不變。",
     "settings.api.save_permissions": "儲存權限",
-    "settings.api.permissions_saved": "API 金鑰權限已儲存。"
+    "settings.api.permissions_saved": "API 金鑰權限已儲存。",
+    "review.choose": "選擇客戶",
+    "review.scope": "僅包含已完成且有公開回覆的計費工作。",
+    "review.omitted": "已排除",
+    "review.empty": "本月沒有可分享的工作。",
+    "review.select": "選擇項目",
+    "review.share": "建立並複製連結",
+    "review.copy": "複製連結",
+    "review.manual": "請手動複製連結。",
+    "review.changed": "記錄已變更。分享前請再次檢查。",
+    "review.revoke": "撤銷此連結？"
 }

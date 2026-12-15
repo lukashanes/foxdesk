@@ -6,10 +6,10 @@ giving the assistant more access than the user who created the key.
 ## Steps
 
 1. Sign in as the user whose permissions the assistant should inherit.
-2. Open **Settings -> API & agents**.
-3. Create a scoped key with a clear name, for example `Codex local assistant`.
-4. Select only the scopes the assistant needs.
-5. Copy the key once.
+2. Open **Settings → API access** or **Profile → API access**.
+3. Choose your tool under **Work log** and review **Allowed actions**.
+4. Choose **Create API key**. Use **Advanced** for custom scopes.
+5. Copy the key once. Keep it in the local client configuration, never in chat.
 
 Use this single page for Codex, Claude, automations, and AI-agent access. The
 key always inherits the permissions of the person creating it.
@@ -121,3 +121,21 @@ workflow is clear.
 
 401 means the key is missing or invalid. 403 means the key is valid but the user
 or token scope cannot perform that action.
+
+## One completed task
+
+For a **new** task, call `foxdesk_plan_work_log` (HTTP action `agent-plan-work-log`) with just:
+
+```json
+{"client":"Ateliér Javor","content":"Checked the order form on mobile","worked_on":"2026-12-15","duration_minutes":45}
+```
+
+Use the exact active client name and a confirmed work date and duration. If the
+name is missing or ambiguous, ask instead of guessing. Requires clients:read,
+tickets:read, tickets:write, comments:write and time:write. The preview creates
+no work. Show the client, day, client-facing result and billable minutes.
+Only after explicit approval, pass the unchanged plan and plan_hash to
+`foxdesk_apply_work_log_plan` with confirm=true and a stable idempotency_key.
+Retry with the same plan and key. Never send a report as part of this step.
+For an existing ticket use `foxdesk_add_work_entry`. Use the full plan format
+for exact times, non-billable work or internal notes.

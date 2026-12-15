@@ -1937,5 +1937,15 @@
     "settings.api.change_permissions": "Autorisations",
     "settings.api.change_permissions_hint": "Les modifications s’appliquent immédiatement à cette clé. La clé elle-même ne change pas.",
     "settings.api.save_permissions": "Enregistrer les autorisations",
-    "settings.api.permissions_saved": "Autorisations de la clé API enregistrées."
+    "settings.api.permissions_saved": "Autorisations de la clé API enregistrées.",
+    "review.choose": "Choisir un client",
+    "review.scope": "Uniquement le travail facturable terminé avec une réponse publique.",
+    "review.omitted": "Exclus",
+    "review.empty": "Aucun travail à partager ce mois-ci.",
+    "review.select": "Choisir les entrées",
+    "review.share": "Créer et copier le lien",
+    "review.copy": "Copier le lien",
+    "review.manual": "Copiez le lien manuellement.",
+    "review.changed": "Les entrées ont changé. Vérifiez-les avant le partage.",
+    "review.revoke": "Révoquer ce lien ?"
 }

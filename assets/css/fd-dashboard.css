@@ -284,7 +284,7 @@ html[dir="rtl"] .fdd-icon--directional {
   place-items: center;
   width: 22px;
   height: 22px;
-  border-radius: 6px;
+  border-radius: var(--fd-radius-control);
   background: var(--surface-secondary);
   color: var(--text-secondary);
   font-size: 10px;
@@ -498,7 +498,7 @@ html[dir="rtl"] .fdd-icon--directional {
   height: 24px;
   padding: 0 9px;
   border: 1px solid var(--fdd-line);
-  border-radius: 6px;
+  border-radius: var(--fd-radius-control);
   color: var(--text-secondary);
   font-size: var(--type-xs);
   text-decoration: none;
@@ -624,7 +624,7 @@ html[dir="rtl"] .fdd-icon--directional {
   .fdd {
     --fdd-gutter: 1rem;
     border: 1px solid var(--fdd-line);
-    border-radius: var(--fd-radius-card, 14px);
+    border-radius: var(--fd-radius-card, 4px);
     background: var(--surface-primary);
     overflow: hidden;
   }
@@ -835,8 +835,8 @@ html[dir="rtl"] .fdd-icon--directional {
 .app-shell-page :is(.fdd-grid > *, .fdd-chart, .fdd-feed, .fdd-recent) {
   background: var(--surface-primary);
   border: 1px solid var(--fd-card-line, var(--border-light));
-  border-radius: var(--fd-radius-card, 16px);
-  box-shadow: var(--fd-pop-shadow);
+  border-radius: var(--fd-radius-card, 4px);
+  box-shadow: none;
 }
 .app-shell-page .fdd-grid { gap: var(--fd-gap, 1rem); }
 .app-shell-page .fdd-grid > * { padding: var(--fd-card-pad, 1.25rem); border-inline-end: 1px solid var(--fd-card-line, var(--border-light)); }
@@ -870,7 +870,7 @@ html[dir="rtl"] .fdd-icon--directional {
 .app-shell-page .fdd .fdd-chart.work-overview-card {
   margin-inline: 0;
   border: 1px solid var(--fd-card-line, var(--border-light));
-  border-radius: var(--fd-radius-card, 16px);
+  border-radius: var(--fd-radius-card, 4px);
 }
 .app-shell-page .fdd .fdd-low > :is(.fdd-feed, .fdd-recent) { padding: var(--fd-card-pad, 1.25rem); }
 .app-shell-page .fdd .fdd-grid > .fdd-hero {
@@ -979,8 +979,8 @@ html[dir="rtl"] .fdd-icon--directional {
    displays the dashboard fills the viewport without a page scroll: the two
    lower panels scroll inside themselves instead.
    ========================================================================== */
-.app-shell-page :is(.fdd-grid > *, .fdd-chart, .fdd-low > *) { box-shadow: 0 1px 2px rgba(19, 23, 51, .05); }
-html[data-theme="dark"] .app-shell-page :is(.fdd-grid > *, .fdd-chart, .fdd-low > *) { box-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+.app-shell-page :is(.fdd-grid > *, .fdd-chart, .fdd-low > *) { box-shadow: none; }
+html[data-theme="dark"] .app-shell-page :is(.fdd-grid > *, .fdd-chart, .fdd-low > *) { box-shadow: none; }
 
 @media (min-width: 1025px) and (min-height: 700px) {
   /* The body's min-height plus the shell's collapsed 12px margin would add a 12px page scroll. */

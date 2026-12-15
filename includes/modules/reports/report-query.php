@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/work-day.php';
 /**
  * Report query read model.
  */
@@ -56,6 +57,7 @@ function report_query_time_entries(array $filter_state, array $current_user, boo
         ? 'LEFT JOIN comments c ON tte.comment_id = c.id AND c.ticket_id = t.id'
         : '';
 
+    $work_day = report_work_day_sql('tte');
     $sql = "SELECT tte.*,
                    {$comment_select}
                    t.title as ticket_title,
@@ -82,7 +84,7 @@ function report_query_time_entries(array $filter_state, array $current_user, boo
     $sql .= report_query_tenant_ticket_filter($params);
 
     if (!empty($filter_state['range_start']) && !empty($filter_state['range_end'])) {
-        $sql .= " AND tte.started_at >= ? AND tte.started_at <= ?";
+        $sql .= " AND {$work_day} >= DATE(?) AND {$work_day} <= DATE(?)";
         $params[] = $filter_state['range_start'];
         $params[] = $filter_state['range_end'];
     }
@@ -129,7 +131,7 @@ function report_query_time_entries(array $filter_state, array $current_user, boo
         $sql .= " AND (" . implode(' OR ', $tag_conditions) . ")";
     }
 
-    $sql .= " ORDER BY tte.started_at DESC, tte.id DESC LIMIT 10000";
+    $sql .= " ORDER BY {$work_day} DESC, tte.started_at DESC, tte.id DESC LIMIT 10000";
     $rows = db_fetch_all($sql, $params);
 
     $entries = [];

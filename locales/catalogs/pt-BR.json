@@ -1937,5 +1937,15 @@
     "settings.api.change_permissions": "Permissões",
     "settings.api.change_permissions_hint": "As alterações valem para esta chave imediatamente. A chave continua a mesma.",
     "settings.api.save_permissions": "Salvar permissões",
-    "settings.api.permissions_saved": "Permissões da chave de API salvas."
+    "settings.api.permissions_saved": "Permissões da chave de API salvas.",
+    "review.choose": "Escolha um cliente",
+    "review.scope": "Apenas trabalho faturável concluído com resposta pública.",
+    "review.omitted": "Excluídos",
+    "review.empty": "Não há trabalho para compartilhar neste mês.",
+    "review.select": "Selecionar registros",
+    "review.share": "Criar e copiar link",
+    "review.copy": "Copiar link",
+    "review.manual": "Copie o link manualmente.",
+    "review.changed": "Os registros mudaram. Confira antes de compartilhar.",
+    "review.revoke": "Revogar este link?"
 }

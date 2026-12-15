@@ -39,7 +39,7 @@ if (file_exists(__DIR__ . '/pseudo-cron.php')) {
         })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="page-title"><?php echo e($page_title ?? t('Work')); ?> - <?php echo e($app_name); ?></title>
+    <title id="page-title"><?php echo e($page_title ?? t('Dashboard')); ?> - <?php echo e($app_name); ?></title>
     <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
     <script>
         window.csrfToken = <?php echo json_encode(csrf_token()); ?>;
@@ -47,7 +47,7 @@ if (file_exists(__DIR__ . '/pseudo-cron.php')) {
         window.appVersion = <?php echo json_encode(APP_VERSION); ?>;
         window.appDirection = <?php echo json_encode(get_app_direction()); ?>;
         window.isRTL = <?php echo is_rtl() ? 'true' : 'false'; ?>;
-        window.originalPageTitle = <?php echo json_encode(($page_title ?? t('Work')) . ' - ' . $app_name); ?>;
+        window.originalPageTitle = <?php echo json_encode(($page_title ?? t('Dashboard')) . ' - ' . $app_name); ?>;
         window.appNotificationPrefs = {
             inAppEnabled: <?php echo $in_app_notifications_enabled ? 'true' : 'false'; ?>,
             soundEnabled: <?php echo $in_app_sound_enabled ? 'true' : 'false'; ?>
@@ -276,10 +276,10 @@ if (file_exists(__DIR__ . '/pseudo-cron.php')) {
                 <?php $is_work = ($page ?? '') === 'work'; ?>
                 <a href="<?php echo url('work'); ?>"
                     class="nav-item <?php echo $is_work ? 'active' : ''; ?>"
-                    title="<?php echo e(t('Work')); ?>"
+                    title="<?php echo e(t('Dashboard')); ?>"
                     <?php echo $is_work ? 'aria-current="page"' : ''; ?>>
                     <?php echo get_icon('home', 'nav-item__icon'); ?>
-                    <span><?php echo e(t('Work')); ?></span>
+                    <span><?php echo e(t('Dashboard')); ?></span>
                 </a>
 
                 <?php $is_tickets = ($page ?? '') === 'tickets' && ($_GET['archived'] ?? '') !== '1'; ?>
@@ -304,8 +304,8 @@ if (file_exists(__DIR__ . '/pseudo-cron.php')) {
                 <?php endif; ?>
 
                 <?php if (is_admin() || is_agent()): ?>
-                    <?php $is_time_reports = ($page ?? '') === 'admin' && ($_GET['section'] ?? '') === 'reports'; ?>
-                    <a href="<?php echo url('admin', ['section' => 'reports', 'tab' => 'time']); ?>"
+                    <?php $is_time_reports = ($page ?? '') === 'admin' && in_array(($_GET['section'] ?? ''), ['reports', 'reports-list', 'report-builder'], true); ?>
+                    <a href="<?php echo url('admin', is_admin() ? ['section' => 'reports-list', 'review' => 1] : ['section' => 'reports', 'tab' => 'time']); ?>"
                         class="nav-item <?php echo $is_time_reports ? 'active' : ''; ?>"
                         title="<?php echo e(t('Reports')); ?>"
                         <?php echo $is_time_reports ? 'aria-current="page"' : ''; ?>>
@@ -495,7 +495,7 @@ if (file_exists(__DIR__ . '/pseudo-cron.php')) {
                 <?php echo get_icon('bars', 'text-xl'); ?>
             </button>
             <div class="text-lg font-semibold truncate flex-1 mx-4 text-theme-primary">
-                <?php echo e($page_title ?? t('Work')); ?>
+                <?php echo e($page_title ?? t('Dashboard')); ?>
             </div>
             <div class="flex items-center gap-2">
                 <!-- Notification Bell (Mobile) -->
@@ -549,7 +549,7 @@ if (file_exists(__DIR__ . '/pseudo-cron.php')) {
         <header class="app-topbar desktop-header bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-6 py-3 flex items-center justify-between sticky top-0 z-30 w-full">
             <div class="app-topbar-title">
                 <strong class="app-shell-workspace-name"><bdi dir="auto"><?php echo e($app_name); ?></bdi></strong>
-                <span class="app-shell-context"><?php echo e($page_title ?? t('Work')); ?></span>
+                <span class="app-shell-context"><?php echo e($page_title ?? t('Dashboard')); ?></span>
             </div>
             <div class="flex items-center gap-4">
                 <?php if ((is_admin() || is_agent()) && !empty($sidebar_timers)): ?>

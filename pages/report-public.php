@@ -50,6 +50,14 @@ if (!empty($template['expires_at'])) {
     }
 }
 
+// A reviewed copy must never fall back to live data, even if it is unreadable.
+if (isset($template['reviewed_work'])) {
+    $_SESSION['lang'] = $_report_original_lang;
+    $_SESSION['lang_override'] = $_report_original_override;
+    require BASE_PATH . '/includes/modules/reports/review-public.php';
+    return;
+}
+
 // This is a public page - no authentication required
 $page_title = t('Time Report');
 
@@ -193,7 +201,7 @@ $extract_report_tags = static function ($value) {
             padding: 48px 56px 40px;
             background: var(--rp-paper);
             border: 1px solid var(--rp-line);
-            border-radius: 8px;
+            border-radius: 4px;
         }
 
         /* Head: who issued the report, what it is. */
@@ -265,7 +273,7 @@ $extract_report_tags = static function ($value) {
             padding: 16px 20px;
             border-inline-start: 3px solid var(--rp-accent);
             background: #f8fafc;
-            border-radius: 0 6px 6px 0;
+            border-radius: 0 4px 4px 0;
             color: var(--rp-text);
         }
 
@@ -284,7 +292,7 @@ $extract_report_tags = static function ($value) {
             grid-template-columns: repeat(var(--rp-kpi-count, 4), minmax(0, 1fr));
             margin-block-start: 28px;
             border: 1px solid var(--rp-line);
-            border-radius: 6px;
+            border-radius: 4px;
         }
 
         .rp-kpi {
@@ -316,7 +324,7 @@ $extract_report_tags = static function ($value) {
 
         .rp-kpi--money {
             background: #f8fafc;
-            border-radius: 0 5px 5px 0;
+            border-radius: 0 4px 4px 0;
         }
 
         .rp-kpi--money strong {
@@ -587,7 +595,7 @@ $extract_report_tags = static function ($value) {
             gap: 8px;
             padding: 8px 14px;
             border: 1px solid var(--rp-line);
-            border-radius: 6px;
+            border-radius: 4px;
             background: var(--rp-paper);
             color: var(--rp-ink);
             font: inherit;
@@ -647,7 +655,7 @@ $extract_report_tags = static function ($value) {
             }
 
             .rp-kpi--money {
-                border-radius: 0 0 5px 0;
+                border-radius: 0 0 4px 0;
             }
 
             .rp-chart {

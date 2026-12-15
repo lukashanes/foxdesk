@@ -481,6 +481,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $log_time_requested = $stop_timer || $manual_requested;
         $comment_time_spent = 0;
+        $duration_only = $reply_manual_requested && $manual_quick_requested && !$manual_range_requested && !$manual_snapshot_requested;
         $manual_start_dt = null;
         $manual_end_dt = null;
         $manual_duration = 0;
@@ -508,11 +509,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($manual_snapshot_requested) {
                 $manual_start_dt = DateTime::createFromFormat('Y-m-d\\TH:i', $manual_start_at_input);
                 $manual_end_dt = DateTime::createFromFormat('Y-m-d\\TH:i', $manual_end_at_input);
-            } elseif ($reply_manual_requested && $manual_quick_requested && !$manual_range_requested) {
-                // Quick minutes end at the current clock time on the selected work date.
-                $manual_end_dt = new DateTime();
-                $manual_end_dt->setDate((int) $work_date->format('Y'), (int) $work_date->format('m'), (int) $work_date->format('d'));
-                $manual_start_dt = (clone $manual_end_dt)->modify('-' . $manual_duration_minutes . ' minutes');
+            } elseif ($duration_only) {
+                $anchor = ticket_time_date_anchor($manual_date_input, $manual_duration_minutes);
+                $manual_start_dt = new DateTime($anchor['started_at']);
+                $manual_end_dt = new DateTime($anchor['ended_at']);
             } elseif ($manual_quick_requested && !$manual_range_requested) {
                 $manual_end_dt = new DateTime($comment_created_at);
                 $manual_start_dt = (clone $manual_end_dt)->modify('-' . $manual_duration_minutes . ' minutes');
@@ -531,12 +531,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 redirect('ticket', ['id' => $ticket_id]);
             }
 
-            if ($manual_end_dt <= $manual_start_dt) {
+            if (!$duration_only && $manual_end_dt <= $manual_start_dt) {
                 flash(t('End time must be after start time.'), 'error');
                 redirect('ticket', ['id' => $ticket_id]);
             }
 
-            $manual_duration = max(0, (int) floor(($manual_end_dt->getTimestamp() - $manual_start_dt->getTimestamp()) / 60));
+            $manual_duration = $duration_only ? $manual_duration_minutes : max(0, (int) floor(($manual_end_dt->getTimestamp() - $manual_start_dt->getTimestamp()) / 60));
             $comment_time_spent += $manual_duration;
         }
 
@@ -680,7 +680,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 if ($reply_manual_requested && function_exists('ticket_time_work_metadata_columns_exist') && ticket_time_work_metadata_columns_exist()) {
                     $manual_insert['worked_on'] = $manual_start_dt->format('Y-m-d');
-                    $manual_insert['time_precision'] = 'exact';
+                    $manual_insert['time_precision'] = $duration_only ? 'duration_only' : 'exact';
+                }
+                if ($reply_manual_requested && ticket_time_clock_times_column_exists()) {
+                    $manual_insert['has_clock_times'] = $duration_only ? 0 : 1;
                 }
                 $manual_entry_id = db_insert('ticket_time_entries', $manual_insert);
                 notify_saved_time_entry((int) $manual_entry_id, (int) $user['id']);

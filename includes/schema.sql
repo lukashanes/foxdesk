@@ -441,6 +441,7 @@ CREATE TABLE IF NOT EXISTS report_templates (
     date_from DATE NOT NULL,
     date_to DATE NOT NULL,
     executive_summary TEXT,
+    reviewed_work LONGTEXT NULL,
     show_financials TINYINT(1) DEFAULT 1,
     show_team_attribution TINYINT(1) DEFAULT 1,
     show_cost_breakdown TINYINT(1) DEFAULT 0,
@@ -640,6 +641,15 @@ CREATE TABLE IF NOT EXISTS api_token_audit_logs (
     INDEX idx_action_created (action, created_at),
     FOREIGN KEY (token_id) REFERENCES api_tokens(id) ON DELETE SET NULL,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS agent_plan_receipts (
+    plan_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    tenant_id INT NOT NULL,
+    user_id INT NOT NULL,
+    expires_at DATETIME NOT NULL,
+    response_json MEDIUMTEXT NULL,
+    INDEX idx_plan_receipts_expiry (tenant_id, user_id, expires_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS api_idempotency_keys (

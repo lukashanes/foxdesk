@@ -361,11 +361,15 @@ const TOOLS = [
   },
   {
     name: 'foxdesk_plan_work_log',
-    description: 'Validate a complete multi-day ticket/comment/time plan and return a signed user-facing preview without writing.',
+    description: 'For a new client task, pass only client (exact name, requires clients:read), content (client-facing result), worked_on and duration_minutes. Show the billable preview and ask for approval. For existing tickets use foxdesk_add_work_entry. Validate a complete multi-day ticket/comment/time plan and return a signed user-facing preview without writing.',
     inputSchema: {
       type: 'object',
-      required: ['structure', 'allocation_basis', 'total_minutes', 'tickets'],
       properties: {
+        client: { type: 'string', minLength: 1 },
+        content: { type: 'string', minLength: 1 },
+        title: { type: 'string', maxLength: 120 },
+        worked_on: { type: 'string', format: 'date' },
+        duration_minutes: { type: 'integer', minimum: 1, maximum: 1440 },
         structure: { type: 'string', enum: ['one_ticket', 'multiple_tickets'] },
         allocation_basis: { type: 'string', enum: ['actual', 'approved_total'] },
         total_minutes: { type: 'integer', minimum: 1, maximum: 525600 },
@@ -693,14 +697,17 @@ const TOOL_HANDLERS = {
       'is_billable',
     ]), args);
   },
-  foxdesk_plan_work_log: (args) => apiPost('agent-plan-work-log', pickDefined(args, [
-    'structure',
-    'allocation_basis',
-    'total_minutes',
-    'allow_temporal_text',
-    'temporal_text_reason',
-    'tickets',
-  ]), args.idempotency_key),
+  foxdesk_plan_work_log: (args) => {
+    // Reject mixed inputs instead of silently turning private or non-billable
+    // work into a public billable entry. The server validates the same shape.
+    const short = ['client', 'content', 'title', 'worked_on', 'duration_minutes'];
+    const full = ['structure', 'allocation_basis', 'total_minutes', 'allow_temporal_text', 'temporal_text_reason', 'tickets'];
+    const fields = Object.hasOwn(args, 'client') ? short : full;
+    if (Object.keys(args).some(key => key !== 'idempotency_key' && !fields.includes(key))) {
+      throw new Error('Use either a single work entry or the full tickets format.');
+    }
+    return apiPost('agent-plan-work-log', pickDefined(args, fields), args.idempotency_key);
+  },
   foxdesk_apply_work_log_plan: (args) => apiWriteTool(
     'foxdesk_apply_work_log_plan',
     'agent-apply-work-log-plan',

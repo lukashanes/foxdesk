@@ -20,6 +20,9 @@ $edit_report = null;
 $edit_id = (int) ($_GET['edit'] ?? 0);
 if ($edit_id > 0) {
     $edit_report = get_report_template($edit_id);
+    if (isset($edit_report['reviewed_work'])) {
+        redirect('admin', ['section' => 'reports-list', 'review' => 1, 'saved' => $edit_id]);
+    }
     if ($edit_report) {
         $editing = true;
     }

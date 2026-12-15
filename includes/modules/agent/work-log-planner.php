@@ -215,8 +215,64 @@ function foxdesk_agent_plan_signature(array $plan, array $user): string
     return hash_hmac('sha256', $identity . $json, $secret);
 }
 
+/**
+ * Short form of a one-item preview. Never guess a client from partial text
+ * or silently drop a field (e.g. exact times or an internal-note flag).
+ */
+function foxdesk_single_work_input(array $input, array $user): array
+{
+    if (array_diff(array_keys($input), ['client', 'content', 'worked_on', 'duration_minutes', 'title'])) {
+        throw new InvalidArgumentException('Use either a single work entry or the full tickets format.');
+    }
+    if (!empty($GLOBALS['is_api_token_auth']) && !api_token_has_scope('clients:read')) {
+        throw new InvalidArgumentException('Client lookup requires clients:read.');
+    }
+    foreach (['client', 'content', 'worked_on'] as $field) {
+        if (!is_string($input[$field] ?? null) || trim($input[$field]) === '') {
+            throw new InvalidArgumentException("{$field} is required.");
+        }
+    }
+    $minutes = $input['duration_minutes'] ?? null;
+    if (!is_int($minutes) || $minutes < 1 || $minutes > 1440) {
+        throw new InvalidArgumentException('Use a whole number of minutes between 1 and 1440.');
+    }
+    $name = trim($input['client']);
+    $matches = [];
+    foreach (get_organizations() as $org) {
+        if (trim((string) $org['name']) === $name && can_user_use_organization((int) $org['id'], $user)) {
+            $matches[] = $org;
+        }
+    }
+    if (count($matches) !== 1) {
+        throw new InvalidArgumentException('Provide one exact, unambiguous client name or use a full plan with organization_id.');
+    }
+    $content = trim($input['content']);
+    $title = $input['title'] ?? mb_substr(trim(strip_tags($content)), 0, 120);
+    if (!is_string($title) || mb_strlen($title) > 120) {
+        throw new InvalidArgumentException('Use a title of at most 120 characters.');
+    }
+    return [
+        'structure' => 'one_ticket', 'allocation_basis' => 'actual',
+        'total_minutes' => $minutes,
+        'tickets' => [[
+            'organization_id' => (int) $matches[0]['id'], 'title' => $title,
+            'entries' => [[
+                'worked_on' => trim($input['worked_on']), 'content' => $content,
+                'time_summary' => $title, 'duration_minutes' => $minutes,
+                'time_precision' => 'duration_only', 'is_internal' => false,
+                'is_billable' => true,
+            ]],
+        ]],
+    ];
+}
+
 function foxdesk_agent_normalize_work_log_plan(array $input, array $user): array
 {
+    $short = array_key_exists('client', $input);
+    if ($short) {
+        $client = $input['client'];
+        $input = foxdesk_single_work_input($input, $user);
+    }
     $structure = strtolower(trim((string) ($input['structure'] ?? '')));
     if (!in_array($structure, ['one_ticket', 'multiple_tickets'], true)) {
         throw new InvalidArgumentException('structure must be one_ticket or multiple_tickets.');
@@ -364,6 +420,8 @@ function foxdesk_agent_normalize_work_log_plan(array $input, array $user): array
         'temporal_text_reason' => $allow_temporal_text ? trim((string) $input['temporal_text_reason']) : null,
         'tenant_id' => (int) ($user['tenant_id'] ?? 0),
         'user_id' => (int) ($user['id'] ?? 0),
+        'approval_id' => bin2hex(random_bytes(16)),
+        'client' => $short ? trim($client) : null,
         'expires_at' => gmdate('Y-m-d\TH:i:s\Z', time() + 1800),
         'tickets' => $normalized_tickets,
     ];
@@ -381,11 +439,15 @@ function foxdesk_agent_work_log_preview(array $plan): array
                 'time_precision' => $entry['time_precision'],
                 'started_at' => $entry['started_at'] ?? null,
                 'ended_at' => $entry['ended_at'] ?? null,
+                'is_billable' => !empty($entry['is_billable']),
+                'is_internal' => !empty($entry['is_internal']),
                 'content_text' => trim(preg_replace('/\s+/u', ' ', strip_tags((string) $entry['content']))),
             ];
         }
         $tickets[] = [
             'title' => $ticket['title'],
+            'organization_id' => $ticket['organization_id'] ?? null,
+            'client' => $plan['client'] ?? null,
             'description_text' => trim(preg_replace('/\s+/u', ' ', strip_tags((string) $ticket['description']))),
             'entries' => $entries,
             'ticket_total_minutes' => array_sum(array_column($entries, 'duration_minutes')),
@@ -460,42 +522,23 @@ function api_agent_plan_work_log(): void
     }
 }
 
-function api_agent_apply_work_log_plan(): void
+require_once __DIR__ . '/plan-receipts.php';
+
+function foxdesk_agent_apply_work_log_plan_data(array $plan, string $plan_hash, array $user): array
 {
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        api_error('Method not allowed', 405);
-    }
-    if (!is_agent()) {
-        api_error('Forbidden — agent or admin role required', 403);
-    }
-    foreach (['tickets:read', 'tickets:write', 'comments:write', 'time:write'] as $scope) {
-        if (!empty($GLOBALS['is_api_token_auth']) && !api_token_has_scope($scope)) {
-            api_error("Missing required scope: {$scope}", 403);
-        }
-    }
-    $input = get_json_input();
-    if (!foxdesk_agent_plan_bool($input, 'confirm', false)) {
-        api_error('Explicit confirm:true is required after the user approves the complete preview.', 422);
-    }
-    if (!is_array($input['plan'] ?? null) || trim((string) ($input['plan_hash'] ?? '')) === '') {
-        api_error('plan and plan_hash are required.', 422);
-    }
-    $user = current_user();
-    $plan = $input['plan'];
-    try {
-        $expected_hash = foxdesk_agent_plan_signature($plan, $user);
-    } catch (Throwable $e) {
-        api_error('Unable to verify work-log plan.', 500);
-    }
-    if (!hash_equals($expected_hash, trim((string) $input['plan_hash']))) {
-        api_error('Plan hash is invalid or the preview changed after approval.', 409);
+    $expected_hash = foxdesk_agent_plan_signature($plan, $user);
+    if (!hash_equals($expected_hash, trim($plan_hash))) {
+        throw new DomainException('Plan hash is invalid or the preview changed after approval.', 409);
     }
     if ((int) ($plan['tenant_id'] ?? 0) !== (int) ($user['tenant_id'] ?? 0)
         || (int) ($plan['user_id'] ?? 0) !== (int) ($user['id'] ?? 0)) {
-        api_error('Plan identity does not match the current token.', 403);
+        throw new DomainException('Plan identity does not match the current user.', 403);
     }
     if (strtotime((string) ($plan['expires_at'] ?? '')) < time()) {
-        api_error('Plan preview expired. Prepare and confirm a new preview.', 409);
+        throw new DomainException(
+            'Plan preview expired at ' . (string) ($plan['expires_at'] ?? '') . '. Prepare and confirm a new preview.',
+            409
+        );
     }
 
     $db = get_db();
@@ -506,6 +549,11 @@ function api_agent_apply_work_log_plan(): void
             foxdesk_agent_validate_work_log_ticket_references($ticket, $user);
         }
         $owns_transaction = db_begin_owned($db);
+        $receipt = foxdesk_claim_work_plan($db, $expected_hash, $plan);
+        if ($receipt !== null) {
+            db_commit_owned($owns_transaction, $db);
+            return $receipt;
+        }
         $applied_total = 0;
         foreach ($plan['tickets'] as $ticket) {
             $ticket_data = [
@@ -582,8 +630,7 @@ function api_agent_apply_work_log_plan(): void
         if ($applied_total !== (int) $plan['total_minutes']) {
             throw new RuntimeException('Applied time does not match the approved plan total.');
         }
-        db_commit_owned($owns_transaction, $db);
-        api_success([
+        $response = [
             'applied' => true,
             'tickets' => $created,
             'total_minutes' => $applied_total,
@@ -593,12 +640,49 @@ function api_agent_apply_work_log_plan(): void
                 'time_entry_count' => array_sum(array_map(static fn(array $row): int => count($row['time_entry_ids']), $created)),
                 'all_time_entries_linked' => true,
             ],
-        ]);
-    } catch (InvalidArgumentException $e) {
-        db_rollback_owned($owns_transaction, $db);
-        api_error($e->getMessage(), 422);
+        ];
+        foxdesk_complete_work_plan($db, $expected_hash, $plan, $response);
+        db_commit_owned($owns_transaction, $db);
+        return $response;
     } catch (Throwable $e) {
         db_rollback_owned($owns_transaction, $db);
+        throw $e;
+    }
+}
+
+function api_agent_apply_work_log_plan(): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        api_error('Method not allowed', 405);
+    }
+    if (!is_agent()) {
+        api_error('Forbidden — agent or admin role required', 403);
+    }
+    foreach (['tickets:read', 'tickets:write', 'comments:write', 'time:write'] as $scope) {
+        if (!empty($GLOBALS['is_api_token_auth']) && !api_token_has_scope($scope)) {
+            api_error("Missing required scope: {$scope}", 403);
+        }
+    }
+    $input = get_json_input();
+    if (!foxdesk_agent_plan_bool($input, 'confirm', false)) {
+        api_error('Explicit confirm:true is required after the user approves the complete preview.', 422);
+    }
+    if (!is_array($input['plan'] ?? null) || trim((string) ($input['plan_hash'] ?? '')) === '') {
+        api_error('plan and plan_hash are required.', 422);
+    }
+
+    try {
+        api_success(foxdesk_agent_apply_work_log_plan_data(
+            $input['plan'],
+            (string) $input['plan_hash'],
+            current_user()
+        ));
+    } catch (InvalidArgumentException $e) {
+        api_error($e->getMessage(), 422);
+    } catch (DomainException $e) {
+        $status = (int) $e->getCode();
+        api_error($e->getMessage(), $status >= 400 && $status <= 499 ? $status : 409);
+    } catch (Throwable $e) {
         api_error('Failed to apply the approved work-log plan.', 500);
     }
 }

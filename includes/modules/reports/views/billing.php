@@ -365,10 +365,11 @@
                                         <?php echo e(trim($entry['first_name'] . ' ' . $entry['last_name'])); ?></td>
                                     <td class="px-3 py-1.5 text-xs" data-col="source">
                                         <?php echo function_exists('render_source_badge') ? render_source_badge($entry['_source'] ?? get_time_entry_source($entry)) : ''; ?></td>
-                                    <td class="px-3 py-1.5 text-xs text-theme-secondary" data-col="start"><?php echo e(format_date($entry['started_at'])); ?>
+                                    <?php $entry_clock = report_entry_clock_columns($entry); ?>
+                                    <td class="px-3 py-1.5 text-xs text-theme-secondary" data-col="start"><?php echo e($entry_clock['known'] ? format_date($entry_clock['start']) : foxdesk_format_datetime($entry_clock['start'], false)); ?>
                                     </td>
                                     <td class="px-3 py-1.5 text-xs text-theme-secondary" data-col="end">
-                                        <?php echo e($entry['ended_at'] ? format_date($entry['ended_at']) : '-'); ?></td>
+                                        <?php echo e($entry_clock['end'] !== '' ? format_date($entry_clock['end']) : '-'); ?></td>
                                     <?php if ($show_money): ?>
                                         <td class="px-3 py-1.5 text-xs report-amount-col" data-col="amount">
                                             <div data-entry-amount data-report-entry-field="amount"><?php echo e(format_money($entry['billable_amount'])); ?></div>

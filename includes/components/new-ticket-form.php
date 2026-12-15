@@ -80,28 +80,25 @@ include BASE_PATH . '/includes/components/page-header.php';
                 <?php endif; ?>
             </div>
 
-            <!-- Status (admin/agent only) — visible immediately -->
-            <?php if (is_admin() || is_agent()): ?>
-            <div>
-                <span id="new-ticket-status-label" class="block text-sm font-medium mb-1 text-theme-secondary"><?php echo e(t('Status')); ?></span>
-                <input type="hidden" name="status_id" id="status_id" value="<?php echo (int) ($statuses[0]['id'] ?? 0); ?>">
-                <div class="flex flex-wrap gap-1.5 items-center" id="status-selector" role="group" aria-labelledby="new-ticket-status-label">
-                    <?php foreach ($statuses as $i => $status): ?>
-                        <button type="button" class="option-pill <?php echo $i === 0 ? 'selected' : ''; ?>"
-                            data-value="<?php echo (int) $status['id']; ?>" data-group="status"
-                            data-input-id="status_id"
-                            aria-pressed="<?php echo $i === 0 ? 'true' : 'false'; ?>"
-                            data-pill-color="<?php echo e($status['color'] ?? '#6b7280'); ?>">
-                            <span><?php echo e($status['name']); ?></span>
-                        </button>
-                    <?php endforeach; ?>
+            <details class="fd-options" id="new-ticket-options"<?php echo $is_postback ? ' open' : ''; ?>>
+                <summary><?php echo e(t('Ticket properties')); ?><small data-ticket-summary></small></summary>
+                <?php if (is_admin() || is_agent()): ?>
+                <div>
+                    <span id="new-ticket-status-label" class="block text-sm font-medium mb-1 text-theme-secondary"><?php echo e(t('Status')); ?></span>
+                    <input type="hidden" name="status_id" id="status_id" value="<?php echo (int) ($statuses[0]['id'] ?? 0); ?>">
+                    <div class="flex flex-wrap gap-1.5 items-center" id="status-selector" role="group" aria-labelledby="new-ticket-status-label">
+                        <?php foreach ($statuses as $i => $status): ?>
+                            <button type="button" class="option-pill <?php echo $i === 0 ? 'selected' : ''; ?>"
+                                data-value="<?php echo (int) $status['id']; ?>" data-group="status"
+                                data-input-id="status_id"
+                                aria-pressed="<?php echo $i === 0 ? 'true' : 'false'; ?>"
+                                data-pill-color="<?php echo e($status['color'] ?? '#6b7280'); ?>">
+                                <span><?php echo e($status['name']); ?></span>
+                            </button>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
-            </div>
-            <?php endif; ?>
-
-            <!-- Core ticket properties are visible without expanding advanced options. -->
-            <section class="new-ticket-properties" aria-labelledby="new-ticket-properties-title">
-                <h2 id="new-ticket-properties-title" class="text-sm font-semibold text-theme-primary"><?php echo e(t('Ticket properties')); ?></h2>
+                <?php endif; ?>
                 <div class="pt-2 space-y-4">
                     <!-- Priority, Ticket Type, Due Date, Assign To, On Behalf Of -->
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -216,7 +213,7 @@ include BASE_PATH . '/includes/components/page-header.php';
 
                     </div>
                 </div>
-            </section>
+            </details>
         </div>
 
         <?php if (is_agent() && function_exists('ticket_time_table_exists') && ticket_time_table_exists()): ?>
@@ -287,9 +284,10 @@ include BASE_PATH . '/includes/components/page-header.php';
                     </div>
                     <!-- Manual time entry toggle -->
                     <button type="button" id="nt-manual-toggle" class="btn btn-ghost px-2 py-1.5 text-theme-muted"
-                        aria-label="<?php echo e(t('Manual entry')); ?>"
+                        aria-controls="nt-manual-entry-row" aria-expanded="false"
                         title="<?php echo e(t('Manual entry')); ?>">
                         <?php echo get_icon('pen', 'w-4 h-4'); ?>
+                        <?php echo e(t('Manual entry')); ?>
                     </button>
 
                 <?php endif; ?>

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/work-day.php';
 /**
  * Report totals and grouping helpers.
  */
@@ -214,7 +215,7 @@ function report_ticket_detail_model(array $entries, array $template = [], bool $
             'comment_text' => $comment_text,
             'summary' => report_entry_work_summary($entry, $public),
             'has_public_comment' => $comment_text !== '',
-            'date' => (string) ($entry['entry_date'] ?? (!empty($entry['started_at']) ? date('Y-m-d', strtotime($entry['started_at'])) : '')),
+            'date' => report_work_day($entry),
             'started_at' => $entry['started_at'] ?? null,
             'ended_at' => $entry['ended_at'] ?? null,
             'time_range' => function_exists('format_time_range') ? format_time_range($entry) : '',
@@ -368,9 +369,10 @@ function report_group_enriched_entries(array $entries, array $ai_user_ids = []):
         $by_ticket[$ticket_key]['cost_amount'] += $cost_amount;
         $by_ticket[$ticket_key]['profit'] += $profit;
 
-        $week_key = !empty($entry['started_at']) ? date('o-W', strtotime($entry['started_at'])) : 'unknown';
+        $work_day = report_work_day($entry);
+        $week_key = $work_day !== '' ? date('o-W', strtotime($work_day)) : 'unknown';
         if (!isset($by_week[$week_key])) {
-            $week_start = !empty($entry['started_at']) ? new DateTime($entry['started_at']) : new DateTime();
+            $week_start = $work_day !== '' ? new DateTime($work_day) : new DateTime();
             $week_start->setISODate((int) $week_start->format('o'), (int) $week_start->format('W'));
             $week_end = clone $week_start;
             $week_end->modify('+6 days');

@@ -128,7 +128,7 @@
                         <input type="hidden" name="reply_manual_time" value="1">
                         <div class="ticket-reply-time__fields">
                             <label for="reply-work-date"><?php echo e(t('Date')); ?><input type="date" id="reply-work-date" name="manual_date" class="form-input" required value="<?php echo date('Y-m-d'); ?>"></label>
-                            <label for="reply-work-minutes"><?php echo e(t('Time (min)')); ?><input type="number" id="reply-work-minutes" name="manual_duration_minutes" class="form-input" min="1" max="1440" step="1" required></label>
+                            <label for="reply-work-minutes"><?php echo e(t('Time (min)')); ?><input type="number" id="reply-work-minutes" aria-label="<?php echo e(t('Time (min)')); ?>" name="manual_duration_minutes" class="form-input" min="1" max="1440" step="1" required></label>
                         </div>
                         <details class="ticket-reply-time__exact">
                             <summary><?php echo e(t('workflow.exact_time')); ?></summary>
@@ -180,7 +180,7 @@
                                 </div>
                         <?php endif; ?>
                         <?php if (is_agent() && $time_tracking_available): ?>
-                            <button type="button" class="btn btn-secondary ticket-composer-log-time" data-reply-time-toggle aria-expanded="false" aria-controls="reply-time-fields"><?php echo get_icon('clock', 'w-3.5 h-3.5'); ?><?php echo e(t('Log time')); ?></button>
+                            <button type="button" class="btn btn-secondary ticket-composer-log-time" data-reply-time-toggle aria-expanded="false" aria-controls="reply-time-fields" title="<?php echo e(t('Date') . ' · ' . t('workflow.exact_time')); ?>" aria-label="<?php echo e(t('Date') . ' · ' . t('workflow.exact_time')); ?>"><?php echo get_icon('clock', 'w-3.5 h-3.5'); ?></button>
                         <?php endif; ?>
                         <button type="submit" name="add_comment" id="comment-submit-btn"
                             class="btn btn-primary ticket-composer-submit-button"

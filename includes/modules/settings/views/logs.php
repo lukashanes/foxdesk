@@ -37,6 +37,7 @@
         }
         ?>
         <div class="space-y-3">
+            <a class="btn btn-secondary btn-sm" href="<?php echo e(url('admin', ['section' => 'activity'])); ?>"><?php echo e(t('Activity')); ?></a>
             <div class="admin-list-card admin-table">
                 <div class="px-4 py-2 border-b flex justify-between items-center">
                     <div>

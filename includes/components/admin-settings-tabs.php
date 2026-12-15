@@ -20,6 +20,7 @@ function admin_settings_tabs(): array
         'recurring' => ['label' => t('Recurring tasks'), 'icon' => 'clock', 'url' => url('admin', ['section' => 'recurring-tasks'])],
         'ticket-types' => ['label' => t('Ticket workflow'), 'icon' => 'tasks', 'url' => url('admin', ['section' => 'statuses'])],
         'reports' => ['label' => t('Reports & rates'), 'description' => t('Time, billing review, and rates.'), 'icon' => 'chart-bar', 'url' => url('admin', ['section' => 'reports', 'tab' => 'time'])],
+        'api' => ['label' => t('API access'), 'icon' => 'key', 'url' => url('profile') . '#api-access'],
         'security' => ['label' => t('Security'), 'description' => t('Access, sessions, and protection settings.'), 'icon' => 'shield'],
         'system' => ['label' => t('System'), 'description' => t('Updates, backups, tasks, and upload limits.'), 'icon' => 'desktop'],
         'logs' => ['label' => t('Activity'), 'description' => t('Operational history and diagnostics.'), 'icon' => 'list-alt'],
@@ -29,8 +30,14 @@ function admin_settings_tabs(): array
 function render_admin_settings_tabs(string $active_tab): void
 {
     ?>
-    <div class="settings-section-nav" aria-label="<?php echo e(t('Settings sections')); ?>">
-        <?php foreach (admin_settings_tabs() as $tab_key => $tab_meta): ?>
+    <?php $tabs = admin_settings_tabs(); ?>
+    <nav class="settings-section-nav" aria-label="<?php echo e(t('Settings sections')); ?>">
+        <button type="button" class="btn btn-secondary" hidden aria-controls="settings-links" aria-expanded="false" data-settings-toggle>
+            <?php echo e($tabs[$active_tab]['label'] ?? t('Settings sections')); ?>
+            <?php echo get_icon('chevron-down', 'w-4 h-4'); ?>
+        </button>
+        <div id="settings-links">
+        <?php foreach ($tabs as $tab_key => $tab_meta): ?>
             <?php $is_active_tab = $active_tab === $tab_key; ?>
             <a href="<?php echo e($tab_meta['url'] ?? url('admin', ['section' => 'settings', 'tab' => $tab_key])); ?>"
                 class="settings-section-card <?php echo $is_active_tab ? 'is-active' : ''; ?>"
@@ -41,6 +48,7 @@ function render_admin_settings_tabs(string $active_tab): void
                 </span>
             </a>
         <?php endforeach; ?>
-    </div>
+        </div>
+    </nav>
     <?php
 }

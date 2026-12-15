@@ -1937,5 +1937,15 @@
     "settings.api.change_permissions": "Uprawnienia",
     "settings.api.change_permissions_hint": "Zmiany obowiązują dla tego klucza od razu. Sam klucz pozostaje bez zmian.",
     "settings.api.save_permissions": "Zapisz uprawnienia",
-    "settings.api.permissions_saved": "Uprawnienia klucza API zostały zapisane."
+    "settings.api.permissions_saved": "Uprawnienia klucza API zostały zapisane.",
+    "review.choose": "Wybierz klienta",
+    "review.scope": "Tylko ukończone płatne prace z publiczną odpowiedzią.",
+    "review.omitted": "Pominięto",
+    "review.empty": "Brak pracy do udostępnienia w tym miesiącu.",
+    "review.select": "Wybierz wpisy",
+    "review.share": "Utwórz i skopiuj link",
+    "review.copy": "Kopiuj link",
+    "review.manual": "Skopiuj link ręcznie.",
+    "review.changed": "Wpisy się zmieniły. Sprawdź je przed udostępnieniem.",
+    "review.revoke": "Unieważnić ten link?"
 }

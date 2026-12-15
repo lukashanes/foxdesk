@@ -9,9 +9,12 @@
             <!-- Users List -->
             <div class="admin-main-column">
                 <div class="admin-list-card">
-                    <div class="card-header">
+                    <div class="card-header flex flex-wrap items-center justify-between gap-2">
                         <h3 class="font-semibold text-theme-primary"><?php echo e(t('Users')); ?>
                             (<?php echo count($users); ?>)</h3>
+                        <a class="btn btn-primary btn-sm" href="#new-user" data-create-panel data-close-label="<?php echo e(t('Close')); ?>">
+                            <?php echo get_icon('plus', 'w-4 h-4'); ?><?php echo e(t('Add user')); ?>
+                        </a>
                     </div>
 
                     <div class="admin-filter-bar">
@@ -246,7 +249,7 @@
             </div>
 
             <!-- Add New User -->
-            <div class="admin-side-column">
+            <div class="admin-side-column" id="new-user">
                 <div class="card card-body">
                     <h3 class="font-semibold mb-4 text-theme-primary"><?php echo e(t('Add user')); ?></h3>
 

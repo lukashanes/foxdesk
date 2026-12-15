@@ -18,7 +18,7 @@ $mobile_nav_items = [
 ];
 if (is_admin() || is_agent()) {
     $mobile_nav_items[] = ['href' => url('time'), 'icon' => 'clock', 'label' => t('Time'), 'active' => $mobile_nav_page === 'time'];
-    $mobile_nav_items[] = ['href' => url('admin', is_admin() ? ['section' => 'reports-list'] : ['section' => 'reports', 'tab' => 'time']), 'icon' => 'chart-bar', 'label' => t('Reports'), 'active' => $mobile_nav_page === 'admin' && in_array($mobile_nav_section, ['reports', 'reports-list', 'report-builder'], true)];
+    $mobile_nav_items[] = ['href' => url('admin', is_admin() ? ['section' => 'reports-list', 'review' => 1] : ['section' => 'reports', 'tab' => 'time']), 'icon' => 'chart-bar', 'label' => t('Reports'), 'active' => $mobile_nav_page === 'admin' && in_array($mobile_nav_section, ['reports', 'reports-list', 'report-builder'], true)];
     if (is_admin()) {
         $mobile_nav_items[] = ['href' => url('admin', ['section' => 'organizations']), 'icon' => 'building', 'label' => t('Clients'), 'active' => $mobile_nav_page === 'admin' && in_array($mobile_nav_section, ['organizations', 'clients'], true)];
     }

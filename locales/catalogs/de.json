@@ -1937,5 +1937,15 @@
     "settings.api.change_permissions": "Berechtigungen",
     "settings.api.change_permissions_hint": "Änderungen gelten sofort für diesen Schlüssel. Der Schlüssel selbst bleibt gleich.",
     "settings.api.save_permissions": "Berechtigungen speichern",
-    "settings.api.permissions_saved": "Berechtigungen des API-Schlüssels gespeichert."
+    "settings.api.permissions_saved": "Berechtigungen des API-Schlüssels gespeichert.",
+    "review.choose": "Kunde auswählen",
+    "review.scope": "Nur abgeschlossene, abrechenbare Arbeit mit öffentlicher Antwort.",
+    "review.omitted": "Ausgelassen",
+    "review.empty": "Für diesen Monat gibt es nichts zu teilen.",
+    "review.select": "Einträge auswählen",
+    "review.share": "Link erstellen und kopieren",
+    "review.copy": "Link kopieren",
+    "review.manual": "Kopieren Sie den Link manuell.",
+    "review.changed": "Die Einträge wurden geändert. Bitte vor dem Teilen erneut prüfen.",
+    "review.revoke": "Diesen Link deaktivieren?"
 }

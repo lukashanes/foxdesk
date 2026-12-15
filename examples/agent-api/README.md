@@ -5,7 +5,7 @@ the same scoped API permissions as the user who created the token.
 
 ## 1. Create a key
 
-Open **Settings -> API & agents**, create a key, and select only the scopes the
+Open **Settings → API access**, choose **Advanced**, and select only the scopes the
 assistant needs. For the examples below, use:
 
 - `tickets:write`

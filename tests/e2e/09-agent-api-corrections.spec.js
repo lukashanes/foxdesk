@@ -16,6 +16,7 @@ function rows(output) {
 // Self-hosted: API keys live on the profile page with per-scope checkboxes.
 async function createKey(page, name) {
   await page.goto('/index.php?page=profile');
+  await page.locator('[data-custom-key] > summary').click();
   const form = page.locator('form:has(button[name="create_api_token"])');
   for (const scope of ['work:read', 'tickets:read', 'tickets:write', 'comments:write', 'time:read', 'time:write', 'users:read', 'clients:read']) {
     const box = form.locator(`input[name="api_token_scopes[]"][value="${scope}"]`);

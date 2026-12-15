@@ -426,7 +426,7 @@ include BASE_PATH . '/includes/components/page-header.php';
                         <?php echo e(t('Create a .env file in your project directory with these credentials:')); ?>
                     </p>
                     <?php echo ac_code('bot_env', $env_file, '.env', [['fn'=>'.env','mime'=>'text/plain'], 'copy']); ?>
-                    <div class="mt-2 flex items-start gap-1.5 p-2 rounded-md bg-amber-50 dark:bg-amber-900/15 border border-amber-200 dark:border-amber-700">
+                    <div class="mt-2 flex items-start gap-1.5 p-2 fd-rounded-control bg-amber-50 dark:bg-amber-900/15 border border-amber-200 dark:border-amber-700">
                         <?php echo get_icon('alert-triangle', 'w-3.5 h-3.5 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0'); ?>
                         <p class="text-xs text-amber-700 dark:text-amber-300">
                             <?php echo e(t('Save this now — the full token is only shown once. After you leave this page, only the token prefix will be visible.')); ?>
@@ -491,9 +491,9 @@ include BASE_PATH . '/includes/components/page-header.php';
 
                 <!-- Language sub-tabs -->
                 <div class="flex gap-1 mb-3 p-0.5 rounded-lg w-fit bg-theme-secondary">
-                    <button onclick="switchLang('python')" id="lang_btn_python" class="lang-btn lang-active px-3 py-1 rounded-md text-xs font-medium">Python</button>
-                    <button onclick="switchLang('js')" id="lang_btn_js" class="lang-btn lang-inactive px-3 py-1 rounded-md text-xs font-medium">JavaScript</button>
-                    <button onclick="switchLang('curl')" id="lang_btn_curl" class="lang-btn lang-inactive px-3 py-1 rounded-md text-xs font-medium">cURL</button>
+                    <button onclick="switchLang('python')" id="lang_btn_python" class="lang-btn lang-active px-3 py-1 fd-rounded-control text-xs font-medium">Python</button>
+                    <button onclick="switchLang('js')" id="lang_btn_js" class="lang-btn lang-inactive px-3 py-1 fd-rounded-control text-xs font-medium">JavaScript</button>
+                    <button onclick="switchLang('curl')" id="lang_btn_curl" class="lang-btn lang-inactive px-3 py-1 fd-rounded-control text-xs font-medium">cURL</button>
                 </div>
 
                 <div id="lang_python"><?php echo ac_code('bot_python', $python_example, 'bot.py', [['fn'=>'bot.py','mime'=>'text/x-python'], 'copy']); ?></div>

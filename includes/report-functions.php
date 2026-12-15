@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/modules/reports/work-day.php';
 /**
  * Report Generation Functions
  *
@@ -210,6 +211,9 @@ function get_report_template_by_public_token($token) {
  * @return bool Success status
  */
 function update_report_template($id, $data) {
+    if (array_diff(array_keys($data), ['is_archived', 'expires_at']) && isset(get_report_template($id)['reviewed_work'])) {
+        return false;
+    }
     $update_data = [];
     ensure_report_custom_billable_rate_column();
     ensure_report_expiration_column();
@@ -299,6 +303,9 @@ function get_report_time_entries($template) {
         ? 'LEFT JOIN comments c ON te.comment_id = c.id AND c.ticket_id = t.id'
         : '';
 
+    $clock_times_select = function_exists('ticket_time_clock_times_column_exists') && ticket_time_clock_times_column_exists()
+        ? 'te.has_clock_times,' : 'NULL as has_clock_times,';
+    $work_day = report_work_day_sql('te');
     $sql = "
         SELECT
             te.id,
@@ -312,6 +319,7 @@ function get_report_time_entries($template) {
             te.billable_rate,
             te.cost_rate,
             te.is_manual,
+            {$clock_times_select}
             t.id as ticket_id,
             t.organization_id,
             t.hash as ticket_number,
@@ -324,7 +332,7 @@ function get_report_time_entries($template) {
             u.last_name,
             {$user_billable_rate_select}
             u.cost_rate as user_cost_rate,
-            DATE(te.started_at) as entry_date
+            {$work_day} as entry_date
         FROM ticket_time_entries te
         INNER JOIN tickets t ON te.ticket_id = t.id
         LEFT JOIN ticket_types tt ON t.type = tt.id
@@ -332,8 +340,8 @@ function get_report_time_entries($template) {
         LEFT JOIN users u ON te.user_id = u.id
         {$comment_join}
         WHERE t.organization_id = ?
-          AND DATE(te.started_at) >= ?
-          AND DATE(te.started_at) <= ?
+          AND {$work_day} >= ?
+          AND {$work_day} <= ?
     ";
     $params = [
         $template['organization_id'],
@@ -370,7 +378,7 @@ function get_report_time_entries($template) {
         }
     }
 
-    $sql .= ' ORDER BY te.started_at ASC';
+    $sql .= ' ORDER BY entry_date ASC, te.started_at ASC';
 
     return db_fetch_all($sql, $params);
 }
@@ -574,9 +582,14 @@ function group_report_entries($time_entries, $group_by, $template) {
  * @return string Formatted time range (e.g., "09:00 - 11:30") or duration
  */
 function format_time_range($entry) {
-    if ($entry['is_manual'] || empty($entry['started_at']) || empty($entry['ended_at'])) {
-        // Manual entry - show duration only
-        return format_duration_minutes($entry['duration_minutes']);
+    $has_range = !empty($entry['started_at']) && !empty($entry['ended_at']);
+    $flag = $entry['has_clock_times'] ?? null;
+    $shows_range = ($flag !== null && $flag !== '')
+        ? (int) $flag === 1
+        : empty($entry['is_manual']);
+
+    if (!$has_range || !$shows_range) {
+        return format_duration_minutes($entry['duration_minutes'] ?? 0);
     }
 
     // Show clock times
@@ -584,6 +597,32 @@ function format_time_range($entry) {
     $end = new DateTime($entry['ended_at']);
 
     return $start->format('H:i') . ' - ' . $end->format('H:i');
+}
+
+/**
+ * Start and end of an entry for report outputs that print them in two
+ * columns: the CSV export, the entry table of the Billing tab and the older
+ * shared link.
+ *
+ * An entry without known clock times keeps an internal date anchor in
+ * started_at / ended_at (ticket_time_date_anchor()). The anchor is never a
+ * real time, so such an entry gives its day and no end. An entry with known
+ * times gives the stored values unchanged.
+ *
+ * @return array{known: bool, start: string, end: string}
+ */
+function report_entry_clock_columns(array $entry): array
+{
+    $started_at = trim((string) ($entry['started_at'] ?? ''));
+    $ended_at = trim((string) ($entry['ended_at'] ?? ''));
+    $known = !function_exists('ticket_time_entry_has_clock_times') || ticket_time_entry_has_clock_times($entry);
+    if ($known) {
+        return ['known' => true, 'start' => $started_at, 'end' => $ended_at];
+    }
+
+    $day = strtotime(report_work_day($entry));
+
+    return ['known' => false, 'start' => $day !== false ? date('Y-m-d', $day) : '', 'end' => ''];
 }
 
 /**

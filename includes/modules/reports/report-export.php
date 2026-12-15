@@ -79,8 +79,9 @@ function report_export_csv_if_requested(array $request, string $tab, array $entr
                 $row[] = (int) ($entry['billable_minutes'] ?? 0);
                 $row[] = $entry['agent_name'];
                 $row[] = $entry['source'];
-                $row[] = $entry['started_at'] ?? '';
-                $row[] = $entry['ended_at'] ?? '';
+                $clock = report_entry_clock_columns($source_entry);
+                $row[] = $clock['start'];
+                $row[] = $clock['end'];
                 $row[] = $entry['comment_text'] !== '' ? $entry['comment_text'] : $entry['summary'];
                 if ($show_money) {
                     $row[] = number_format((float) ($source_entry['billable_rate'] ?? 0), 2, '.', '');
@@ -96,15 +97,16 @@ function report_export_csv_if_requested(array $request, string $tab, array $entr
     } elseif ($legacy_tab === 'worklog') {
         fputcsv($csv, [t('Date'), t('Ticket'), t('Subject'), t('Company'), t('User'), t('Billable'), t('Start'), t('End'), t('Duration'), t('Duration (min)')]);
         foreach ($entries as $entry) {
+            $clock = report_entry_clock_columns($entry);
             fputcsv($csv, [
-                date('Y-m-d', strtotime($entry['started_at'])),
+                report_work_day($entry),
                 function_exists('get_ticket_code') ? get_ticket_code($entry['ticket_id']) : $entry['ticket_id'],
                 $entry['ticket_title'],
                 $entry['organization_name'] ?: '',
                 trim($entry['first_name'] . ' ' . $entry['last_name']),
                 !empty($entry['is_billable']) ? t('Yes') : t('No'),
-                date('H:i', strtotime($entry['started_at'])),
-                $entry['ended_at'] ? date('H:i', strtotime($entry['ended_at'])) : '',
+                $clock['known'] ? date('H:i', strtotime($entry['started_at'])) : '',
+                $clock['end'] !== '' ? date('H:i', strtotime($entry['ended_at'])) : '',
                 format_duration_minutes($entry['actual_minutes']),
                 $entry['actual_minutes'],
             ]);

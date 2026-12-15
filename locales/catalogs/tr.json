@@ -1937,5 +1937,15 @@
     "settings.api.change_permissions": "İzinler",
     "settings.api.change_permissions_hint": "Değişiklikler bu anahtar için hemen geçerli olur. Anahtarın kendisi aynı kalır.",
     "settings.api.save_permissions": "İzinleri kaydet",
-    "settings.api.permissions_saved": "API anahtarı izinleri kaydedildi."
+    "settings.api.permissions_saved": "API anahtarı izinleri kaydedildi.",
+    "review.choose": "Müşteri seçin",
+    "review.scope": "Yalnızca tamamlanmış, herkese açık yanıtı olan faturalandırılabilir işler.",
+    "review.omitted": "Atlanan",
+    "review.empty": "Bu ay paylaşılacak iş yok.",
+    "review.select": "Kayıtları seç",
+    "review.share": "Bağlantı oluştur ve kopyala",
+    "review.copy": "Bağlantıyı kopyala",
+    "review.manual": "Bağlantıyı elle kopyalayın.",
+    "review.changed": "Kayıtlar değişti. Paylaşmadan önce tekrar kontrol edin.",
+    "review.revoke": "Bu bağlantı iptal edilsin mi?"
 }

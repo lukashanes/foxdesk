@@ -246,7 +246,13 @@ function render_child_card(array $notif): void
         background: var(--surface-primary, #fff);
         color: var(--primary, #3b82f6);
         font-weight: 600;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        box-shadow: none;
+    }
+    @media (max-width: 640px) {
+        .notif-filter-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .notif-filter-tab { display: grid; place-items: center; min-block-size: 42px; padding: 6px; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+        .notif-page-header > .flex { max-inline-size: 100%; flex-wrap: wrap; }
+        .notif-view-btn { min-block-size: 42px; padding-inline: 12px; }
     }
     .notif-date-label {
         font-size: 0.6875rem;
@@ -483,6 +489,7 @@ function render_child_card(array $notif): void
         color: var(--text-muted);
     }
     .notif-empty-icon {
+        margin-inline: auto;
         opacity: 0.25;
         margin-bottom: 12px;
     }
@@ -570,7 +577,7 @@ function render_child_card(array $notif): void
     .notif-view-btn.active {
         background: var(--surface-primary, #fff);
         color: var(--primary, #3b82f6);
-        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        box-shadow: none;
     }
 
     .notif-page-wrap.compact .notif-avatar { display: none; }

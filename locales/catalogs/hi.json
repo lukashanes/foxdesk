@@ -1937,5 +1937,15 @@
     "settings.api.change_permissions": "अनुमतियाँ",
     "settings.api.change_permissions_hint": "बदलाव इस कुंजी पर तुरंत लागू होते हैं। कुंजी स्वयं वही रहती है।",
     "settings.api.save_permissions": "अनुमतियाँ सहेजें",
-    "settings.api.permissions_saved": "API कुंजी की अनुमतियाँ सहेजी गईं।"
+    "settings.api.permissions_saved": "API कुंजी की अनुमतियाँ सहेजी गईं।",
+    "review.choose": "क्लाइंट चुनें",
+    "review.scope": "केवल सार्वजनिक जवाब वाला पूरा किया गया बिल योग्य काम शामिल है।",
+    "review.omitted": "छोड़े गए",
+    "review.empty": "इस महीने साझा करने के लिए कोई काम नहीं है।",
+    "review.select": "प्रविष्टियाँ चुनें",
+    "review.share": "लिंक बनाकर कॉपी करें",
+    "review.copy": "लिंक कॉपी करें",
+    "review.manual": "लिंक मैन्युअल रूप से कॉपी करें।",
+    "review.changed": "प्रविष्टियाँ बदल गई हैं। साझा करने से पहले फिर जाँचें।",
+    "review.revoke": "यह लिंक रद्द करें?"
 }

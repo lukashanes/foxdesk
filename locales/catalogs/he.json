@@ -1937,5 +1937,15 @@
     "settings.api.change_permissions": "הרשאות",
     "settings.api.change_permissions_hint": "השינויים חלים על המפתח הזה מיד. המפתח עצמו נשאר זהה.",
     "settings.api.save_permissions": "שמירת הרשאות",
-    "settings.api.permissions_saved": "הרשאות מפתח ה-API נשמרו."
+    "settings.api.permissions_saved": "הרשאות מפתח ה-API נשמרו.",
+    "review.choose": "בחירת לקוח",
+    "review.scope": "רק עבודה שהושלמה, ניתנת לחיוב ויש לה תגובה פומבית.",
+    "review.omitted": "לא נכללו",
+    "review.empty": "אין עבודה לשיתוף החודש.",
+    "review.select": "בחירת רשומות",
+    "review.share": "יצירת קישור והעתקה",
+    "review.copy": "העתקת הקישור",
+    "review.manual": "יש להעתיק את הקישור ידנית.",
+    "review.changed": "הרשומות השתנו. יש לבדוק אותן שוב לפני השיתוף.",
+    "review.revoke": "לבטל את הקישור?"
 }

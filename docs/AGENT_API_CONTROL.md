@@ -31,10 +31,9 @@ confirmation. Partial and bulk permanent deletion are intentionally unsupported.
 
 ## User Flow
 
-1. A user opens **Settings -> API & agents**.
-2. The user creates an API key for an assistant, CLI, or MCP client.
-3. The user chooses an expiry and optional scopes such as tickets, comments,
-   time entries, reports, clients, attachments, or read-only access.
+1. Open **Settings → API access** or **Profile → API access**.
+2. Select your tool under **Work log** and check **Allowed actions**.
+3. Create a key. For other scopes choose **Advanced**. Revoke unused keys.
 4. The key is copied once and stored as a local secret, for example:
 
 ```bash
@@ -42,15 +41,12 @@ FOXDESK_BASE_URL=https://helpdesk.example.com
 FOXDESK_API_TOKEN=fdx_...
 ```
 
-5. Codex, Claude, a CLI script, or a future MCP server uses the key through the
-   public API. Pasting a key into a conversation can work for short tests, but a
-   local environment secret is the safer default.
+5. Give the local integration access to that secret. Never paste it into a chat.
 6. The agent must treat the FoxDesk URL as an API host, not as a browser login
    page. It must not open `/index.php?page=login` or wait for cookies; every
    request uses `Authorization: Bearer $FOXDESK_API_TOKEN`.
 
-The same **API & agents** page is the single setup path for Codex, Claude, curl,
-MCP clients, automations, and tracked AI-agent identities.
+This flow creates a personal key. Managed agents have a separate identity.
 
 ## Permission Model
 

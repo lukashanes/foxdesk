@@ -120,7 +120,7 @@ require_once BASE_PATH . '/includes/header.php';
 
     .db-widget.drag-over {
         box-shadow: 0 0 0 2px var(--primary);
-        border-radius: 14px;
+        border-radius: var(--fd-radius-card);
     }
 
     /* Prevent native link/img drag from stealing widget drag */
@@ -355,13 +355,13 @@ require_once BASE_PATH . '/includes/header.php';
         flex: 1;
         height: 8px;
         background: var(--surface-tertiary);
-        border-radius: 99px;
+        border-radius: var(--fd-radius-badge);
         overflow: hidden;
     }
 
     .db-time-bar {
         height: 100%;
-        border-radius: 99px;
+        border-radius: var(--fd-radius-badge);
         transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
         background: var(--primary);
         min-width: 2px;
@@ -435,7 +435,7 @@ require_once BASE_PATH . '/includes/header.php';
         font-size: 0.625rem;
         font-weight: 700;
         padding: 2px 6px;
-        border-radius: 99px;
+        border-radius: var(--fd-radius-badge);
         letter-spacing: 0.03em;
         text-transform: uppercase;
         line-height: 1.4;
@@ -548,7 +548,7 @@ require_once BASE_PATH . '/includes/header.php';
         border: 1px solid var(--border-light);
         background: var(--surface-secondary);
         color: var(--text-secondary);
-        border-radius: 99px;
+        border-radius: var(--fd-radius-badge);
         padding: 4px 10px;
         font-size: 0.6875rem;
         font-weight: 600;
@@ -634,7 +634,7 @@ require_once BASE_PATH . '/includes/header.php';
         display: inline-flex;
         align-items: center;
         padding: 2px 8px;
-        border-radius: 99px;
+        border-radius: var(--fd-radius-badge);
         font-size: 0.6875rem;
         font-weight: 600;
         white-space: nowrap;
@@ -685,7 +685,7 @@ require_once BASE_PATH . '/includes/header.php';
     .dbnotif-action-badge {
         display: inline-flex; align-items: center; font-size: 0.5625rem;
         font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
-        padding: 1px 5px; border-radius: 99px; background: #fff7ed; color: #ea580c;
+        padding: 1px 5px; border-radius: var(--fd-radius-badge); background: #fff7ed; color: #ea580c;
     }
     [data-theme="dark"] .dbnotif-action-badge { background: rgba(234,88,12,0.15); color: #fb923c; }
     .dbnotif-actions {

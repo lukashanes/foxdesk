@@ -281,6 +281,19 @@ $new_ticket_asset_version = static function (string $path): string {
 
 // Manual entry toggle
 (function() {
+    var options = document.getElementById('new-ticket-options');
+    if (options) {
+        var summary = options.querySelector('[data-ticket-summary]');
+        function updateSummary() {
+            var labels = Array.from(options.querySelectorAll('.option-pill.selected'), function (button) {
+                return button.textContent.trim();
+            });
+            summary.textContent = labels.join(' · ');
+        }
+        options.addEventListener('toggle', updateSummary);
+        options.addEventListener('invalid', function () { options.open = true; }, true);
+        updateSummary();
+    }
     var toggle = document.getElementById('nt-manual-toggle');
     var row = document.getElementById('nt-manual-entry-row');
     var durationInput = document.getElementById('nt-manual-duration-minutes');
@@ -292,6 +305,7 @@ $new_ticket_asset_version = static function (string $path): string {
 
     function setManualVisible(visible) {
         row.classList.toggle('hidden', !visible);
+        toggle.setAttribute('aria-expanded', String(visible));
         toggle.style.color = visible ? 'var(--accent-primary)' : 'var(--text-muted)';
     }
 
@@ -512,6 +526,7 @@ $new_ticket_asset_version = static function (string $path): string {
             }
         },
         onRestore: function(relTime) {
+            document.getElementById('new-ticket-options').open = true;
             if (window.showAppToast) window.showAppToast('<?php echo e(t('Draft restored')); ?> (' + relTime + ')', 'info');
         }
     });

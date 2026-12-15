@@ -715,3 +715,55 @@ document.addEventListener('click', function(event) {
         });
     });
 })();
+
+// Keep every section reachable without JavaScript. Collapse the list only on narrow screens.
+(function () {
+    const toggle = document.querySelector('[data-settings-toggle]');
+    if (!toggle) return;
+    const links = document.getElementById(toggle.getAttribute('aria-controls'));
+    const compact = window.matchMedia('(max-width: 767px)');
+    function setOpen(open) {
+        links.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+    }
+    function syncLayout() {
+        toggle.hidden = !compact.matches;
+        setOpen(!compact.matches);
+    }
+    toggle.addEventListener('click', () => setOpen(links.hidden));
+    compact.addEventListener('change', syncLayout);
+    syncLayout();
+})();
+
+// The original links and inline forms still work without native dialog support.
+document.querySelectorAll('a[data-create-panel]').forEach(function (link) {
+    if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
+    const target = document.getElementById(link.hash.slice(1));
+    const panel = target?.closest('.admin-side-column');
+    const layout = panel?.closest('.admin-two-column');
+    const title = panel?.querySelector('h3');
+    if (!layout || !title) return;
+
+    const dialog = document.createElement('dialog');
+    dialog.className = 'settings-user-dialog fd-create-dialog';
+    title.id = target.id + '-title';
+    dialog.setAttribute('aria-labelledby', title.id);
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'btn btn-ghost btn-sm';
+    close.textContent = link.dataset.closeLabel;
+    close.addEventListener('click', () => dialog.close());
+    title.append(close);
+    layout.classList.add('fd-list-expanded');
+    layout.append(dialog);
+    dialog.append(panel);
+    link.setAttribute('aria-haspopup', 'dialog');
+    function open() {
+        if (dialog.open) return;
+        dialog.showModal();
+        dialog.querySelector('input[required]')?.focus();
+    }
+    link.addEventListener('click', event => { event.preventDefault(); open(); });
+    if (location.hash === link.hash) open();
+    window.addEventListener('hashchange', () => { if (location.hash === link.hash) open(); });
+});

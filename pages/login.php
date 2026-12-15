@@ -293,7 +293,7 @@ elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['verify_2fa'])) {
     <div class="split-right" style="position: relative;">
         <!-- Theme Toggle -->
         <button onclick="toggleTheme()"
-            class="theme-toggle p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors bg-white shadow-sm border border-slate-200 lg:bg-transparent lg:shadow-none lg:border-transparent"
+            class="theme-toggle p-2 fd-rounded-control hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors bg-white shadow-sm border border-slate-200 lg:bg-transparent lg:shadow-none lg:border-transparent"
             style="position: absolute; top: 1.5rem; inset-inline-end: 1.5rem; z-index: 50;"
             title="<?php echo e(t('Toggle theme')); ?>">
             <svg class="theme-toggle__icon theme-toggle__icon--light w-5 h-5 text-slate-500" fill="none"

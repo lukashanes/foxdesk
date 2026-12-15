@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__) . '/includes/modules/reports/work-day.php';
 /**
  * Report Share Page (Public, read-only)
  */
@@ -57,17 +58,18 @@ $time_range = $range_data['range'];
 $range_start = $range_data['start'];
 $range_end = $range_data['end'];
 
+$work_day = report_work_day_sql('tte');
 $sql = "SELECT tte.*, t.title as ticket_title
         FROM ticket_time_entries tte
         JOIN tickets t ON tte.ticket_id = t.id
         WHERE t.organization_id = ?";
 $params = [$organization['id']];
 if ($range_start && $range_end) {
-    $sql .= " AND tte.started_at >= ? AND tte.started_at <= ?";
+    $sql .= " AND {$work_day} >= DATE(?) AND {$work_day} <= DATE(?)";
     $params[] = $range_start;
     $params[] = $range_end;
 }
-$sql .= " ORDER BY tte.started_at DESC, tte.id DESC";
+$sql .= " ORDER BY {$work_day} DESC, tte.started_at DESC, tte.id DESC";
 $entries = db_fetch_all($sql, $params);
 
 $total_minutes = 0;
@@ -250,10 +252,11 @@ $expires_label = !empty($share['expires_at']) ? format_date($share['expires_at']
                                     <?php echo e(format_duration_minutes($entry['actual_minutes'])); ?>
                                 </td>
                                 <td class="px-6 py-3 text-sm text-gray-600">
-                                    <?php echo e(format_date($entry['started_at'])); ?>
+                                    <?php $entry_clock = report_entry_clock_columns($entry); ?>
+                                    <?php echo e($entry_clock['known'] ? format_date($entry_clock['start']) : foxdesk_format_datetime($entry_clock['start'], false)); ?>
                                 </td>
                                 <td class="px-6 py-3 text-sm text-gray-600">
-                                    <?php echo e($entry['ended_at'] ? format_date($entry['ended_at']) : '-'); ?>
+                                    <?php echo e($entry_clock['end'] !== '' ? format_date($entry_clock['end']) : '-'); ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

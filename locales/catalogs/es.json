@@ -1937,5 +1937,15 @@
     "settings.api.change_permissions": "Permisos",
     "settings.api.change_permissions_hint": "Los cambios se aplican a esta clave de inmediato. La clave sigue siendo la misma.",
     "settings.api.save_permissions": "Guardar permisos",
-    "settings.api.permissions_saved": "Permisos de la clave API guardados."
+    "settings.api.permissions_saved": "Permisos de la clave API guardados.",
+    "review.choose": "Elige un cliente",
+    "review.scope": "Solo se incluye trabajo facturable terminado con respuesta pública.",
+    "review.omitted": "Omitidos",
+    "review.empty": "No hay trabajo para compartir este mes.",
+    "review.select": "Elegir registros",
+    "review.share": "Crear y copiar enlace",
+    "review.copy": "Copiar enlace",
+    "review.manual": "Copia el enlace manualmente.",
+    "review.changed": "Los registros han cambiado. Revísalos antes de compartir.",
+    "review.revoke": "¿Revocar este enlace?"
 }

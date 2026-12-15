@@ -53,7 +53,9 @@ $package = $read('package.json');
 $assert(str_contains($gitignore, 'examples/agent-api/.env'), 'Real Agent API .env must be ignored.');
 
 foreach ([
-    'Settings -> API & agents',
+    'Settings → API access',
+    'Profile → API access',
+    'Work log',
     'agent-docs',
     'API access, not browser login',
     'do not open the web',
@@ -80,7 +82,7 @@ $assert(!str_contains($control, 'Customer-facing examples for Claude/Codex confi
 
 $assert(str_contains($env, 'FOXDESK_BASE_URL=' . $expectedBaseUrl), 'Env example must use the expected base URL.');
 $assert(str_contains($env, 'FOXDESK_API_TOKEN=fdx_replace_with_token_from_settings'), 'Env example must use a placeholder token.');
-$assert(!str_contains($quickstart . $control . $env . $readme . $codex . $claude, 'Profile -> API access'), 'Agent API docs must point to Settings -> API & agents, not profile.');
+$assert(!str_contains($quickstart . $control . $readme, 'Settings -> API & agents'), 'Self-hosted setup must point to the personal key page.');
 foreach (['sk_live_', 'sk_test_', 'fdx_live_', 'fdx_test_', 'Bearer fdx_'] as $secretNeedle) {
     $assert(!str_contains($env, $secretNeedle), 'Env example must not contain a real-looking secret: ' . $secretNeedle);
 }

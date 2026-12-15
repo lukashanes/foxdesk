@@ -1937,5 +1937,15 @@
     "settings.api.change_permissions": "権限",
     "settings.api.change_permissions_hint": "変更はこのキーにすぐ反映されます。キー自体は変わりません。",
     "settings.api.save_permissions": "権限を保存",
-    "settings.api.permissions_saved": "APIキーの権限を保存しました。"
+    "settings.api.permissions_saved": "APIキーの権限を保存しました。",
+    "review.choose": "顧客を選択",
+    "review.scope": "公開返信がある完了済みの請求対象作業のみを表示します。",
+    "review.omitted": "除外",
+    "review.empty": "今月共有できる作業はありません。",
+    "review.select": "項目を選択",
+    "review.share": "リンクを作成してコピー",
+    "review.copy": "リンクをコピー",
+    "review.manual": "リンクを手動でコピーしてください。",
+    "review.changed": "記録が変更されました。共有前にもう一度確認してください。",
+    "review.revoke": "リンクを無効にしますか？"
 }

@@ -60,7 +60,7 @@ function ticket_time_date_anchor(string $worked_on, int $duration_minutes): arra
     }
 
     return [
-        'started_at' => date('Y-m-d H:i:s', $end - max(0, $duration_minutes) * 60),
+        'started_at' => date('Y-m-d H:i:s', max(strtotime($worked_on . ' 00:00:00'), $end - max(0, $duration_minutes) * 60)),
         'ended_at' => date('Y-m-d H:i:s', $end),
     ];
 }

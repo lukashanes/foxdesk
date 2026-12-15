@@ -25,6 +25,12 @@ function report_history_model(array $request): array
     foreach ($rows as &$row) {
         $share = empty($row['is_draft']) ? get_active_report_template_share((int) $row['id']) : null;
         $row['share_token'] = $share['token'] ?? null;
+        if (isset($row['reviewed_work'])) {
+            require_once __DIR__ . '/reviewed-work.php';
+            $copy = reviewed_decode($row);
+            $row['saved_minutes'] = $copy ? array_sum(array_column($copy['rows'], 'minutes')) : null;
+            continue;
+        }
         $snapshot = json_decode((string) ($row['snapshot_kpis'] ?? ''), true);
         $row['saved_minutes'] = empty($row['is_draft']) && is_array($snapshot) && isset($snapshot['total_minutes'])
             ? max(0, (int) $snapshot['total_minutes']) : null;

@@ -317,7 +317,7 @@ require_once BASE_PATH . '/includes/header.php';
 <?php
 $page_header_title = $page_title;
 $page_header_subtitle = '';
-$page_header_actions = '<a href="#new-client-company" class="btn btn-primary">'
+$page_header_actions = '<a href="#new-client-company" data-create-panel data-close-label="' . e(t('Close')) . '" class="btn btn-primary">'
     . get_icon('plus', 'w-4 h-4')
     . '<span>' . e(t('Add organization')) . '</span></a>';
 include BASE_PATH . '/includes/components/page-header.php';
@@ -328,7 +328,7 @@ include BASE_PATH . '/includes/components/client-management-nav.php';
     <!-- Organizations List -->
     <div class="admin-main-column">
     <div class="admin-list-card">
-        <div class="px-6 py-3 border-b flex items-center justify-between">
+        <div class="px-6 py-3 border-b flex flex-wrap gap-2 items-center justify-between">
             <h3 class="font-semibold text-theme-primary"><?php echo e(t('Companies')); ?></h3>
             <span class="text-sm text-theme-muted"><?php echo (int) $directory['count']; ?> <?php echo e(t('Clients')); ?> · <?php echo e(t('Click row to expand members')); ?></span>
         </div>
@@ -572,43 +572,46 @@ include BASE_PATH . '/includes/components/client-management-nav.php';
                 <input type="text" name="name" required class="form-input">
             </div>
 
-            <div>
-                <label class="block text-sm font-medium mb-1 text-theme-secondary"><?php echo e(t('Logo')); ?></label>
-                <div id="org-logo-create-zone" class="rounded-lg p-2.5 cursor-pointer border-2 border-dashed hover:border-blue-300 transition-colors border-theme-light">
-                    <input type="file" name="org_logo_create" id="org-logo-create-input" accept="image/jpeg,image/png,image/gif,image/webp" class="hidden">
-                    <div class="flex items-center gap-2 text-xs">
-                        <span class="text-theme-muted"><?php echo get_icon('cloud-upload-alt', 'text-base flex-shrink-0'); ?></span>
-                        <span><span class="text-blue-500 font-medium"><?php echo e(t('Click')); ?></span> <?php echo e(t('or drag file')); ?></span>
+            <details class="fd-options space-y-3">
+                <summary><?php echo e(t('Advanced')); ?></summary>
+                <div>
+                    <label class="block text-sm font-medium mb-1 text-theme-secondary"><?php echo e(t('Logo')); ?></label>
+                    <div id="org-logo-create-zone" class="rounded-lg p-2.5 cursor-pointer border-2 border-dashed hover:border-blue-300 transition-colors border-theme-light">
+                        <input type="file" name="org_logo_create" id="org-logo-create-input" accept="image/jpeg,image/png,image/gif,image/webp" class="hidden">
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="text-theme-muted"><?php echo get_icon('cloud-upload-alt', 'text-base flex-shrink-0'); ?></span>
+                            <span><span class="text-blue-500 font-medium"><?php echo e(t('Click')); ?></span> <?php echo e(t('or drag file')); ?></span>
+                        </div>
                     </div>
+                    <p id="org-logo-create-filename" class="text-xs mt-1 hidden text-theme-secondary"></p>
+                    <p class="text-xs mt-1 text-theme-muted"><?php echo e(t('Square image recommended. Max 2 MB.')); ?></p>
                 </div>
-                <p id="org-logo-create-filename" class="text-xs mt-1 hidden text-theme-secondary"></p>
-                <p class="text-xs mt-1 text-theme-muted"><?php echo e(t('Square image recommended. Max 2 MB.')); ?></p>
-            </div>
 
-            <div>
-                <label class="block text-sm font-medium mb-1 text-theme-secondary"><?php echo e(t('Company ID')); ?></label>
-                <input type="text" name="ico" class="form-input">
-            </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1 text-theme-secondary"><?php echo e(t('Company ID')); ?></label>
+                    <input type="text" name="ico" class="form-input">
+                </div>
 
-            <div>
-                <label class="block text-sm font-medium mb-1 text-theme-secondary"><?php echo e(t('Address')); ?></label>
-                <textarea name="address" rows="2" class="form-textarea"></textarea>
-            </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1 text-theme-secondary"><?php echo e(t('Address')); ?></label>
+                    <textarea name="address" rows="2" class="form-textarea"></textarea>
+                </div>
 
-            <div>
-                <label class="block text-sm font-medium mb-1 text-theme-secondary"><?php echo e(t('Contact email')); ?></label>
-                <input type="email" name="contact_email" class="form-input">
-            </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1 text-theme-secondary"><?php echo e(t('Contact email')); ?></label>
+                    <input type="email" name="contact_email" class="form-input">
+                </div>
 
-            <div>
-                <label class="block text-sm font-medium mb-1 text-theme-secondary"><?php echo e(t('Phone')); ?></label>
-                <input type="text" name="contact_phone" class="form-input">
-            </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1 text-theme-secondary"><?php echo e(t('Phone')); ?></label>
+                    <input type="text" name="contact_phone" class="form-input">
+                </div>
 
-            <div>
-                <label class="block text-sm font-medium mb-1 text-theme-secondary"><?php echo e(t('Notes')); ?></label>
-                <textarea name="notes" rows="2" class="form-textarea"></textarea>
-            </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1 text-theme-secondary"><?php echo e(t('Notes')); ?></label>
+                    <textarea name="notes" rows="2" class="form-textarea"></textarea>
+                </div>
+            </details>
 
             <div>
                 <label class="block text-sm font-medium mb-1 text-theme-secondary"><?php echo e(t('Billable rate (per hour)')); ?></label>
@@ -989,6 +992,11 @@ include BASE_PATH . '/includes/components/client-management-nav.php';
     }
 
     // Org logo drag & drop (must wait for DOMContentLoaded so app-footer.js defer script is loaded)
+    var contact = document.querySelector('.fd-options input[name="contact_email"]');
+    if (contact) contact.addEventListener('invalid', function () {
+        contact.closest('details').open = true;
+    });
+
     function initOrgLogoDropzones() {
         if (!window.initFileDropzone) return;
 

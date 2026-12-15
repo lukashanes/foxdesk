@@ -1937,5 +1937,15 @@
     "settings.api.change_permissions": "Izin",
     "settings.api.change_permissions_hint": "Perubahan langsung berlaku untuk kunci ini. Kuncinya sendiri tetap sama.",
     "settings.api.save_permissions": "Simpan izin",
-    "settings.api.permissions_saved": "Izin kunci API disimpan."
+    "settings.api.permissions_saved": "Izin kunci API disimpan.",
+    "review.choose": "Pilih klien",
+    "review.scope": "Hanya pekerjaan tertagih yang selesai dengan balasan publik.",
+    "review.omitted": "Dikecualikan",
+    "review.empty": "Tidak ada pekerjaan untuk dibagikan bulan ini.",
+    "review.select": "Pilih entri",
+    "review.share": "Buat dan salin tautan",
+    "review.copy": "Salin tautan",
+    "review.manual": "Salin tautan secara manual.",
+    "review.changed": "Entri berubah. Periksa lagi sebelum membagikan.",
+    "review.revoke": "Cabut tautan ini?"
 }

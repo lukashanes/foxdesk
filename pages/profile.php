@@ -142,9 +142,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // API access
-    if (isset($_POST['create_api_token']) && function_exists('generate_api_token')) {
+    if ((isset($_POST['create_api_token']) || isset($_POST['create_work_key'])) && function_exists('generate_api_token')) {
         $token_name = trim((string) ($_POST['api_token_name'] ?? ''));
         $selected_scopes = $_POST['api_token_scopes'] ?? [];
+
+        if (isset($_POST['create_work_key'])) {
+            $selected_scopes = ['work:read', 'tickets:read', 'tickets:write', 'comments:write', 'clients:read', 'time:read', 'time:write'];
+            if (array_diff($selected_scopes, api_token_allowed_scopes_for_user($user))) {
+                flash(t('Could not create API key.'), 'error');
+                redirect('profile');
+            }
+        }
 
         if ($token_name === '') {
             flash(t('Token name is required.'), 'error');
@@ -159,7 +167,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             flash(t('Could not create API key.'), 'error');
         }
-        redirect('profile');
+        header('Location: ' . url('profile') . '#api-access');
+        exit;
     }
 
     if (isset($_POST['update_api_token_scopes']) && function_exists('update_api_token_scopes')) {
@@ -611,7 +620,7 @@ include BASE_PATH . '/includes/components/page-header.php';
         </div>
 
         <!-- API Access -->
-        <div class="card card-body">
+        <div class="card card-body" id="api-access">
             <div class="mb-4">
                 <h3 class="text-sm font-semibold uppercase tracking-wider text-theme-muted"><?php echo e(t('API access')); ?></h3>
                 <p class="text-sm mt-1 text-theme-secondary"><?php echo e(t('Create a scoped key for assistants, CLI tools, or automations.')); ?></p>
@@ -635,7 +644,34 @@ include BASE_PATH . '/includes/components/page-header.php';
                     <?php endif; ?>
                 </div>
             <?php else: ?>
-                <form method="post" class="space-y-4 mb-5">
+                <?php $work_scopes = ['work:read', 'tickets:read', 'tickets:write', 'comments:write', 'clients:read', 'time:read', 'time:write']; ?>
+                <?php if (!array_diff($work_scopes, array_keys($api_scope_catalog))): ?>
+                    <form method="post" class="space-y-3 mb-4" data-work-key>
+                        <?php echo csrf_field(); ?>
+                        <div class="flex flex-wrap gap-3 items-end">
+                            <div>
+                                <label for="work-tool" class="block text-sm font-medium mb-1"><?php echo e(t('Work log')); ?> · MCP / API</label>
+                                <select id="work-tool" name="api_token_name" class="form-select">
+                                    <?php foreach (['Codex', 'Claude Code', 'Cursor', 'MCP', 'API'] as $tool): ?>
+                                        <option value="<?php echo e($tool); ?>"><?php echo e($tool); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary" name="create_work_key"><?php echo e(t('Create API key')); ?></button>
+                        </div>
+                        <details class="text-sm text-theme-secondary">
+                            <summary class="cursor-pointer"><?php echo e(t('Allowed actions')); ?></summary>
+                            <ul class="mt-2">
+                                <?php foreach ($work_scopes as $scope): ?>
+                                    <li><?php echo e(t($api_scope_catalog[$scope])); ?></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </details>
+                    </form>
+                <?php endif; ?>
+                <details data-custom-key class="mb-4" <?php echo isset($api_scope_catalog['time:write']) ? '' : 'open'; ?>>
+                <summary class="cursor-pointer font-medium"><?php echo e(t('Advanced')); ?> · <?php echo e(t('API access')); ?></summary>
+                <form method="post" class="space-y-4 mb-5 mt-3">
                     <?php echo csrf_field(); ?>
                     <div>
                         <label for="api-token-name" class="block text-sm font-medium mb-1 text-theme-secondary"><?php echo e(t('Token name')); ?></label>
@@ -666,6 +702,7 @@ include BASE_PATH . '/includes/components/page-header.php';
                         <?php echo e(t('Create API key')); ?>
                     </button>
                 </form>
+                </details>
             <?php endif; ?>
 
             <div class="overflow-x-auto">
@@ -694,10 +731,10 @@ include BASE_PATH . '/includes/components/page-header.php';
                             $is_active_token = !empty($token['is_active']) && empty($token['revoked_at']);
                             ?>
                             <tr class="<?php echo $is_active_token ? '' : 'opacity-60'; ?>">
-                                <td class="py-2 text-sm text-theme-primary"><?php echo e($token['name']); ?></td>
+                                <td class="py-2 text-sm text-theme-primary"><bdi dir="auto"><?php echo e($token['name']); ?></bdi></td>
                                 <td class="py-2 text-xs font-mono text-theme-muted"><?php echo e($token['token_prefix']); ?>...</td>
-                                <td class="py-2 text-xs text-theme-muted"><?php echo e(implode(', ', $token_scopes)); ?></td>
-                                <td class="py-2 text-xs text-theme-muted"><?php echo e(!empty($token['last_used_at']) ? format_date($token['last_used_at']) : t('Never')); ?></td>
+                                <td class="py-2 text-xs text-theme-muted"><details><summary class="cursor-pointer"><?php echo e(t('Scopes')); ?></summary><bdi dir="ltr"><?php echo e(implode(', ', $token_scopes)); ?></bdi></details></td>
+                                <td class="py-2 text-xs text-theme-muted"><?php echo e(t('Last used')); ?> · <?php echo e(!empty($token['last_used_at']) ? format_date($token['last_used_at']) : t('Never')); ?></td>
                                 <td class="py-2 text-right">
                                     <?php if ($is_active_token): ?>
                                         <form method="post" class="inline">

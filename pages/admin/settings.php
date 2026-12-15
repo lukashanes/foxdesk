@@ -29,9 +29,10 @@ settings_handle_post_request($settings_audit);
 $settings = get_settings();
 $tab = settings_tab_from_request($_GET);
 
-// API tab was removed — redirect to general
+// Preserve old links to the API tab.
 if ($tab === 'api') {
-    redirect('admin', ['section' => 'settings', 'tab' => 'general']);
+    header('Location: ' . url('profile') . '#api-access');
+    exit;
 }
 
 // Process POST handlers for workflow tab before any layout output

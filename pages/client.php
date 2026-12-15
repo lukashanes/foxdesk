@@ -96,7 +96,9 @@ require_once BASE_PATH . '/includes/header.php';
                 <?php echo get_icon('file', 'w-4 h-4'); ?>
                 <?php echo e(t('All tickets')); ?>
             </a>
-            <a href="<?php echo url('admin', ['section' => 'reports', 'tab' => 'detailed', 'time_range' => 'this_month', 'organizations[]' => (int) $org['id'], 'show_money' => '1']); ?>" class="btn btn-primary">
+            <a href="<?php echo e(is_admin() && !empty($org['is_active'])
+                ? url('admin', ['section' => 'reports-list', 'review' => 1, 'client' => (int) $org['id']])
+                : url('admin', ['section' => 'reports', 'tab' => 'detailed', 'time_range' => 'this_month', 'organizations[]' => (int) $org['id'], 'show_money' => '1'])); ?>" class="btn btn-primary">
                 <?php echo get_icon('clock', 'w-4 h-4'); ?>
                 <?php echo e(t('This month report')); ?>
             </a>

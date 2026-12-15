@@ -12,6 +12,11 @@ if (!is_admin()) {
 $current_user = current_user();
 $page_title = t('Client Reports');
 
+if (($_GET['review'] ?? '') === '1') {
+    require BASE_PATH . '/includes/modules/reports/review-page.php';
+    return;
+}
+
 // Handle actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_csrf_token();
@@ -73,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Public links are created only on an explicit request, never by viewing the list.
         $template = get_report_template($report_id);
         if ($template && empty($template['is_draft'])) {
-            $share_token = create_report_template_share($report_id, (int) $template['organization_id']);
+            $share_token = create_report_template_share($report_id, (int) $template['organization_id'], isset($template['reviewed_work']) ? 90 : null);
             flash($share_token ? t('Saved') : t('Failed to create share link.'), $share_token ? 'success' : 'error');
         }
     } elseif ($action === 'publish' && $report_id > 0) {
@@ -134,7 +139,7 @@ include BASE_PATH . '/includes/header.php';
             <h1 class="page-header-title"><?php echo e(t('Client Reports')); ?></h1>
         </div>
         <div class="admin-hero-actions">
-            <a href="<?php echo url('admin', ['section' => 'report-builder']); ?>" class="btn btn-primary btn-sm">
+            <a href="<?php echo url('admin', ['section' => 'reports-list', 'review' => 1]); ?>" class="btn btn-primary btn-sm">
                 <?php echo get_icon('plus', 'w-3.5 h-3.5'); ?><?php echo e(t('Create report')); ?>
             </a>
         </div>
@@ -156,7 +161,7 @@ include BASE_PATH . '/includes/header.php';
             <p class="mb-2 text-theme-muted">
                 <?php echo e(t('Get started by creating your first client report')); ?>
             </p>
-            <a href="<?php echo url('admin', ['section' => 'report-builder']); ?>" class="btn btn-primary">
+            <a href="<?php echo url('admin', ['section' => 'reports-list', 'review' => 1]); ?>" class="btn btn-primary">
                 <?php echo get_icon('plus', 'w-4 h-4 mr-2 inline-block'); ?>     <?php echo e(t('Create First Report')); ?>
             </a>
         </div>
@@ -304,6 +309,11 @@ include BASE_PATH . '/includes/header.php';
                                         </form>
                                     <?php endif; ?>
 
+                                    <?php if (isset($report['reviewed_work'])): ?>
+                                        <?php if (!empty($report['share_token'])): ?>
+                                            <a class="text-blue-600 text-sm font-medium" href="<?= e(url('admin', ['section' => 'reports-list', 'review' => 1, 'saved' => (int) $report['id']])) ?>"><?= e(t('Share link')) ?></a>
+                                        <?php endif; ?>
+                                    <?php else: ?>
                                     <!-- Edit -->
                                     <a href="<?php echo url('admin', ['section' => 'report-builder', 'edit' => $report['id']]); ?>"
                                         class="text-blue-600 hover:text-blue-800 text-sm font-medium inline-flex items-center">
@@ -323,6 +333,7 @@ include BASE_PATH . '/includes/header.php';
                                         </button>
                                     </form>
 
+                                    <?php endif; ?>
                                     <!-- Delete -->
                                     <form method="POST" class="inline"
                                         onsubmit="return confirm('<?php echo e(t('Are you sure you want to delete this report?')); ?>');">
