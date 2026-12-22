@@ -92,7 +92,7 @@ require_once BASE_PATH . '/includes/header.php';
             <h1 class="client-title" title="<?php echo e($org['name']); ?>"><?php echo e($org['name']); ?></h1>
         </div>
         <div class="client-actions">
-            <a href="<?php echo url('tickets', ['organization_id' => (int) $org['id']]); ?>" class="btn btn-secondary">
+            <a href="<?php echo url('tickets', ['organization' => (int) $org['id']]); ?>" class="btn btn-secondary">
                 <?php echo get_icon('file', 'w-4 h-4'); ?>
                 <?php echo e(t('All tickets')); ?>
             </a>

@@ -9,6 +9,13 @@
  * template.
  */
 
+/** Only administrators aggregate the whole team. The read-only demo shows its agent the same view on sample data. */
+function work_flight_deck_may_view_team(array $user): bool
+{
+    $role = (string) ($user['role'] ?? '');
+    return $role === 'admin' || ($role === 'agent' && function_exists('is_demo_mode') && is_demo_mode());
+}
+
 /** Saved time entries for a period, with the joins the billing rate resolver needs. */
 function work_flight_deck_entries(array $user, bool $team, string $start, string $end): array
 {
@@ -22,8 +29,8 @@ function work_flight_deck_entries(array $user, bool $team, string $start, string
     $params[] = $start;
     $params[] = $end;
     $scope = '';
-    // Only administrators may aggregate the whole team, even on direct calls.
-    if (!$team || ($user['role'] ?? '') !== 'admin') {
+    // The team scope is enforced here too, even on direct calls.
+    if (!$team || !work_flight_deck_may_view_team($user)) {
         $scope = ' AND tte.user_id = ?';
         $params[] = $user_id;
     }
@@ -325,13 +332,16 @@ function work_flight_deck_days(array $user, bool $team, int $count = 14): array
     }
 
     $user_id = (int) ($user['id'] ?? 0);
-    if ($user_id > 0 && function_exists('ticket_time_table_exists') && ticket_time_table_exists()) {
+    // Clients see the work on their own tickets, and only when they may view time.
+    $is_client = ($user['role'] ?? '') === 'user';
+    $may_view_time = !$is_client || (function_exists('can_view_time') && can_view_time($user));
+    if ($user_id > 0 && $may_view_time && function_exists('ticket_time_table_exists') && ticket_time_table_exists()) {
         $params = [];
         $where = build_ticket_where_clause(build_ticket_visibility_filters_for_user($user), $params);
         $params[] = date('Y-m-d 00:00:00', strtotime('-' . ($count - 1) . ' days'));
         $params[] = date('Y-m-d 23:59:59');
         $scope = '';
-        if (!$team || ($user['role'] ?? '') !== 'admin') {
+        if (!$is_client && (!$team || !work_flight_deck_may_view_team($user))) {
             $scope = ' AND tte.user_id = ?';
             $params[] = $user_id;
         }
@@ -693,6 +703,39 @@ function work_flight_deck_recent_tickets(array $user, bool $team, int $limit = 8
         ];
     }
     return $recent;
+}
+
+/** Client overview: visible tickets by status and the latest finished ones. */
+function work_client_overview(array $user, int $limit = 4): array
+{
+    $overview = ['open' => 0, 'waiting' => 0, 'done' => 0, 'statuses' => [], 'completed' => []];
+    if (!function_exists('get_tickets_count') || !function_exists('get_statuses')) {
+        return $overview;
+    }
+    foreach (get_statuses() as $status) {
+        $count = get_tickets_count(build_ticket_visibility_filters_for_user($user, ['is_archived' => 0, 'status_id' => (int) $status['id']]));
+        if ($count <= 0) {
+            continue;
+        }
+        $group = ticket_status_group_from_status($status);
+        $overview[$group === 'done' ? 'done' : 'open'] += $count;
+        if ($group === 'waiting') {
+            $overview['waiting'] += $count;
+        }
+        $overview['statuses'][] = ['name' => ticket_status_group_display_name($status), 'group' => $group, 'count' => $count];
+    }
+    foreach (get_tickets(build_ticket_visibility_filters_for_user($user, [
+        'is_archived' => 0, 'status_group' => 'done', 'sort' => 'last_updated', 'limit' => $limit,
+    ])) as $ticket) {
+        $overview['completed'][] = [
+            'code' => get_ticket_code((int) $ticket['id']),
+            'title' => (string) $ticket['title'],
+            'date' => format_date_localized((string) ($ticket['updated_at'] ?? $ticket['created_at']), 'j. n.'),
+            'url' => ticket_url($ticket),
+        ];
+    }
+
+    return $overview;
 }
 
 /** Group feed items under Today / Yesterday / date headings. */

@@ -5,6 +5,12 @@
  * Included from pages/ticket-detail.php with ticket, timer, status, user,
  * and attachment limit view-model variables already prepared by the route.
  */
+
+// The demo server refuses every reply and upload, so the form is not offered at all.
+if (is_demo_mode()) {
+    echo '<p class="demo-read-only-note">' . e(t('demo.read_only')) . '</p>';
+    return;
+}
 ?>
             <!-- Add Comment Form -->
             <form method="post" enctype="multipart/form-data" class="ticket-composer"

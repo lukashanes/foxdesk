@@ -156,8 +156,8 @@ if ($ticket_view === 'list' && $ticket_page_size !== 'all') {
     $filters['offset'] = ($ticket_page_number - 1) * (int) $ticket_page_size;
 }
 $tickets = get_tickets($filters);
-// Time tracking totals (admins only)
-$show_time = is_admin() && ticket_time_table_exists();
+// Time tracking totals (admins only; the read-only demo shows them on sample data)
+$show_time = (is_admin() || (is_demo_mode() && is_agent())) && ticket_time_table_exists();
 $ticket_time_totals = [];
 $ticket_running_entries = [];
 if ($show_time && !empty($tickets)) {

@@ -42,6 +42,7 @@
         var meta = JSON.parse(surface.dataset.workflow);
         var copy = meta.copy;
         var form = document.getElementById('comment-form');
+        if (!form) return; // The read-only demo has no reply form.
         var key = 'foxdesk_workflow_draft_v2_' + scope + '_' + meta.ticket_id;
         var draft = load(localStorage, key);
         function newNonce() { return window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2); }

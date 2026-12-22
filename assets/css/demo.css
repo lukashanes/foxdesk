@@ -1,0 +1,29 @@
+/* Public read-only demo. Loaded only with FOXDESK_DEMO_MODE=1; the server gate enforces the rules, this only keeps the screen honest. */
+html:has(body.app-shell-page) { font-size: 16px; }
+
+.demo-bar { display: flex; align-items: center; gap: .75rem; min-width: 0; font-size: .8125rem; color: var(--text-secondary); }
+.demo-bar > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.demo-bar a { color: var(--primary); }
+.demo-bar button { white-space: nowrap; }
+.app-content > .demo-bar { display: none; }
+.demo-read-only-note { margin: 0; padding: 1rem 1.25rem; font-size: .875rem; color: var(--text-secondary); border-block-start: 1px solid var(--border-light); }
+@media (max-width: 1024px) {
+  .app-content > .demo-bar { display: flex; flex-wrap: wrap; gap: .25rem .75rem; margin-block-end: 1rem; }
+  .demo-bar > span { white-space: normal; }
+}
+
+/* Controls that would only end in a refused request. */
+.app-shell-page :is(
+  a[href*="page=new-ticket"], a[href*="section=organizations"], a[href*="section=users"], a[href*="preview_user="],
+  #bulk-toggle, #quick-add-toggle-btn, .ticket-subject-edit-button, .js-row-take, .js-row-start, .js-inline-log-time,
+  .ticket-inline-icon-button, [data-ticket-edit-open], .ticket-side-inline-form, .ticket-status-form button[type="submit"],
+  .ticket-side-field:has([name="create_share_link"]), [data-time-add], [data-time-edit], .notif-mark-all-btn, .notif-mark-read-btn,
+  #sidebar-tags-edit-btn, [data-event-reply-toggle], [data-event-read], [data-event-reviewed], input[type="file"]
+) { display: none !important; }
+.app-shell-page a[href*="page=user-profile"], .app-shell-page .tl-inline-edit { pointer-events: none; }
+
+/* Ticket properties read as values, not as fields. */
+.app-shell-page .ticket-side-card--properties :is(.soft-select__trigger, .ticket-side-control) {
+  border-color: transparent !important; background: transparent !important; box-shadow: none !important;
+}
+.app-shell-page .ticket-side-card--properties .soft-select__trigger::after { display: none; }

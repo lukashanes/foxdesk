@@ -17,7 +17,7 @@ docker compose -f docker-compose.demo.yml up --build -d --wait
 
 Open [the local demo](http://127.0.0.1:8095/). Set `FOXDESK_DEMO_PORT` to change the loopback port. Choose **Open as agent** to see the workspace, queue, comments and work log, or **Open as client** to see the client's own tickets and public replies.
 
-The web waits for the first seed. The reset worker checks UTC every 30 seconds and refreshes the fixtures once at 03:00 UTC, or catches up at startup. The CLI can also refresh the demo on demand. It uses the same IDs and content within each daily snapshot and shifts fixture dates with the next snapshot. The screenshot script uses the same source fixtures.
+The web waits for the first seed. The reset worker checks UTC every 30 seconds and starts a new day at 03:00 UTC, or catches up at startup. Within the day it publishes the same fixtures again every hour and adds the work done since, so the dashboard has activity of the current day and nothing from the future. The CLI can also refresh the demo on demand. IDs and existing content stay the same within a day. The screenshot script uses the same source fixtures.
 
 ```sh
 docker compose -f docker-compose.demo.yml exec -T reset php bin/demo-seed.php
@@ -27,7 +27,7 @@ docker compose -f docker-compose.demo.yml exec -T reset php bin/demo-seed.php
 
 - `FOXDESK_DEMO_MODE=1` enables the PHP gate. The Apache demo configuration routes PHP through that gate before loading configuration or opening a session. Its separate static file allowlist serves only the application assets.
 - The gate allows selected GET and HEAD routes, including browser search, timeline and notification reads. Only the two demo account choices and sign-out accept POST. Both require CSRF tokens and the POST limit is 8 KiB.
-- Password sign-in and reset, remember-me, Microsoft OAuth, impersonation, token API, settings, user administration, migrations, upgrades, uploaded files, sharing links and ordinary cron are blocked. Existing edit controls can demonstrate the UI. A write attempt returns 403.
+- Password sign-in and reset, remember-me, Microsoft OAuth, impersonation, token API, settings, user administration, migrations, upgrades, uploaded files, sharing links and ordinary cron are blocked. The demo hides the reply form, file inputs and edit controls (`assets/css/demo.css`); the gate still returns 403 for every write attempt.
 - The web account `foxdesk_demo_web` has only `SELECT` in the dedicated `foxdesk_demo` schema. It has no INSERT, UPDATE, DELETE or schema permissions. Sessions use private files. Page views, notification reads and last-seen timestamps skip database writes. The reset worker alone has write access to the demo schema.
 - PHP stops outbound mail, Graph, IMAP, update checks, web push, cloud migration requests and pseudo-cron before transport. The web PHP configuration also disables mail/socket transports and URL file access. The web, database and reset containers run on an internal network without internet access, and MariaDB has no published port. The `entry` container publishes the loopback port and only forwards requests to the web container.
 - The app limits dynamic requests to 120 per minute per IP and 90 per minute per session. Login POSTs also have limits of 8 per minute per IP and 4 per minute per session. The IP counter keeps keyed hashes in bounded files outside the web root. Sessions and counters are temporary.

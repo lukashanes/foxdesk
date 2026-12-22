@@ -11,12 +11,14 @@ $page_title = t('Dashboard');
 $page = 'work';
 $user = current_user();
 $is_staff = is_admin() || is_agent();
-if ($is_staff) {
-    require_once BASE_PATH . '/includes/modules/work/flight-deck.php';
-    $page_extra_css = ['assets/css/fd-dashboard.css'];
-}
+require_once BASE_PATH . '/includes/modules/work/flight-deck.php';
+$page_extra_css = ['assets/css/fd-dashboard.css'];
+$client_time = !$is_staff && can_view_time($user);
+$client_overview = $is_staff ? [] : work_client_overview($user);
+// The demo opens on a full period and the team view, so it never looks empty early in a month.
+$work_request = $_GET + (is_demo_mode() ? ['period' => 'last_30_days', 'time_scope' => 'team'] : []);
 
-$queue_key = trim((string) ($_GET['queue'] ?? 'all'));
+$queue_key = trim((string) ($_GET['queue'] ?? ($is_staff ? 'all' : 'mine')));
 $queue_definitions = work_queue_definitions();
 if (!isset($queue_definitions[$queue_key])) {
     $queue_key = 'all';
@@ -48,9 +50,9 @@ if (!$is_staff) {
     $active_items = work_queue_items($queue_key, $user, 8, ($queue_page - 1) * 8, 'last_updated');
 }
 // The overview always opens on the current month; a period chosen in the URL still wins.
-$time_period = time_activity_period_from_request($_GET + ['period' => 'this_month']);
+$time_period = time_activity_period_from_request($work_request + ['period' => 'this_month']);
 $time_period_options = time_activity_period_options();
-$time_view_scope = time_activity_view_scope_from_request($_GET, is_admin());
+$time_view_scope = time_activity_view_scope_from_request($work_request, work_flight_deck_may_view_team($user));
 // Legacy entry filters are not applied to the compact dashboard; the Time agenda owns work logs.
 $my_activity_filter = $team_activity_filter = ['key' => 'last3'];
 $selected_period_key = (string) ($time_period['period'] ?? 'this_month');
@@ -72,6 +74,8 @@ if ($is_staff) {
     // People and clients always show the whole workspace for the period; the scope switch drives the money, chart and feed.
     $flight_totals = $flight_team ? $flight_money : work_flight_deck_money($user, $time_period, true);
     $flight_recent = work_flight_deck_recent_tickets($user, $flight_team, 8);
+} elseif ($client_time) {
+    $flight_days = work_flight_deck_days($user, false, 14);
 }
 
 $work_queue_url = static function (string $key): string {
@@ -325,7 +329,65 @@ require_once BASE_PATH . '/includes/header.php';
         <?php endif; ?>
     </div>
 </section>
+<?php else: ?>
+<header class="work-canvas-intro">
+    <div>
+        <h1><?php echo e(t('Overview')); ?></h1>
+        <p><?php echo e(t('New and active tickets')); ?></p>
+    </div>
+    <div class="work-canvas-intro__controls">
+        <time datetime="<?php echo e(date('Y-m-d')); ?>"><?php echo e(foxdesk_format_long_date(date('Y-m-d'))); ?></time>
+    </div>
+</header>
 
+<div class="client-overview" data-client-overview><div class="fdd">
+<section class="fdd-grid" aria-label="<?php echo e(t('Overview')); ?>">
+    <div class="fdd-hero">
+        <p class="fdd-hero__value"><?php echo (int) $client_overview['open']; ?></p>
+        <p class="fdd-hero__sub"><?php echo e(t('Open tickets')); ?></p>
+        <p class="fdd-hero__line"><?php echo e(t('Waiting')); ?> <?php echo (int) $client_overview['waiting']; ?> · <em><?php echo e(t('Done')); ?> <?php echo (int) $client_overview['done']; ?></em></p>
+    </div>
+    <div class="fdd-col">
+        <div class="fdd-col__head">
+            <h2><?php echo e(t('By status')); ?></h2>
+            <a class="fdd-link" href="<?php echo e(url('tickets')); ?>"><?php echo e(t('Tickets')); ?> <span aria-hidden="true">→</span></a>
+        </div>
+        <?php $client_status_max = max([1, ...array_column($client_overview['statuses'], 'count')]); ?>
+        <?php if ($client_overview['statuses']): ?>
+        <ul class="fdd-status">
+            <?php foreach ($client_overview['statuses'] as $client_status): ?>
+            <li>
+                <span class="fdd-recent__dot fdd-recent__dot--<?php echo e($client_status['group']); ?>" aria-hidden="true"></span>
+                <span><?php echo e($client_status['name']); ?></span>
+                <svg class="fdd-status__bar" aria-hidden="true" focusable="false"><rect class="fdd-status__track" width="100%" height="100%" rx="3"></rect><rect class="fdd-status__fill fdd-status__fill--<?php echo e($client_status['group']); ?>" width="<?php echo (int) round($client_status['count'] / $client_status_max * 100); ?>%" height="100%" rx="3"></rect></svg>
+                <span class="fdd-status__count"><?php echo (int) $client_status['count']; ?></span>
+            </li>
+            <?php endforeach; ?>
+        </ul>
+        <?php else: ?>
+            <p class="fdd-empty"><?php echo e(t('work.recent.empty')); ?></p>
+        <?php endif; ?>
+    </div>
+    <div class="fdd-col">
+        <div class="fdd-col__head">
+            <h2><?php echo e(t('Completed')); ?></h2>
+            <a class="fdd-link" href="<?php echo e(url('tickets', ['work_view' => 'done'])); ?>"><?php echo e(t('View all')); ?> <span aria-hidden="true">→</span></a>
+        </div>
+        <?php foreach ($client_overview['completed'] as $completed_ticket): ?>
+        <a class="fdd-recent__row" href="<?php echo e($completed_ticket['url']); ?>">
+            <span class="fdd-recent__dot fdd-recent__dot--done" aria-hidden="true"></span>
+            <span class="fdd-recent__main"><span class="fdd-recent__title"><bdi dir="auto"><?php echo e($completed_ticket['title']); ?></bdi></span></span>
+            <span class="fdd-recent__time"><?php echo e($completed_ticket['date']); ?></span>
+        </a>
+        <?php endforeach; ?>
+        <?php if (!$client_overview['completed']): ?>
+            <p class="fdd-empty"><?php echo e(t('work.recent.empty')); ?></p>
+        <?php endif; ?>
+    </div>
+</section>
+<?php endif; ?>
+
+<?php if ($is_staff || $client_time): ?>
 <?php
 $chart_days = (array) ($flight_days['days'] ?? []);
 $chart_count = max(1, count($chart_days));
@@ -355,7 +417,7 @@ foreach ($chart_days as $chart_index => $chart_day) {
         </div>
         <div class="fd-section-actions fdd-chart__meta">
             <span><?php echo e(t('work.chart.summary', ['days' => (string) $chart_count, 'total' => format_duration_minutes($chart_total_minutes), 'average' => format_duration_minutes((int) ($flight_days['average_minutes'] ?? 0))])); ?></span>
-            <a class="fdd-link" href="<?php echo e(url('time')); ?>"><?php echo e(t('Work log')); ?> <span aria-hidden="true">→</span></a>
+            <?php if ($is_staff): ?><a class="fdd-link" href="<?php echo e(url('time')); ?>"><?php echo e(t('Work log')); ?> <span aria-hidden="true">→</span></a><?php endif; ?>
         </div>
     </div>
     <div class="fdd-chart__plot" data-fdd-chart-plot>
@@ -421,7 +483,9 @@ foreach ($chart_days as $chart_index => $chart_day) {
         </svg>
     </div>
 </section>
+<?php endif; ?>
 
+<?php if ($is_staff): ?>
 <div class="fdd-low">
 <section class="fdd-feed" aria-label="<?php echo e(t('work.feed.title')); ?>">
     <div class="fdd-feed__head">
@@ -479,15 +543,7 @@ foreach ($chart_days as $chart_index => $chart_day) {
 </div>
 </div>
 <?php else: ?>
-<header class="work-canvas-intro">
-    <div>
-        <h1><?php echo e(t('Overview')); ?></h1>
-        <p><?php echo e(t('New and active tickets')); ?></p>
-    </div>
-    <div class="work-canvas-intro__controls">
-        <time datetime="<?php echo e(date('Y-m-d')); ?>"><?php echo e(foxdesk_format_long_date(date('Y-m-d'))); ?></time>
-    </div>
-</header>
+</div></div>
 
 <div class="work-canvas-grid work-canvas-grid--client">
     <div class="work-canvas-main">

@@ -173,8 +173,12 @@ function workspace_render_ticket_row(array $ticket, array $options = []): void
         </span>
         <span class="workspace-ticket-cell" data-label="<?php echo e(t('Updated')); ?>"><?php echo $date_value !== '' ? e(format_date($date_value)) : '<span aria-hidden="true">—</span>'; ?></span>
         <span class="workspace-ticket-cell workspace-ticket-cell--time" data-label="<?php echo e(t('Time')); ?>">
+            <?php if (isset($ticket['worked_minutes'])): ?>
             <?php echo get_icon('clock', 'w-3.5 h-3.5'); ?>
             <span><?php echo e(format_duration_minutes($worked_minutes)); ?></span>
+            <?php else: ?>
+            <span aria-hidden="true">—</span>
+            <?php endif; ?>
         </span>
         <span class="workspace-ticket-cell workspace-ticket-cell--arrow" aria-hidden="true"><?php echo get_icon('chevron-right', 'w-4 h-4'); ?></span>
     </a>

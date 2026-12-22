@@ -17,7 +17,7 @@ if (is_agent()) {
 ?>
 
 <div class="ticket-sidebar" id="ticket-side-panel" data-ticket-sidebar-surface>
-    <div class="card card-body ticket-side-card ticket-side-card--properties">
+    <div class="card card-body ticket-side-card ticket-side-card--properties"<?php echo is_demo_mode() ? ' inert' : ''; ?>>
         <div class="ticket-side-heading">
             <span><?php echo e(t('Ticket properties')); ?></span>
             <span class="ticket-side-code"><?php echo get_ticket_code($ticket_id); ?></span>

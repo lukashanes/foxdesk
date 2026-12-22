@@ -118,8 +118,10 @@ function applySidebarCompactPreference() {
         return;
     }
     try {
-        // Flight deck UI: the icon rail is the default until the user expands it.
-        setSidebarCompact(localStorage.getItem('sidebar_compact') !== '0', false);
+        // Flight deck UI: the icon rail is the default until the user expands it. The demo opens with labels.
+        var stored = localStorage.getItem('sidebar_compact');
+        var expandedByDefault = document.body.dataset.sidebarDefault === 'expanded';
+        setSidebarCompact(stored === null ? !expandedByDefault : stored !== '0', false);
     } catch (e) {
         setSidebarCompact(false, false);
     }

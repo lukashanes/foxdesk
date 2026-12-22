@@ -61,7 +61,7 @@ test('agent opens the dashboard, queue, ticket and time reports without a passwo
   await openPage(page, '/index.php?page=tickets');
   await expectFullTicketRows(page);
   await openPage(page, '/index.php?page=tickets&assignment=unassigned');
-  await expect(page.locator('[data-ticket-contract-row][data-ticket-id="1"]').first()).toBeAttached();
+  await expect(page.locator('[data-ticket-contract-row][data-ticket-id="2"]').first()).toBeAttached();
   await openPage(page, ownTicket);
   await expect(page.getByText(publicReply, { exact: false }).first()).toBeVisible();
   await expect(page.getByText(internalNote, { exact: false }).first()).toBeVisible();
@@ -96,7 +96,7 @@ test('agent opens the dashboard, queue, ticket and time reports without a passwo
   })).status()).toBe(403);
 });
 
-test('client can read their own tickets and submitting a UI reply returns 403', async ({ page }) => {
+test('client reads their own tickets and cannot reply or upload', async ({ page }) => {
   const errors = trackBrowserErrors(page);
   await signIn(page, 'client');
   await expect(page.locator('#sidebar-user-btn')).toContainText('ava.collins@example.test');
@@ -113,14 +113,16 @@ test('client can read their own tickets and submitting a UI reply returns 403', 
   await expect(page.getByText(internalNote, { exact: false })).toHaveCount(0);
   expect(errors).toEqual([]);
 
-  await page.locator('#comment-editor [contenteditable=true]').fill('TEST-demo-reply');
-  const blocked = page.waitForResponse(response => response.request().method() === 'POST'
-    && new URL(response.url()).searchParams.get('page') === 'ticket');
-  await page.locator('#comment-submit-btn').click();
-  expect((await blocked).status()).toBe(403);
+  // The page offers neither a reply form nor an upload, and the server refuses both anyway.
+  await expect(page.getByText('This demo is read-only.')).toBeVisible();
+  await expect(page.locator('#comment-form, input[type=file]')).toHaveCount(0);
+  const csrf = await page.locator('meta[name=csrf-token]').getAttribute('content');
+  const reply = { csrf_token: csrf, add_comment: '1', comment: 'TEST-demo-reply' };
+  expect((await page.request.post(ownTicket, { form: reply })).status()).toBe(403);
+  expect((await page.request.post(ownTicket, { multipart: {
+    ...reply, 'comment_attachments[]': { name: 'TEST-demo.txt', mimeType: 'text/plain', buffer: Buffer.from('TEST-demo') },
+  } })).status()).toBe(403);
 
-  await openPage(page, ownTicket);
-  // The browser keeps its own draft in the editor. The server must not have stored the reply.
   const html = await (await page.request.get(ownTicket)).text();
   expect(html).toContain(publicReply);
   expect(html).not.toContain('TEST-demo-reply');

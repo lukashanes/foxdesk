@@ -118,6 +118,12 @@ function work_queue_items(string $queue_key, array $user, int $limit = 8, int $o
     }
     $items = get_tickets($filters);
     if (($user['role'] ?? '') === 'user') {
+        if (!can_view_time($user)) {
+            foreach ($items as &$item) {
+                $item['worked_minutes'] = null;
+            }
+            unset($item);
+        }
         return $items;
     }
 

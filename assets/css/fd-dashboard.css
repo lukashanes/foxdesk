@@ -433,7 +433,6 @@ html[dir="rtl"] .fdd-icon--directional {
 .fdd-chart__label--today {
   fill: var(--primary);
   stroke: var(--primary-soft);
-  font-family: var(--fdd-mono);
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0;
@@ -1013,3 +1012,32 @@ html[data-theme="dark"] .app-shell-page :is(.fdd-grid > *, .fdd-chart, .fdd-low 
 }
 /* The bar is sized in rem too, so it stays inside its 3rem column at every root font. */
 .app-shell-page .fdd-rows__bar { width: 2.25rem; }
+
+/* Client overview: open tickets, their status and finished work above the ticket queue. */
+.app-shell-page .client-overview { margin-block-end: 1.25rem; }
+.app-shell-page .client-overview .fdd { flex: none; }
+.app-shell-page .fdd-status { list-style: none; margin: 0; padding: 0; }
+.app-shell-page .fdd-status > li {
+  display: grid;
+  grid-template-columns: .5rem minmax(0, 1fr) minmax(3rem, 45%) 1.5rem;
+  align-items: center;
+  gap: .625rem;
+  min-height: 2.125rem;
+  font-size: .9375rem;
+}
+.app-shell-page .fdd-status__count { text-align: end; font-weight: 600; font-variant-numeric: tabular-nums; }
+.app-shell-page .fdd-status__bar { display: block; width: 100%; height: .5rem; }
+.app-shell-page .fdd-status__track { fill: var(--surface-tertiary); }
+.app-shell-page .fdd-status__fill { fill: var(--fd-pop-violet); }
+.app-shell-page .fdd-status__fill--new { fill: var(--fd-pop-blue); }
+.app-shell-page .fdd-status__fill--waiting { fill: var(--fd-pop-amber); }
+.app-shell-page .fdd-status__fill--done { fill: var(--fd-pop-green); }
+.app-shell-page .client-overview .fdd-recent__row { padding-block: .3125rem; }
+/* Three-digit hours need their own room, and both number columns end on one edge. */
+.app-shell-page .fdd-rows .fd-table tbody td:is(.fdd-rows__cell--hours, .fdd-rows__cell--amount) { text-align: end; }
+@media (min-width: 1500px) {
+  .app-shell-page .fdd-col--hours,
+  .app-shell-page .fdd-rows .fd-table tbody td.fdd-rows__cell--hours { width: 6rem; }
+}
+.app-shell-page .client-overview .fdd-recent__row { padding-inline: 0; }
+.app-shell-page .client-overview .fdd-recent__time { font-family: inherit; white-space: nowrap; }

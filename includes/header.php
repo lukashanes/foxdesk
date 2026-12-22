@@ -128,6 +128,7 @@ if (!is_demo_mode() && file_exists(__DIR__ . '/pseudo-cron.php')) {
 
     <?php $theme_asset_version = (string) APP_VERSION . '-' . (string) (@filemtime(BASE_PATH . '/assets/css/theme.min.css') ?: '0'); ?>
     <link href="assets/css/theme.min.css?v=<?php echo e($theme_asset_version); ?>" rel="stylesheet">
+    <?php if (is_demo_mode()) $page_extra_css = array_merge((array) ($page_extra_css ?? []), ['assets/css/demo.css']); ?>
     <?php foreach ((array) ($page_extra_css ?? []) as $extra_css_path): ?>
         <?php
         $extra_css_path = ltrim((string) $extra_css_path, '/');
@@ -194,7 +195,7 @@ if (!is_demo_mode() && file_exists(__DIR__ . '/pseudo-cron.php')) {
 
 <body class="app-shell-page antialiased font-sans"
       data-app-page="<?php echo e((string) ($page ?? '')); ?>"
-      data-app-shell="self-hosted">
+      <?php if (is_demo_mode()): ?>data-sidebar-default="expanded" <?php endif; ?>data-app-shell="self-hosted">
     <!-- Impersonation Warning Banner -->
     <?php if (function_exists('is_impersonating') && is_impersonating()): ?>
         <div class="bg-red-600 text-white px-4 py-2 flex items-center justify-end gap-4 shadow-md relative z-50">
@@ -497,7 +498,6 @@ if (!is_demo_mode() && file_exists(__DIR__ . '/pseudo-cron.php')) {
 
     <!-- Main Content -->
     <main id="main-content" class="main-content min-h-screen">
-        <?php if (is_demo_mode()) require BASE_PATH . '/includes/components/demo-banner.php'; ?>
         <!-- Mobile Header -->
         <header class="app-topbar mobile-header bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
             <button onclick="toggleSidebar()" id="mobile-menu-btn" class="p-2 rounded-xl transition-all sidebar-hover text-theme-secondary" aria-label="<?php echo e(t('Open menu')); ?>" aria-expanded="false" aria-controls="sidebar">
@@ -565,6 +565,7 @@ if (!is_demo_mode() && file_exists(__DIR__ . '/pseudo-cron.php')) {
                 <span class="app-shell-context"><?php echo e($page_title ?? t('Dashboard')); ?></span>
             </div>
             <div class="flex items-center gap-4">
+                <?php if (is_demo_mode()) require BASE_PATH . '/includes/components/demo-banner.php'; ?>
                 <?php if ((is_admin() || is_agent()) && !empty($sidebar_timers)): ?>
                     <?php
                     // Flight deck UI: the running timer stays visible in the top bar.
@@ -1223,5 +1224,6 @@ if (!is_demo_mode() && file_exists(__DIR__ . '/pseudo-cron.php')) {
 
         <!-- Page Content -->
         <div class="app-content">
+            <?php if (is_demo_mode()) require BASE_PATH . '/includes/components/demo-banner.php'; ?>
 
             <!-- JS moved to assets/js/app-header.js (defer) -->
