@@ -323,7 +323,9 @@
                                     <?php endforeach; ?>
                                 </select>
                                 <?php endif; ?>
-<td class="px-2 py-1.5 align-middle">
+                            </td>
+                        <?php endif; ?>
+                        <td class="px-2 py-1.5 align-middle">
                             <select id="new-ticket-status" aria-label="<?php echo e(t('Status')); ?>" class="nt-input w-full">
                                 <?php foreach ($workflow_statuses as $st): ?>
                                     <option value="<?php echo (int)$st['id']; ?>"><?php echo e($status_display_name($st)); ?></option>
@@ -342,9 +344,6 @@
                         <td class="ticket-extra-column px-2 py-1.5 align-middle">
                             <input type="date" id="new-ticket-due" aria-label="<?php echo e(t('Due date')); ?>" class="nt-input w-full">
                         </td>
-
-                            </td>
-                        <?php endif; ?>
                         <td class="ticket-extra-column px-2 py-1.5 align-middle">
                             <select id="new-ticket-assignee" aria-label="<?php echo e(t('Assign to')); ?>" class="nt-input w-full">
                                 <option value=""><?php echo e(t('Unassigned')); ?></option>
@@ -506,7 +505,23 @@
                                             <?php else: ?>
                                                 <span class="ticket-empty-value">—</span>
                                             <?php endif; ?>
-<td class="px-2 py-2.5 whitespace-nowrap align-top">
+                                        </span>
+                                        <span class="tl-dropdown hidden" data-dropdown="company-<?php echo (int)$ticket['id']; ?>">
+                                            <button type="button" class="tl-dropdown-item"
+                                                onclick="inlineUpdateCompany(<?php echo (int)$ticket['id']; ?>, '', <?php echo e(json_encode(t('No company'))); ?>, this)">
+                                                <span class="ticket-muted-value"><?php echo e(t('No company')); ?></span>
+                                            </button>
+                                            <?php foreach ($organizations as $org): ?>
+                                                <button type="button" class="tl-dropdown-item"
+                                                    onclick="inlineUpdateCompany(<?php echo (int)$ticket['id']; ?>, <?php echo (int)$org['id']; ?>, <?php echo e(json_encode($org['name'])); ?>, this)">
+                                                    <?php echo e($org['name']); ?>
+                                                </button>
+                                            <?php endforeach; ?>
+                                        </span>
+                                    </span>
+                                </td>
+                            <?php endif; ?>
+                            <td class="px-2 py-2.5 whitespace-nowrap align-top">
                                 <?php if (is_agent() || is_admin()): ?>
                                 <div class="tl-inline-edit tl-inline-anchor">
                                     <span class="<?php echo e(ticket_registry_status_badge_class($ticket, $statuses)); ?> tl-edit-trigger" data-ticket="<?php echo (int)$ticket['id']; ?>" data-field="status" data-ticket-field="status"
@@ -592,23 +607,6 @@
                                     </span>
                                 <?php endif; ?>
                             </td>
-
-                                        </span>
-                                        <span class="tl-dropdown hidden" data-dropdown="company-<?php echo (int)$ticket['id']; ?>">
-                                            <button type="button" class="tl-dropdown-item"
-                                                onclick="inlineUpdateCompany(<?php echo (int)$ticket['id']; ?>, '', <?php echo e(json_encode(t('No company'))); ?>, this)">
-                                                <span class="ticket-muted-value"><?php echo e(t('No company')); ?></span>
-                                            </button>
-                                            <?php foreach ($organizations as $org): ?>
-                                                <button type="button" class="tl-dropdown-item"
-                                                    onclick="inlineUpdateCompany(<?php echo (int)$ticket['id']; ?>, <?php echo (int)$org['id']; ?>, <?php echo e(json_encode($org['name'])); ?>, this)">
-                                                    <?php echo e($org['name']); ?>
-                                                </button>
-                                            <?php endforeach; ?>
-                                        </span>
-                                    </span>
-                                </td>
-                            <?php endif; ?>
                             <?php if (is_admin()): ?>
                                 <td class="ticket-extra-column px-2 py-2.5 text-xs truncate align-top ticket-cell-muted ticket-cell-user" title="<?php echo e($ticket['first_name'] . ' ' . $ticket['last_name']); ?>">
                                     <span class="tl-inline-edit tl-inline-anchor">
