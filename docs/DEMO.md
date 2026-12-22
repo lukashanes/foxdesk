@@ -35,7 +35,7 @@ docker compose -f docker-compose.demo.yml exec -T reset php bin/demo-seed.php
 ## Before exposing the demo publicly
 
 1. Use a dedicated demo hostname and keep the origin bound to loopback. Keep the origin inaccessible from the public internet.
-2. Set Cloudflare rate limiting to **20 requests per 10 seconds per IP** for the demo's dynamic routes. Cover the root and PHP requests and keep fingerprinted static assets outside that rule. Serve HTTPS and bypass edge caching for dynamic responses.
+2. Set Cloudflare rate limiting to **20 requests per 10 seconds per IP** for the demo's dynamic routes. Cover the root and PHP requests and keep fingerprinted static assets outside that rule. Serve HTTPS and bypass edge caching for dynamic responses. The free Cloudflare plan cannot match a hostname in this rule, so on a zone that also serves another app set the per-visitor limit in the host proxy instead. One page makes about three dynamic requests.
 3. Set `FOXDESK_DEMO_TRUST_HOST_PROXY=1` only when a reverse proxy on the host serves the demo. Make that proxy overwrite `X-Real-IP` with a single verified client IP, and overwrite `X-Forwarded-Proto` and `X-Forwarded-Host`. When taking the IP from Cloudflare, accept the Cloudflare client-IP header only on verified Cloudflare connections. Without this setting, `entry` replaces these headers itself. If the `10.87.95.0/28` network is taken on the host, set `FOXDESK_DEMO_NETWORK` to other first three octets.
 4. Verify `X-Robots-Tag: noindex` at the proxy and confirm that the web and database containers cannot reach the internet. Use a separate database volume and credentials for the demo.
 
