@@ -26,7 +26,7 @@ for (const role of ['agent', 'client']) {
     await page.getByRole('button', { name: `Open as ${role}` }).click();
     await expect(page).toHaveURL(/page=work(&|$)/);
     for (const selector of dashboards[role]) {
-      expect(await page.locator(selector).filter({ visible: true }).count(), selector).toBeGreaterThan(0);
+      await expect(page.locator(selector).filter({ visible: true }).first(), selector).toBeVisible();
     }
     expect(await page.evaluate(() => document.fonts.check('400 16px Inter'))).toBe(true);
     const links = new Map();
