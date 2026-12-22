@@ -1947,5 +1947,12 @@
     "review.copy": "העתקת הקישור",
     "review.manual": "יש להעתיק את הקישור ידנית.",
     "review.changed": "הרשומות השתנו. יש לבדוק אותן שוב לפני השיתוף.",
-    "review.revoke": "לבטל את הקישור?"
+    "review.revoke": "לבטל את הקישור?",
+    "demo.open_agent": "פתיחה כנציג",
+    "demo.open_client": "פתיחה כלקוח",
+    "demo.banner": "נתוני הדגמה · לקריאה בלבד · איפוס מדי לילה",
+    "demo.read_only": "הדגמה זו מיועדת לקריאה בלבד.",
+    "demo.request_too_large": "הבקשה גדולה מדי.",
+    "demo.rate_limited": "יותר מדי בקשות. יש לנסות שוב בעוד דקה.",
+    "demo.unavailable": "ההדגמה אינה זמינה באופן זמני."
 }

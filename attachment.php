@@ -1,4 +1,6 @@
 <?php
+
+require_once __DIR__ . '/includes/demo-gate.php';
 /**
  * Attachment Proxy — serves ticket attachment files through PHP.
  *

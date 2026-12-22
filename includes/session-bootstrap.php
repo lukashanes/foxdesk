@@ -8,6 +8,8 @@
  * session directory inside the app.
  */
 
+require_once __DIR__ . '/demo-mode.php';
+
 if (!function_exists('foxdesk_get_session_lifetime')) {
     function foxdesk_get_session_lifetime(): int
     {
@@ -48,6 +50,10 @@ if (!function_exists('foxdesk_request_is_https')) {
 if (!function_exists('foxdesk_request_uses_trusted_proxy')) {
     function foxdesk_request_uses_trusted_proxy(): bool
     {
+        if (is_demo_mode()) {
+            require_once __DIR__ . '/demo-gate.php';
+            return demo_uses_trusted_proxy($_SERVER);
+        }
         if (defined('TRUST_PROXY') && TRUST_PROXY) {
             return true;
         }

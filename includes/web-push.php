@@ -1,4 +1,6 @@
 <?php
+
+require_once __DIR__ . '/demo-mode.php';
 /**
  * FoxDesk - Minimal Web Push Implementation
  *
@@ -135,6 +137,9 @@ function user_has_push_subscription(int $user_id): bool
  */
 function send_web_push(string $endpoint, int $ttl = 86400): bool
 {
+    if (is_demo_mode()) {
+        return false;
+    }
     $vapid = get_vapid_keys();
 
     // Build VAPID JWT
@@ -250,6 +255,9 @@ function der_signature_to_raw(string $der): ?string
  */
 function dispatch_push_notifications(array $user_ids): void
 {
+    if (is_demo_mode()) {
+        return;
+    }
     if (empty($user_ids)) return;
 
     ensure_push_subscriptions_table();

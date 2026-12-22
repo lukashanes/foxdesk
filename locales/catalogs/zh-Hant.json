@@ -1947,5 +1947,12 @@
     "review.copy": "複製連結",
     "review.manual": "請手動複製連結。",
     "review.changed": "記錄已變更。分享前請再次檢查。",
-    "review.revoke": "撤銷此連結？"
+    "review.revoke": "撤銷此連結？",
+    "demo.open_agent": "以客服身分開啟",
+    "demo.open_client": "以客戶身分開啟",
+    "demo.banner": "示範資料 · 唯讀 · 每晚重設",
+    "demo.read_only": "此示範為唯讀模式。",
+    "demo.request_too_large": "要求太大。",
+    "demo.rate_limited": "要求過多，請在一分鐘後重試。",
+    "demo.unavailable": "示範暫時無法使用。"
 }

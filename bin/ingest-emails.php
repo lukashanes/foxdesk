@@ -1,4 +1,9 @@
 <?php
+
+require_once dirname(__DIR__) . '/includes/demo-mode.php';
+if (is_demo_mode()) {
+    exit(1);
+}
 /**
  * CLI entrypoint: ingest incoming emails via IMAP.
  *

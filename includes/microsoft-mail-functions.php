@@ -1,4 +1,6 @@
 <?php
+
+require_once __DIR__ . '/demo-mode.php';
 /**
  * Microsoft 365 / Outlook OAuth and Microsoft Graph mail provider.
  *
@@ -189,6 +191,9 @@ function microsoft_mail_http(
     array $headers = [],
     bool $form = false
 ): array {
+    if (is_demo_mode()) {
+        throw new RuntimeException('Outbound services are disabled in demo mode.');
+    }
     if (!function_exists('curl_init')) {
         throw new RuntimeException('PHP cURL is required for Microsoft 365 integration.');
     }
@@ -306,6 +311,9 @@ function microsoft_mail_begin_authorization(
     ?int $createdBy = null,
     string $loginHint = ''
 ): string {
+    if (is_demo_mode()) {
+        throw new RuntimeException('Outbound services are disabled in demo mode.');
+    }
     $managedClientId = microsoft_mail_env('MICROSOFT_MAIL_CLIENT_ID');
     $managedClientSecret = microsoft_mail_env('MICROSOFT_MAIL_CLIENT_SECRET');
     $managedTenant = microsoft_mail_env('MICROSOFT_MAIL_TENANT_ID');
@@ -377,6 +385,9 @@ function microsoft_mail_token_request(array $connection, array $payload): array
 
 function microsoft_mail_complete_authorization(string $state, string $code): array
 {
+    if (is_demo_mode()) {
+        throw new RuntimeException('Outbound services are disabled in demo mode.');
+    }
     $connection = microsoft_mail_connection();
     $currentUserId = function_exists('current_user') ? (int) (current_user()['id'] ?? 0) : 0;
     if (!$connection
@@ -434,6 +445,9 @@ function microsoft_mail_complete_authorization(string $state, string $code): arr
 
 function microsoft_mail_access_token(bool $forceRefresh = false): string
 {
+    if (is_demo_mode()) {
+        throw new RuntimeException('Outbound services are disabled in demo mode.');
+    }
     $connection = microsoft_mail_connection();
     if (!$connection || ($connection['status'] ?? '') !== 'active') {
         throw new RuntimeException('Microsoft mailbox is not connected.');
@@ -483,6 +497,9 @@ function microsoft_mail_graph_request(
     ?array $payload = null,
     bool $retry = true
 ): array {
+    if (is_demo_mode()) {
+        throw new RuntimeException('Outbound services are disabled in demo mode.');
+    }
     $url = str_starts_with($path, 'https://graph.microsoft.com/')
         ? $path
         : 'https://graph.microsoft.com/v1.0/' . ltrim($path, '/');
@@ -497,6 +514,9 @@ function microsoft_mail_graph_request(
 
 function microsoft_mail_is_active(string $direction = ''): bool
 {
+    if (is_demo_mode()) {
+        return false;
+    }
     $connection = microsoft_mail_connection();
     if (!$connection || ($connection['status'] ?? '') !== 'active') {
         return false;
@@ -567,6 +587,9 @@ function microsoft_mail_send(
     bool $isHtml = false,
     string $replyTo = ''
 ): bool {
+    if (is_demo_mode()) {
+        return false;
+    }
     if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
         throw new InvalidArgumentException('A valid recipient email address is required.');
     }

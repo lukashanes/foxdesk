@@ -23,6 +23,11 @@ if (!is_file($foxdesk_root . '/config.php')) {
     exit(0);
 }
 
+require_once $foxdesk_root . '/includes/demo-mode.php';
+if (is_demo_mode()) {
+    exit(1);
+}
+
 define('BASE_PATH', $foxdesk_root);
 define('SESSION_LIFETIME', 2592000);
 define('REMEMBER_ME_DURATION', 30 * 86400);

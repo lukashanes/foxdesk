@@ -1947,5 +1947,12 @@
     "review.copy": "Kopírovat odkaz",
     "review.manual": "Odkaz zkopírujte ručně.",
     "review.changed": "Zápisy se změnily. Před sdílením je znovu zkontrolujte.",
-    "review.revoke": "Zneplatnit tento odkaz?"
+    "review.revoke": "Zneplatnit tento odkaz?",
+    "demo.open_agent": "Otevřít jako agent",
+    "demo.open_client": "Otevřít jako klient",
+    "demo.banner": "Ukázková data · Jen pro čtení · Obnova každou noc",
+    "demo.read_only": "Ukázka je jen pro čtení.",
+    "demo.request_too_large": "Požadavek je příliš velký.",
+    "demo.rate_limited": "Příliš mnoho požadavků. Zkuste to za minutu.",
+    "demo.unavailable": "Ukázka je dočasně nedostupná."
 }

@@ -1,0 +1,131 @@
+name: foxdesk-demo
+
+x-demo-image: &demo-image
+  image: foxdesk-demo:local
+  build:
+    context: .
+  networks: [demo]
+  restart: unless-stopped
+
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    networks: [demo]
+    environment:
+      TZ: UTC
+      MARIADB_DATABASE: foxdesk_demo
+      MARIADB_USER: foxdesk_demo_seed
+      MARIADB_PASSWORD: ${FOXDESK_DEMO_SEED_PASSWORD:?Set FOXDESK_DEMO_SEED_PASSWORD in .env}
+      MARIADB_ROOT_PASSWORD: ${FOXDESK_DEMO_ROOT_PASSWORD:?Set FOXDESK_DEMO_ROOT_PASSWORD in .env}
+      MARIADB_ROOT_HOST: localhost
+      FOXDESK_DEMO_WEB_PASSWORD: ${FOXDESK_DEMO_WEB_PASSWORD:?Set FOXDESK_DEMO_WEB_PASSWORD in .env}
+    volumes:
+      - db:/var/lib/mysql
+      - ./docker/demo-db-init.sh:/docker-entrypoint-initdb.d/10-demo.sh:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  reset:
+    <<: *demo-image
+    user: www-data
+    working_dir: /usr/src/foxdesk
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        rm -f /tmp/demo-ready
+        while :; do
+          php bin/demo-seed.php --scheduled
+          touch /tmp/demo-ready
+          sleep 30
+        done
+    environment:
+      FOXDESK_DEMO_MODE: "1"
+      FOXDESK_DEMO_SEED_PASSWORD: ${FOXDESK_DEMO_SEED_PASSWORD:?Set FOXDESK_DEMO_SEED_PASSWORD in .env}
+      TZ: UTC
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/demo-ready"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  web:
+    <<: *demo-image
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        mkdir -p -m 0700 /run/foxdesk-demo/limits /run/foxdesk-demo/sessions
+        chown www-data:www-data /run/foxdesk-demo/limits /run/foxdesk-demo/sessions
+        exec apache2-foreground
+    environment:
+      FOXDESK_DEMO_MODE: "1"
+      FOXDESK_DEMO_WEB_PASSWORD: ${FOXDESK_DEMO_WEB_PASSWORD:?Set FOXDESK_DEMO_WEB_PASSWORD in .env}
+      FOXDESK_DEMO_RATE_KEY: ${FOXDESK_DEMO_RATE_KEY:?Set FOXDESK_DEMO_RATE_KEY in .env}
+      FOXDESK_TRUSTED_PROXIES: ${FOXDESK_DEMO_NETWORK:-10.87.95}.14
+      TZ: UTC
+    volumes:
+      - ./docker/demo-apache.conf:/etc/apache2/sites-available/000-default.conf:ro
+      - ./docker/demo-config.php:/usr/src/foxdesk/config.php:ro
+      - ./docker/demo.ini:/usr/local/etc/php/conf.d/zzzz-foxdesk-demo.ini:ro
+    tmpfs:
+      - /run/foxdesk-demo:uid=33,gid=33,mode=0750,size=64m
+    depends_on:
+      reset:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fsS 'http://127.0.0.1/index.php?page=health' | grep -q '"db":true'
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # The only container with a published port. It has no database access data and no application code to run.
+  entry:
+    <<: *demo-image
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        a2enmod -q proxy proxy_http headers
+        if [ "$$FOXDESK_DEMO_TRUST_HOST_PROXY" = 1 ]; then
+          exec apache2-foreground -DTrustHostProxy
+        fi
+        exec apache2-foreground
+    environment:
+      FOXDESK_DEMO_TRUST_HOST_PROXY: ${FOXDESK_DEMO_TRUST_HOST_PROXY:-0}
+      TZ: UTC
+    volumes:
+      - ./docker/demo-entry.conf:/etc/apache2/sites-available/000-default.conf:ro
+    networks:
+      demo:
+        ipv4_address: ${FOXDESK_DEMO_NETWORK:-10.87.95}.14
+      entry:
+    ports:
+      - "127.0.0.1:${FOXDESK_DEMO_PORT:-8095}:80"
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/index.php?page=health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  demo:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${FOXDESK_DEMO_NETWORK:-10.87.95}.0/28
+          ip_range: ${FOXDESK_DEMO_NETWORK:-10.87.95}.0/29
+  entry:
+
+volumes:
+  db:

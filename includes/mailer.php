@@ -1,4 +1,6 @@
 <?php
+
+require_once __DIR__ . '/demo-mode.php';
 require_once __DIR__ . '/locale-functions.php';
 require_once __DIR__ . '/microsoft-mail-functions.php';
 /**
@@ -110,6 +112,9 @@ function send_ticket_notification_email($to, $subject, $body, array $payload = [
  */
 function send_email($to, $subject, $body, $is_html = false, $force_delivery = false)
 {
+    if (is_demo_mode()) {
+        return false;
+    }
     $settings = get_settings();
 
     // Check if email notifications are enabled
@@ -185,6 +190,9 @@ function send_email($to, $subject, $body, $is_html = false, $force_delivery = fa
  */
 function send_php_mail($to, $subject, $body, $is_html, $from_email, $from_name)
 {
+    if (is_demo_mode()) {
+        return false;
+    }
     $headers = [];
     $headers[] = 'MIME-Version: 1.0';
     $headers[] = $is_html ? 'Content-Type: text/html; charset=UTF-8' : 'Content-Type: text/plain; charset=UTF-8';
@@ -211,6 +219,9 @@ function send_php_mail($to, $subject, $body, $is_html, $from_email, $from_name)
  */
 function send_smtp_email($to, $subject, $body, $is_html, $config)
 {
+    if (is_demo_mode()) {
+        return false;
+    }
     $socket = null;
 
     try {
@@ -1057,6 +1068,9 @@ function save_email_template($key, $subject, $body, $lang = 'en')
  */
 function test_smtp_connection($config)
 {
+    if (is_demo_mode()) {
+        return ['success' => false, 'message' => 'SMTP is disabled in demo mode.'];
+    }
     $socket = null;
 
     try {

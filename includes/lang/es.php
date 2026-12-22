@@ -1952,4 +1952,11 @@ return [
     'review.manual' => 'Copia el enlace manualmente.',
     'review.changed' => 'Los registros han cambiado. Revísalos antes de compartir.',
     'review.revoke' => '¿Revocar este enlace?',
+    'demo.open_agent' => 'Abrir como agente',
+    'demo.open_client' => 'Abrir como cliente',
+    'demo.banner' => 'Datos de demostración · Solo lectura · Restablecimiento cada noche',
+    'demo.read_only' => 'Esta demostración es de solo lectura.',
+    'demo.request_too_large' => 'La solicitud es demasiado grande.',
+    'demo.rate_limited' => 'Demasiadas solicitudes. Vuelve a intentarlo en un minuto.',
+    'demo.unavailable' => 'La demostración no está disponible temporalmente.',
 ];

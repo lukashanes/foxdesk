@@ -1,4 +1,6 @@
 <?php
+
+require_once __DIR__ . '/demo-mode.php';
 /**
  * Self-hosted FoxDesk to FoxDesk Cloud migration export helpers.
  *
@@ -452,6 +454,9 @@ function migration_cloud_endpoint(string $cloud_url, string $action): string
 
 function migration_cloud_http_json(string $cloud_url, string $action, string $token, array $payload): array
 {
+    if (is_demo_mode()) {
+        throw new RuntimeException('Outbound services are disabled in demo mode.');
+    }
     $token = trim($token);
     if ($token === '') {
         throw new InvalidArgumentException('Migration token is required.');
@@ -596,6 +601,9 @@ function migration_cloud_push_table_chunk(string $cloud_url, string $token, stri
 
 function migration_cloud_http_multipart(string $cloud_url, string $action, string $token, array $fields, string $file_path, string $file_field = 'file'): array
 {
+    if (is_demo_mode()) {
+        throw new RuntimeException('Outbound services are disabled in demo mode.');
+    }
     if (!function_exists('curl_init')) {
         throw new RuntimeException('PHP cURL extension is required for streaming attachment migration.');
     }

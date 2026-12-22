@@ -22,7 +22,7 @@ if (is_admin() || is_agent()) {
     if (is_admin()) {
         $mobile_nav_items[] = ['href' => url('admin', ['section' => 'organizations']), 'icon' => 'building', 'label' => t('Clients'), 'active' => $mobile_nav_page === 'admin' && in_array($mobile_nav_section, ['organizations', 'clients'], true)];
     }
-} else {
+} elseif (!is_demo_mode()) {
     $mobile_nav_items[] = ['href' => url('new-ticket'), 'icon' => 'plus', 'label' => t('New ticket'), 'active' => $mobile_nav_page === 'new-ticket'];
 }
 ?>
@@ -93,11 +93,13 @@ if (is_admin() || is_agent()) {
         ], JSON_UNESCAPED_UNICODE); ?>
     };
 </script>
+<?php if (!is_demo_mode()): ?>
 <script>
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(function() {});
 }
 </script>
+<?php endif; ?>
 <script>
 // ── Push Notification Subscription Management ────────────────────────────
 (function() {

@@ -12,7 +12,7 @@ if (is_logged_in()) {
 
 // If the PHP session was lost (for example after an app/container restart),
 // restore the user from the persistent remember-me cookie before showing login.
-if (empty($_SESSION['2fa_pending']) && !empty($_COOKIE['foxdesk_remember']) && validate_remember_token()) {
+if (!is_demo_mode() && empty($_SESSION['2fa_pending']) && !empty($_COOKIE['foxdesk_remember']) && validate_remember_token()) {
     $redirect_page = function_exists('foxdesk_authenticated_home_page') ? foxdesk_authenticated_home_page() : 'dashboard';
     header('Location: index.php?page=' . $redirect_page);
     exit;
@@ -193,6 +193,9 @@ elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['verify_2fa'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo e(t('Sign in')); ?> - <?php echo e($app_name); ?></title>
+    <?php if (is_demo_mode()): ?>
+        <link rel="icon" type="image/png" href="assets/img/logo.png">
+    <?php endif; ?>
     <link href="tailwind.min.css" rel="stylesheet">
     <link href="assets/css/theme.min.css?v=<?php echo e((string) APP_VERSION . '-' . (string) (@filemtime(BASE_PATH . '/assets/css/theme.min.css') ?: '0')); ?>" rel="stylesheet">
     <script>
@@ -311,7 +314,18 @@ elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['verify_2fa'])) {
 
         <div class="w-full max-w-sm animate-fade-in">
 
-            <?php if (!empty($show_2fa_form) && !empty($_SESSION['2fa_pending'])): ?>
+            <?php if (is_demo_mode()): ?>
+                <?php require BASE_PATH . '/includes/components/demo-banner.php'; ?>
+                <form method="post" action="index.php?page=login" class="mt-6 space-y-3">
+                    <?php echo csrf_field(); ?>
+                    <button type="submit" name="demo_role" value="agent" class="btn btn-primary w-full py-2.5">
+                        <?php echo e(t('demo.open_agent')); ?>
+                    </button>
+                    <button type="submit" name="demo_role" value="client" class="btn btn-secondary w-full py-2.5">
+                        <?php echo e(t('demo.open_client')); ?>
+                    </button>
+                </form>
+            <?php elseif (!empty($show_2fa_form) && !empty($_SESSION['2fa_pending'])): ?>
                 <?php
                     // Mask email: show first 3 chars + *** + @domain
                     $pending_email = $_SESSION['2fa_pending']['user_email'];
@@ -441,6 +455,8 @@ elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['verify_2fa'])) {
                     </button>
                 </form>
 
+            <?php endif; ?>
+            <?php if (is_demo_mode() || empty($show_2fa_form) || empty($_SESSION['2fa_pending'])): ?>
                 <form method="get" class="flex flex-col items-center justify-center gap-2 mt-8">
                     <?php foreach ($lang_params as $key => $value): ?>
                         <input type="hidden" name="<?php echo e($key); ?>" value="<?php echo e($value); ?>">

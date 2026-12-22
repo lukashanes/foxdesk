@@ -3,6 +3,8 @@
  * Helper Functions
  */
 
+require_once __DIR__ . '/demo-mode.php';
+
 // Load specialized function files
 require_once BASE_PATH . '/includes/locale-functions.php';
 require_once BASE_PATH . '/includes/security-helpers.php';
@@ -475,13 +477,14 @@ function ticket_url($ticket, $params = [])
 function get_app_language()
 {
     $normalize = static fn($value) => normalize_locale_tag($value);
+    $locale_cookie = is_demo_mode() ? 'foxdesk_demo_locale' : 'foxdesk_locale';
 
     $requested = isset($_GET['lang']) ? $normalize($_GET['lang']) : null;
     if ($requested !== null) {
         $_SESSION['lang'] = $requested;
         $_SESSION['lang_override'] = true;
         if (!headers_sent()) {
-            setcookie('foxdesk_locale', $requested, [
+            setcookie($locale_cookie, $requested, [
                 'expires' => time() + 31536000,
                 'path' => '/',
                 'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
@@ -493,7 +496,7 @@ function get_app_language()
         return $requested;
     }
 
-    if (function_exists('is_logged_in') && function_exists('current_user') && is_logged_in()) {
+    if (!is_demo_mode() && function_exists('is_logged_in') && function_exists('current_user') && is_logged_in()) {
         $session_user = current_user();
         $user_lang = foxdesk_effective_user_language($session_user);
         if ($user_lang !== '') {
@@ -508,7 +511,7 @@ function get_app_language()
         return $session_lang;
     }
 
-    $cookie_lang = $normalize($_COOKIE['foxdesk_locale'] ?? null);
+    $cookie_lang = $normalize($_COOKIE[$locale_cookie] ?? null);
     if ($cookie_lang !== null) {
         $_SESSION['lang'] = $cookie_lang;
         return $cookie_lang;
@@ -1212,6 +1215,9 @@ function get_file_icon($mime_type)
  */
 function debug_log($message, $context = [], $level = 'info', $channel = 'general')
 {
+    if (is_demo_mode()) {
+        return false;
+    }
     // Convert context to JSON if not a string
     if (is_array($context) || is_object($context)) {
         $context = json_encode($context, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);

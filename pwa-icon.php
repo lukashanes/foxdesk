@@ -1,4 +1,6 @@
 <?php
+
+require_once __DIR__ . '/includes/demo-gate.php';
 /**
  * PWA Icon Generator
  * Renders app icon as SVG, matching the favicon style.

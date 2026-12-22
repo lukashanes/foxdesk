@@ -1,4 +1,6 @@
 <?php
+
+require_once __DIR__ . '/demo-mode.php';
 /**
  * Pseudo-cron system (WordPress-style)
  *
@@ -71,6 +73,9 @@ function pseudo_cron_mark_email_error(string $message, string $source): void
  */
 function pseudo_cron_check()
 {
+    if (is_demo_mode()) {
+        return;
+    }
     static $checked = false;
     if ($checked) {
         return;
@@ -121,6 +126,9 @@ function pseudo_cron_check()
  */
 function pseudo_cron_trigger()
 {
+    if (is_demo_mode()) {
+        return false;
+    }
     $secret = get_setting('pseudo_cron_secret');
     if (!$secret) {
         // Generate secret on first use
@@ -178,6 +186,9 @@ function pseudo_cron_trigger()
  */
 function pseudo_cron_schedule_inline_email_ingest(int $now): void
 {
+    if (is_demo_mode()) {
+        return;
+    }
     static $scheduled = false;
     if ($scheduled) {
         return;
@@ -204,6 +215,9 @@ function pseudo_cron_schedule_inline_email_ingest(int $now): void
  */
 function pseudo_cron_run_inline_email_ingest(int $started_at): void
 {
+    if (is_demo_mode()) {
+        return;
+    }
     ignore_user_abort(true);
     @set_time_limit(120);
 

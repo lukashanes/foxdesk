@@ -1947,5 +1947,12 @@
     "review.copy": "Copiar link",
     "review.manual": "Copie o link manualmente.",
     "review.changed": "Os registros mudaram. Confira antes de compartilhar.",
-    "review.revoke": "Revogar este link?"
+    "review.revoke": "Revogar este link?",
+    "demo.open_agent": "Abrir como agente",
+    "demo.open_client": "Abrir como cliente",
+    "demo.banner": "Dados de demonstração · Somente leitura · Redefinição toda noite",
+    "demo.read_only": "Esta demonstração é somente para leitura.",
+    "demo.request_too_large": "A solicitação é grande demais.",
+    "demo.rate_limited": "Muitas solicitações. Tente novamente em um minuto.",
+    "demo.unavailable": "A demonstração está temporariamente indisponível."
 }

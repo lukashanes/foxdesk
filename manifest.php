@@ -1,4 +1,6 @@
 <?php
+
+require_once __DIR__ . '/includes/demo-gate.php';
 /**
  * PWA Web App Manifest (dynamic)
  * Generates manifest.json using app settings (name, colors, logo).

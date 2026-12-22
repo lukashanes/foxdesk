@@ -1947,5 +1947,12 @@
     "review.copy": "Link kopiëren",
     "review.manual": "Kopieer de link handmatig.",
     "review.changed": "De gegevens zijn gewijzigd. Controleer ze opnieuw voor het delen.",
-    "review.revoke": "Deze link intrekken?"
+    "review.revoke": "Deze link intrekken?",
+    "demo.open_agent": "Openen als medewerker",
+    "demo.open_client": "Openen als klant",
+    "demo.banner": "Demogegevens · Alleen-lezen · Elke nacht hersteld",
+    "demo.read_only": "Deze demo is alleen-lezen.",
+    "demo.request_too_large": "Het verzoek is te groot.",
+    "demo.rate_limited": "Te veel verzoeken. Probeer het over een minuut opnieuw.",
+    "demo.unavailable": "De demo is tijdelijk niet beschikbaar."
 }

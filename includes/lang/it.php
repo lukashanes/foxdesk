@@ -1952,4 +1952,11 @@ return [
     'review.manual' => 'Copia il link manualmente.',
     'review.changed' => 'Le voci sono cambiate. Ricontrollale prima di condividere.',
     'review.revoke' => 'Revocare questo link?',
+    'demo.open_agent' => 'Apri come agente',
+    'demo.open_client' => 'Apri come cliente',
+    'demo.banner' => 'Dati dimostrativi · Sola lettura · Ripristino ogni notte',
+    'demo.read_only' => 'Questa demo è in sola lettura.',
+    'demo.request_too_large' => 'La richiesta è troppo grande.',
+    'demo.rate_limited' => 'Troppe richieste. Riprova tra un minuto.',
+    'demo.unavailable' => 'La demo è temporaneamente non disponibile.',
 ];

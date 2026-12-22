@@ -1,4 +1,6 @@
 <?php
+
+require_once __DIR__ . '/demo-mode.php';
 /**
  * Remote Update Check Functions
  *
@@ -36,6 +38,9 @@ if (!defined('UPDATE_MAX_DOWNLOAD_SIZE')) {
  */
 function is_update_check_enabled(): bool
 {
+    if (is_demo_mode()) {
+        return false;
+    }
     return (bool) get_setting('update_check_enabled', '1');
 }
 
@@ -47,6 +52,9 @@ function is_update_check_enabled(): bool
  */
 function check_for_updates(bool $force = false)
 {
+    if (is_demo_mode()) {
+        return false;
+    }
     // Return cached result if recent enough (unless forced)
     if (!$force) {
         $last_run = get_setting('update_check_last_run', '');
@@ -128,6 +136,9 @@ function get_cached_update_info()
  */
 function fetch_remote_version_info()
 {
+    if (is_demo_mode()) {
+        return false;
+    }
     // 1. Try foxdesk.net first (custom endpoint — may not exist yet)
     $candidates = [];
 
@@ -181,6 +192,9 @@ function fetch_remote_version_info()
  */
 function fetch_foxdesk_org_version_info()
 {
+    if (is_demo_mode()) {
+        return false;
+    }
     $url = FOXDESK_UPDATE_CHECK_URL;
 
     // Build query string with instance info for analytics
@@ -232,6 +246,9 @@ function fetch_foxdesk_org_version_info()
  */
 function fetch_github_release_info()
 {
+    if (is_demo_mode()) {
+        return false;
+    }
     $repo = FOXDESK_GITHUB_REPO;
     if (empty($repo)) {
         return false;
@@ -403,6 +420,9 @@ function parse_github_release_body(string $body): array
  */
 function download_remote_update(string $url): string|false
 {
+    if (is_demo_mode()) {
+        return false;
+    }
     if (empty($url)) {
         return false;
     }

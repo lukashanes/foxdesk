@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const demoFixtures = require('../../bin/demo-fixtures.json');
 const { execFileSync } = require('child_process');
 
 process.env.E2E_RUN_ID = process.env.E2E_RUN_ID || 'foxdesk-selfhosted-screenshots';
@@ -48,71 +49,7 @@ function seedDemoData() {
   const now = 'NOW()';
   const agentPassword = '$2y$10$abcdefghijklmnopqrstuuF0I9oWV6x3p4GmD0Yj6Hf8wd2Kx0D5u';
 
-  const organizations = [
-    ['Atlas Support', 'ops@atlas.example', 95],
-    ['Cedar Health', 'service@cedar.example', 110],
-    ['Harbor & Co.', 'team@harbor.example', 125],
-    ['Linden Logistics', 'it@linden.example', 105],
-    ['Meridian Retail', 'support@meridian.example', 90]
-  ];
-  const people = [
-    ['sarah.mitchell@example.test', 'Sarah', 'Mitchell', 'agent', 35, 95],
-    ['olivia.reed@example.test', 'Olivia', 'Reed', 'agent', 42, 110],
-    ['daniel.kim@example.test', 'Daniel', 'Kim', 'agent', 38, 105],
-    ['ava.collins@example.test', 'Ava', 'Collins', 'user', 0, 0]
-  ];
-  const ticketSubjects = [
-    'VPN access fails after certificate renewal',
-    'Prepare onboarding for a new finance colleague',
-    'Correct invoice export totals',
-    'Warehouse scanner loses Wi-Fi while roaming',
-    'Customer portal footer needs approved branding',
-    'Review monthly backup restore evidence',
-    'New starter cannot access the shared mailbox',
-    'Update the quarterly service review',
-    'Payment terminal reports intermittent timeouts',
-    'Remove a former employee from client systems',
-    'Import the latest customer contact list',
-    'Investigate slow document uploads',
-    'Set up a recurring security access review',
-    'Prepare the branch office network change',
-    'Correct missing hours in the client report',
-    'Mobile users cannot complete password reset',
-    'Add the new support address to the portal',
-    'Review storage growth and attachment retention',
-    'Replace the expired webhook signing key',
-    'Document the approved incident response steps',
-    'Enable a client contact for the service portal',
-    'Consolidate duplicate requests from email',
-    'Verify the month-end report before sharing',
-    'Plan the laptop refresh for the sales team',
-    'Investigate duplicate notification emails',
-    'Prepare access for the external accountant',
-    'Correct the tax code in the billing export',
-    'Restore a deleted project attachment',
-    'Confirm the new office printer configuration',
-    'Review unresolved requests before the client call',
-    'Update the support rota for the holiday period',
-    'Audit inactive portal accounts',
-    'Create the weekly operations summary',
-    'Resolve calendar synchronization delays',
-    'Check endpoint protection status for remote staff',
-    'Prepare evidence for the compliance review',
-    'Investigate bounced ticket notifications',
-    'Update the client rate for the new agreement',
-    'Separate internal and billable work in the report',
-    'Close completed onboarding requests'
-  ];
-  const summaries = [
-    'Reviewed the request and confirmed the customer impact',
-    'Reproduced the issue and documented the affected workflow',
-    'Applied the agreed change and recorded the result',
-    'Validated the fix with the client-provided example',
-    'Prepared the client-ready implementation summary',
-    'Checked access, ownership, and the follow-up actions',
-    'Compared the source data and corrected the report output',
-    'Completed the requested configuration and verification'
-  ];
+  const { organizations, people, ticketSubjects, summaries, firstTicket } = demoFixtures;
   const agentEmails = [admin.email, people[0][0], people[1][0], people[2][0]];
   const organizationSql = organizations
     .map(([name, email, rate]) => `(${sqlString(name)}, ${sqlString(email)}, ${rate.toFixed(2)}, 1, ${now})`)
@@ -140,16 +77,15 @@ function seedDemoData() {
     const updatedHours = 1 + (index * 7) % 72;
     const dueDate = status === 'done' ? 'NULL' : `DATE_ADD(CURDATE(), INTERVAL ${1 + index % 9} DAY)`;
     const description = index === 0
-      ? '<p>The VPN client asks for MFA on every connection and rejects the code after the first attempt.</p><ul><li>Started after certificate rotation</li><li>Affects finance and operations users</li><li>Screenshot attached by the requester</li></ul>'
+      ? firstTicket.description
       : `<p>${title}. Please keep the request, work notes, and client-facing result together.</p>`;
     return `(${sqlString(hash)}, ${sqlString(title)}, ${sqlString(description)}, ${sqlString(index % 7 === 0 ? 'bug' : 'general')}, ${priorityId(priority)}, ${userId(people[3][0])}, ${orgId(orgIndex)}, ${statusId(status)}, ${typeId(index % 7 === 0 ? 'bug' : 'general')}, ${sqlString(source)}, ${assignee}, ${sqlString(`demo,${source},${priority}`)}, DATE_SUB(NOW(), INTERVAL ${createdDays} DAY), DATE_SUB(NOW(), INTERVAL ${updatedHours} HOUR), ${dueDate})`;
   }).join(',\n      ');
 
-  const comments = [
-    `((SELECT id FROM tickets WHERE hash = 'demo0001'), ${userId(people[3][0])}, '<p>We reproduced this on two laptops. The first MFA code fails immediately after the certificate prompt.</p>', 0, 0, DATE_SUB(NOW(), INTERVAL 3 DAY))`,
-    `((SELECT id FROM tickets WHERE hash = 'demo0001'), ${userId(people[0][0])}, '<p>Checked the identity provider logs and isolated the repeated challenge failure.</p>', 1, 35, DATE_SUB(NOW(), INTERVAL 2 DAY))`,
-    `((SELECT id FROM tickets WHERE hash = 'demo0001'), ${userId(people[0][0])}, '<p>The replacement profile now connects correctly. Please confirm with one finance and one operations user before closure.</p>', 0, 0, DATE_SUB(NOW(), INTERVAL 1 DAY))`
-  ];
+  const comments = firstTicket.comments.map(({ text, staff, internal, minutes }, index) => {
+    const author = userId(people[staff ? 0 : 3][0]);
+    return `((SELECT id FROM tickets WHERE hash = 'demo0001'), ${author}, ${sqlString(`<p>${text}</p>`)}, ${internal}, ${minutes}, DATE_SUB(NOW(), INTERVAL ${firstTicket.comments.length - index} DAY))`;
+  });
   for (let index = 1; index < ticketSubjects.length; index += 1) {
     const hash = `demo${String(index + 1).padStart(4, '0')}`;
     const author = index % 3 === 0 ? people[3][0] : agentEmails[index % agentEmails.length];

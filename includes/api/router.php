@@ -6,6 +6,7 @@
  */
 
 // Include the admin CRUD helper for utility functions
+require_once dirname(__DIR__) . '/demo-mode.php';
 require_once __DIR__ . '/../admin-crud-helper.php';
 
 // Include all API handlers
@@ -55,7 +56,7 @@ function route_api_request($action) {
         api_error('Unauthorized', 401);
     }
 
-    if (!in_array($action, $public_actions, true) && function_exists('ticket_undo_finalize_expired')) {
+    if (!is_demo_mode() && !in_array($action, $public_actions, true) && function_exists('ticket_undo_finalize_expired')) {
         ticket_undo_finalize_expired();
     }
 

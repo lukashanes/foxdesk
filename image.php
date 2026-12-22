@@ -1,4 +1,6 @@
 <?php
+
+require_once __DIR__ . '/includes/demo-gate.php';
 /**
  * Image Proxy - serves uploaded images through PHP.
  *

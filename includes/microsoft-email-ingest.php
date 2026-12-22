@@ -1,4 +1,6 @@
 <?php
+
+require_once __DIR__ . '/demo-mode.php';
 /**
  * Converts Microsoft Graph messages into FoxDesk's existing ticket-ingest model.
  * The current workspace is the routing boundary; Graph credentials are tenant-scoped.
@@ -110,6 +112,9 @@ function microsoft_email_ingest_attachments(array $message, array &$errors): arr
 
 function microsoft_email_ingest_process_message(array $message, array $cfg, bool $dryRun = false): array
 {
+    if (is_demo_mode()) {
+        throw new RuntimeException('Outbound services are disabled in demo mode.');
+    }
     $connection = microsoft_mail_connection() ?? [];
     $mailbox = 'microsoft:' . strtolower((string) ($connection['mailbox_email'] ?? 'mailbox'));
     $uid = microsoft_email_ingest_uid($message);
@@ -320,6 +325,9 @@ function microsoft_email_ingest_process_message(array $message, array $cfg, bool
 
 function microsoft_email_ingest_run(array $options = []): array
 {
+    if (is_demo_mode()) {
+        return ['processed' => 0, 'skipped' => 0, 'failed' => 0, 'checked' => 0, 'details' => [], 'disabled' => true, 'reason' => 'demo_mode'];
+    }
     $result = [
         'processed' => 0,
         'skipped' => 0,

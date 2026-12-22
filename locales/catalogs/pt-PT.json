@@ -1947,5 +1947,12 @@
     "review.copy": "Copiar ligação",
     "review.manual": "Copie a ligação manualmente.",
     "review.changed": "Os registos mudaram. Verifique antes de partilhar.",
-    "review.revoke": "Revogar esta ligação?"
+    "review.revoke": "Revogar esta ligação?",
+    "demo.open_agent": "Abrir como agente",
+    "demo.open_client": "Abrir como cliente",
+    "demo.banner": "Dados de demonstração · Só de leitura · Reposição todas as noites",
+    "demo.read_only": "Esta demonstração é só de leitura.",
+    "demo.request_too_large": "O pedido é demasiado grande.",
+    "demo.rate_limited": "Demasiados pedidos. Tente novamente daqui a um minuto.",
+    "demo.unavailable": "A demonstração está temporariamente indisponível."
 }

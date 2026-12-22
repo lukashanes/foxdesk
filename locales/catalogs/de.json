@@ -1947,5 +1947,12 @@
     "review.copy": "Link kopieren",
     "review.manual": "Kopieren Sie den Link manuell.",
     "review.changed": "Die Einträge wurden geändert. Bitte vor dem Teilen erneut prüfen.",
-    "review.revoke": "Diesen Link deaktivieren?"
+    "review.revoke": "Diesen Link deaktivieren?",
+    "demo.open_agent": "Als Agent öffnen",
+    "demo.open_client": "Als Kunde öffnen",
+    "demo.banner": "Demodaten · Schreibgeschützt · Nächtliche Wiederherstellung",
+    "demo.read_only": "Diese Demo ist schreibgeschützt.",
+    "demo.request_too_large": "Die Anfrage ist zu groß.",
+    "demo.rate_limited": "Zu viele Anfragen. Versuchen Sie es in einer Minute erneut.",
+    "demo.unavailable": "Die Demo ist vorübergehend nicht verfügbar."
 }

@@ -1952,4 +1952,11 @@ return [
     'review.manual' => 'Select the link and copy it manually.',
     'review.changed' => 'The work changed. Review it again before sharing.',
     'review.revoke' => 'Revoke this link?',
+    'demo.open_agent' => 'Open as agent',
+    'demo.open_client' => 'Open as client',
+    'demo.banner' => 'Demo data · Read-only · Reset every night',
+    'demo.read_only' => 'This demo is read-only.',
+    'demo.request_too_large' => 'The request is too large.',
+    'demo.rate_limited' => 'Too many requests. Try again in a minute.',
+    'demo.unavailable' => 'The demo is temporarily unavailable.',
 ];

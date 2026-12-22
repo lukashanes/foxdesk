@@ -1947,5 +1947,12 @@
     "review.copy": "링크 복사",
     "review.manual": "링크를 직접 복사하세요.",
     "review.changed": "기록이 변경되었습니다. 공유하기 전에 다시 확인하세요.",
-    "review.revoke": "링크를 취소하시겠습니까?"
+    "review.revoke": "링크를 취소하시겠습니까?",
+    "demo.open_agent": "상담원으로 열기",
+    "demo.open_client": "고객으로 열기",
+    "demo.banner": "데모 데이터 · 읽기 전용 · 매일 밤 초기화",
+    "demo.read_only": "이 데모는 읽기 전용입니다.",
+    "demo.request_too_large": "요청이 너무 큽니다.",
+    "demo.rate_limited": "요청이 너무 많습니다. 1분 후 다시 시도하세요.",
+    "demo.unavailable": "데모를 일시적으로 사용할 수 없습니다."
 }

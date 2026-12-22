@@ -1952,4 +1952,11 @@ return [
     'review.manual' => 'Bağlantıyı elle kopyalayın.',
     'review.changed' => 'Kayıtlar değişti. Paylaşmadan önce tekrar kontrol edin.',
     'review.revoke' => 'Bu bağlantı iptal edilsin mi?',
+    'demo.open_agent' => 'Temsilci olarak aç',
+    'demo.open_client' => 'Müşteri olarak aç',
+    'demo.banner' => 'Demo verileri · Salt okunur · Her gece sıfırlanır',
+    'demo.read_only' => 'Bu demo salt okunurdur.',
+    'demo.request_too_large' => 'İstek çok büyük.',
+    'demo.rate_limited' => 'Çok fazla istek var. Bir dakika sonra tekrar deneyin.',
+    'demo.unavailable' => 'Demo geçici olarak kullanılamıyor.',
 ];

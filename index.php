@@ -6,11 +6,13 @@
  * Works on any PHP hosting (PHP 8.1+)
  */
 
+require_once __DIR__ . '/includes/demo-gate.php';
+
 // Define base path early so session storage can live inside the app directory.
 define('BASE_PATH', __DIR__);
 
 // Constants (must be defined before session init)
-define('SESSION_LIFETIME', 2592000); // 30 days
+define('SESSION_LIFETIME', is_demo_mode() ? 7200 : 2592000);
 define('REMEMBER_ME_DURATION', 30 * 86400); // 30 days
 
 require_once BASE_PATH . '/includes/session-bootstrap.php';
@@ -32,10 +34,10 @@ ini_set('log_errors', '1');
 require_once BASE_PATH . '/config.php';
 
 // Error reporting (debug on localhost or when APP_DEBUG is set)
-$debug = defined('APP_DEBUG') ? APP_DEBUG : (
+$debug = !is_demo_mode() && (defined('APP_DEBUG') ? APP_DEBUG : (
     strpos($_SERVER['HTTP_HOST'] ?? '', 'localhost') !== false ||
     ($_SERVER['HTTP_HOST'] ?? '') === '127.0.0.1'
-);
+));
 $is_health_request = ($_GET['page'] ?? '') === 'health';
 error_reporting(E_ALL);
 ini_set('display_errors', (!$is_health_request && $debug) ? '1' : '0');
@@ -70,7 +72,14 @@ set_exception_handler(static function (Throwable $error): void {
     echo '<p class="system-notice-copy">Run the FoxDesk database upgrade before using this version.</p>';
     echo '</main></body></html>';
 });
-foxdesk_bootstrap_session();
+if (is_demo_mode()) {
+    require_once BASE_PATH . '/includes/demo-auth.php';
+    if (!$is_health_request) {
+        demo_session_start();
+    }
+} else {
+    foxdesk_bootstrap_session();
+}
 
 // Force UTF-8 for all HTML responses to prevent mojibake in translations.
 ini_set('default_charset', 'UTF-8');
@@ -81,7 +90,7 @@ header('Content-Type: text/html; charset=UTF-8');
 // and automatically removed on completion. If update crashes, auto-expires
 // after 10 minutes so the app is never permanently locked out.
 $maintenance_file = BASE_PATH . '/.maintenance';
-if (file_exists($maintenance_file)) {
+if (!is_demo_mode() && file_exists($maintenance_file)) {
     $mtime = (int) @file_get_contents($maintenance_file);
     if ($mtime > 0 && (time() - $mtime) < 600) {
         // Allow the admin who started the update to pass through
@@ -129,6 +138,13 @@ if (defined('DB_HOST')) {
 require_once BASE_PATH . '/includes/functions.php';
 require_once BASE_PATH . '/includes/auth.php';
 send_security_headers();
+if (is_demo_mode()) {
+    header_remove('Content-Security-Policy-Report-Only');
+    header("Content-Security-Policy: default-src 'self'; base-uri 'self'; frame-ancestors 'self'; "
+        . "script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+        . "img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; "
+        . "worker-src 'none'; form-action 'self'; object-src 'none'");
+}
 
 function foxdesk_authenticated_home_page(): string
 {
@@ -139,14 +155,19 @@ function foxdesk_authenticated_home_page(): string
 $page = isset($_GET['page']) ? $_GET['page'] : foxdesk_authenticated_home_page();
 $action = isset($_GET['action']) ? $_GET['action'] : '';
 
-if (function_exists('migration_cloud_should_redirect_after_cutover') && migration_cloud_should_redirect_after_cutover($page)) {
+if (is_demo_mode() && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    demo_handle_auth_post($page);
+}
+
+if (!is_demo_mode() && function_exists('migration_cloud_should_redirect_after_cutover') && migration_cloud_should_redirect_after_cutover($page)) {
     migration_cloud_cutover_response();
 }
 
 // Shared-hosting fallback scheduler: check early so public/login page loads can
 // also trigger IMAP ingest when no real cron is available.
 if (
-    !(function_exists('migration_cloud_cutover_active') && migration_cloud_cutover_active())
+    !is_demo_mode()
+    && !(function_exists('migration_cloud_cutover_active') && migration_cloud_cutover_active())
     && !in_array($page, ['cron', 'api', 'health'], true)
     && file_exists(BASE_PATH . '/includes/pseudo-cron.php')
 ) {
@@ -170,7 +191,7 @@ if (!in_array($page, $public_pages)) {
     // Security: Ensure session user actually exists in DB
     if (!current_user()) {
         // If an impersonated account became inactive/deleted, restore admin session instead of hard logout.
-        if (!empty($_SESSION['impersonator_id'])) {
+        if (!is_demo_mode() && !empty($_SESSION['impersonator_id'])) {
             $admin_id = (int) $_SESSION['impersonator_id'];
             if ($admin_id > 0) {
                 $admin_sql = "SELECT * FROM users WHERE id = ? AND is_active = 1";
@@ -214,7 +235,7 @@ if (!in_array($page, $public_pages)) {
 // Live 2FA enforcement: check on every page load whether user's role requires 2FA
 // Handles both: (a) flag already set from login, (b) admin enabling requirement while user is logged in
 // Also clears the flag if admin removes the requirement or user completes setup
-if (!empty($_SESSION['user_id']) && $page !== 'login' && $page !== 'logout' && $page !== 'api' && $page !== 'cron' && $page !== 'health') {
+if (!is_demo_mode() && !empty($_SESSION['user_id']) && $page !== 'login' && $page !== 'logout' && $page !== 'api' && $page !== 'cron' && $page !== 'health') {
     require_once BASE_PATH . '/includes/totp.php';
     ensure_totp_columns();
     $role = $_SESSION['user_role'] ?? '';
@@ -252,6 +273,11 @@ if ($page === 'health') {
         $health['status'] = 'error';
         $health['db'] = false;
     }
+    if (is_demo_mode()) {
+        http_response_code($health['db'] ? 200 : 503);
+        echo json_encode(['db' => $health['db']]);
+        exit;
+    }
     $health['php'] = PHP_VERSION;
     $health['timestamp'] = gmdate('Y-m-d\TH:i:s\Z');
     echo json_encode($health);
@@ -272,7 +298,7 @@ if ($page === 'api') {
 }
 
 // Log page view for authenticated users (lightweight activity tracking)
-if (is_logged_in() && function_exists('page_views_table_exists')) {
+if (!is_demo_mode() && is_logged_in() && function_exists('page_views_table_exists')) {
     try {
         if (ensure_page_views_table()) {
             $pv_section = ($page === 'admin' && isset($_GET['section'])) ? $_GET['section'] : null;
@@ -287,7 +313,7 @@ if (is_logged_in() && function_exists('page_views_table_exists')) {
 }
 
 // Log request to debug_log if available
-if (function_exists('debug_log')) {
+if (!is_demo_mode() && function_exists('debug_log')) {
     $log_post = $_POST;
     $log_get = $_GET;
     // Sanitize sensitive fields

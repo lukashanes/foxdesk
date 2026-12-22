@@ -1947,5 +1947,12 @@
     "review.copy": "复制链接",
     "review.manual": "请手动复制链接。",
     "review.changed": "记录已更改。请在分享前重新检查。",
-    "review.revoke": "撤销此链接？"
+    "review.revoke": "撤销此链接？",
+    "demo.open_agent": "以客服身份打开",
+    "demo.open_client": "以客户身份打开",
+    "demo.banner": "演示数据 · 只读 · 每晚重置",
+    "demo.read_only": "此演示为只读模式。",
+    "demo.request_too_large": "请求过大。",
+    "demo.rate_limited": "请求过多，请在一分钟后重试。",
+    "demo.unavailable": "演示暂时不可用。"
 }

@@ -1,4 +1,10 @@
 <?php
+
+require_once __DIR__ . '/includes/demo-gate.php';
+
+if (is_demo_mode()) {
+    exit(1);
+}
 /**
  * FoxDesk - Database Upgrade Script
  *

@@ -3,6 +3,8 @@
  * Authentication Functions
  */
 
+require_once __DIR__ . '/demo-mode.php';
+
 if (!function_exists('foxdesk_request_is_https')) {
     function foxdesk_request_is_https(): bool
     {
@@ -36,6 +38,10 @@ if (!function_exists('foxdesk_request_is_https')) {
 if (!function_exists('foxdesk_request_uses_trusted_proxy')) {
     function foxdesk_request_uses_trusted_proxy(): bool
     {
+        if (is_demo_mode()) {
+            require_once __DIR__ . '/demo-gate.php';
+            return demo_uses_trusted_proxy($_SERVER);
+        }
         if (defined('TRUST_PROXY') && TRUST_PROXY) {
             return true;
         }
@@ -68,6 +74,12 @@ if (!function_exists('foxdesk_request_uses_trusted_proxy')) {
  */
 function is_logged_in()
 {
+    if (is_demo_mode() && (
+        ($_SESSION['demo_expires'] ?? 0) <= time()
+        || !in_array($_SESSION['user_role'] ?? '', ['agent', 'user'], true)
+    )) {
+        return false;
+    }
     return isset($_SESSION['user_id']) && $_SESSION['user_id'] > 0;
 }
 
@@ -95,7 +107,13 @@ function current_user($force_refresh = false)
         if (users_deleted_at_column_exists()) {
             $sql .= " AND deleted_at IS NULL";
         }
-        $user = db_fetch_one($sql, [$_SESSION['user_id']]);
+        $params = [$_SESSION['user_id']];
+        if (is_demo_mode()) {
+            $sql .= ' AND email = ? AND role = ?';
+            $params[] = $_SESSION['user_email'];
+            $params[] = $_SESSION['user_role'];
+        }
+        $user = db_fetch_one($sql, $params);
     }
 
     return $user;
@@ -140,6 +158,9 @@ function is_agent()
  */
 function login($email, $password)
 {
+    if (is_demo_mode()) {
+        return false;
+    }
     $sql = "SELECT * FROM users WHERE email = ? AND is_active = 1";
     if (users_deleted_at_column_exists()) {
         $sql .= " AND deleted_at IS NULL";
@@ -172,9 +193,9 @@ function logout()
 {
     $user_id = $_SESSION['user_id'] ?? null;
 
-    if ($user_id) {
+    if ($user_id && !is_demo_mode()) {
         clear_remember_token($user_id);
-    } else {
+    } elseif (!is_demo_mode()) {
         clear_remember_cookie();
     }
 
@@ -238,6 +259,9 @@ function ensure_remember_token_column()
  */
 function set_remember_token($user_id)
 {
+    if (is_demo_mode()) {
+        return;
+    }
     if (!ensure_remember_token_column()) return;
 
     $user = db_fetch_one("SELECT * FROM users WHERE id = ? AND is_active = 1", [(int) $user_id]);
@@ -273,6 +297,9 @@ function set_remember_token($user_id)
  */
 function validate_remember_token()
 {
+    if (is_demo_mode()) {
+        return false;
+    }
     if (empty($_COOKIE['foxdesk_remember'])) return false;
     if (!ensure_remember_token_column()) return false;
 
@@ -954,6 +981,9 @@ function api_token_log_action(string $action, array $response = [], int $status_
  */
 function authenticate_api_token()
 {
+    if (is_demo_mode()) {
+        return null;
+    }
     if (!api_tokens_table_exists()) {
         return null;
     }

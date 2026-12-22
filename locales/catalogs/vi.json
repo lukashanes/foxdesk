@@ -1947,5 +1947,12 @@
     "review.copy": "Sao chép liên kết",
     "review.manual": "Hãy sao chép liên kết thủ công.",
     "review.changed": "Các mục đã thay đổi. Hãy kiểm tra lại trước khi chia sẻ.",
-    "review.revoke": "Thu hồi liên kết này?"
+    "review.revoke": "Thu hồi liên kết này?",
+    "demo.open_agent": "Mở với vai trò nhân viên hỗ trợ",
+    "demo.open_client": "Mở với vai trò khách hàng",
+    "demo.banner": "Dữ liệu mẫu · Chỉ đọc · Khôi phục mỗi đêm",
+    "demo.read_only": "Bản dùng thử này chỉ cho phép đọc.",
+    "demo.request_too_large": "Yêu cầu quá lớn.",
+    "demo.rate_limited": "Có quá nhiều yêu cầu. Hãy thử lại sau một phút.",
+    "demo.unavailable": "Bản dùng thử tạm thời không khả dụng."
 }

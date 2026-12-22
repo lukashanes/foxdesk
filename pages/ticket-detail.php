@@ -8,7 +8,7 @@ $ticket_hash = is_string($ticket_hash_input) ? trim($ticket_hash_input) : null;
 $ticket_hash_requested = array_key_exists('t', $_GET) || array_key_exists('hash', $_GET);
 $ticket_id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 // Migrate ticket hashes on first access (one-time operation)
-if (function_exists('migrate_ticket_hashes')) {
+if (!is_demo_mode() && function_exists('migrate_ticket_hashes')) {
     migrate_ticket_hashes();
 }
 // Get ticket by hash or ID
@@ -39,7 +39,7 @@ if (isset($_GET['preview_user'])) {
     return;
 }
 // Auto mark ALL notifications for this ticket as read when viewing it
-if (function_exists('mark_ticket_notifications_read')) {
+if (!is_demo_mode() && function_exists('mark_ticket_notifications_read')) {
     mark_ticket_notifications_read($ticket_id, (int) $user['id']);
 }
 $page_title = $ticket['title'];

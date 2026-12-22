@@ -21,7 +21,7 @@ if (is_admin() && file_exists(__DIR__ . '/update-check-functions.php')) {
 }
 
 // Pseudo-cron: trigger background tasks on page load (WordPress-style)
-if (file_exists(__DIR__ . '/pseudo-cron.php')) {
+if (!is_demo_mode() && file_exists(__DIR__ . '/pseudo-cron.php')) {
     require_once __DIR__ . '/pseudo-cron.php';
     pseudo_cron_check();
 }
@@ -110,6 +110,7 @@ if (file_exists(__DIR__ . '/pseudo-cron.php')) {
     }
     ?>
     <link rel="icon" id="favicon" type="<?php echo $favicon_type; ?>" href="<?php echo $favicon_href; ?>">
+    <?php if (!is_demo_mode()): ?>
     <!-- PWA -->
     <link rel="manifest" href="manifest.php">
     <meta name="theme-color" content="<?php echo e($settings['primary_color'] ?? '#3b82f6'); ?>">
@@ -117,6 +118,7 @@ if (file_exists(__DIR__ . '/pseudo-cron.php')) {
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <?php endif; ?>
     <?php if (is_agent()): ?>
     <!-- Active timer favicon (preloaded for JS swap — agents/admins only) -->
     <link rel="preload" id="favicon-timer" as="image" type="image/svg+xml" href="data:image/svg+xml,<?php echo rawurlencode('<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 32 32\'><rect width=\'32\' height=\'32\' rx=\'6\' fill=\'#22c55e\'/><circle cx=\'16\' cy=\'16\' r=\'10\' fill=\'none\' stroke=\'white\' stroke-width=\'2\'/><path d=\'M16 10 L16 16 L20 16\' fill=\'none\' stroke=\'white\' stroke-width=\'2\' stroke-linecap=\'round\'/></svg>'); ?>">
@@ -327,7 +329,7 @@ if (file_exists(__DIR__ . '/pseudo-cron.php')) {
 
                 <?php $is_new_ticket = ($page ?? '') === 'new-ticket'; ?>
                 <?php $has_quick_start = (is_admin() || is_agent()) && function_exists('ticket_time_table_exists') && ticket_time_table_exists(); ?>
-                <?php if ($has_quick_start): ?>
+                <?php if (!is_demo_mode() && $has_quick_start): ?>
                     <button type="button"
                         class="nav-item nav-item--cta nav-item--button"
                         data-quick-start-work
@@ -335,7 +337,7 @@ if (file_exists(__DIR__ . '/pseudo-cron.php')) {
                         <?php echo get_icon('play', 'nav-item__icon'); ?>
                         <span><?php echo e(t('Start work')); ?></span>
                     </button>
-                <?php else: ?>
+                <?php elseif (!is_demo_mode()): ?>
                     <a href="<?php echo url('new-ticket'); ?>"
                         class="nav-item nav-item--cta <?php echo $is_new_ticket ? 'active' : ''; ?>"
                         title="<?php echo e(t('New ticket')); ?>"
@@ -448,11 +450,13 @@ if (file_exists(__DIR__ . '/pseudo-cron.php')) {
                 role="menu" aria-label="<?php echo e(t('User menu')); ?>">
 
                 <!-- Profile -->
+                <?php if (!is_demo_mode()): ?>
                 <a href="<?php echo url('profile'); ?>" role="menuitem"
                     class="sidebar-user-menu__item flex items-center gap-3 px-4 py-2.5 text-sm transition-colors sidebar-hover">
                     <?php echo get_icon('user', 'w-4 h-4'); ?>
                     <span><?php echo e(t('My profile')); ?></span>
                 </a>
+                <?php endif; ?>
 
                 <!-- Dark Mode Toggle -->
                 <button onclick="toggleTheme(); event.stopPropagation();" role="menuitem"
@@ -476,11 +480,15 @@ if (file_exists(__DIR__ . '/pseudo-cron.php')) {
                 <div class="border-t my-2 border-theme-light" role="separator"></div>
 
                 <!-- Logout -->
+                <?php if (is_demo_mode()): ?>
+                    <?php require BASE_PATH . '/includes/components/demo-logout.php'; ?>
+                <?php else: ?>
                 <a href="<?php echo url('logout'); ?>" role="menuitem"
                     class="flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 transition-colors hover:bg-red-50">
                     <?php echo get_icon('sign-out-alt', 'w-4 h-4'); ?>
                     <span><?php echo e(t('Sign out')); ?></span>
                 </a>
+                <?php endif; ?>
             </div>
         </div>
     </aside>
@@ -489,6 +497,7 @@ if (file_exists(__DIR__ . '/pseudo-cron.php')) {
 
     <!-- Main Content -->
     <main id="main-content" class="main-content min-h-screen">
+        <?php if (is_demo_mode()) require BASE_PATH . '/includes/components/demo-banner.php'; ?>
         <!-- Mobile Header -->
         <header class="app-topbar mobile-header bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
             <button onclick="toggleSidebar()" id="mobile-menu-btn" class="p-2 rounded-xl transition-all sidebar-hover text-theme-secondary" aria-label="<?php echo e(t('Open menu')); ?>" aria-expanded="false" aria-controls="sidebar">
@@ -530,6 +539,9 @@ if (file_exists(__DIR__ . '/pseudo-cron.php')) {
                             </p>
                             <p class="text-xs truncate text-theme-muted"><?php echo e($user['email']); ?></p>
                         </div>
+                        <?php if (is_demo_mode()): ?>
+                            <?php require BASE_PATH . '/includes/components/demo-logout.php'; ?>
+                        <?php else: ?>
                         <a href="<?php echo url('profile'); ?>" role="menuitem"
                             class="sidebar-user-menu__item flex items-center gap-3 px-4 py-2.5 text-sm transition-colors sidebar-hover">
                             <?php echo get_icon('user', 'w-4 opacity-70'); ?>
@@ -540,6 +552,7 @@ if (file_exists(__DIR__ . '/pseudo-cron.php')) {
                             <?php echo get_icon('sign-out-alt', 'w-4 opacity-70'); ?>
                             <span><?php echo e(t('Sign out')); ?></span>
                         </a>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -609,12 +622,14 @@ if (file_exists(__DIR__ . '/pseudo-cron.php')) {
             <div class="flex items-center justify-between px-4 py-3 border-b border-theme-light">
                 <h3 class="font-semibold text-sm text-theme-primary"><?php echo e(t('Notifications')); ?></h3>
                 <div class="flex items-center gap-3">
+                    <?php if (!is_demo_mode()): ?>
                     <button onclick="togglePushNotifications()" id="push-toggle-btn"
                         class="notification-toggle-btn is-hidden p-1 rounded transition-colors hover:bg-gray-100 dark:hover:bg-gray-700"
                         title="<?php echo e(t('Push notifications')); ?>">
                         <span class="push-icon-on is-hidden"><?php echo get_icon('bell', 'w-4 h-4'); ?></span>
                         <span class="push-icon-off"><?php echo get_icon('bell-slash', 'w-4 h-4'); ?></span>
                     </button>
+                    <?php endif; ?>
                     <button onclick="toggleNotifSound()" id="notif-sound-toggle"
                         class="notification-toggle-btn p-1 rounded transition-colors hover:bg-gray-100 dark:hover:bg-gray-700"
                         title="<?php echo e(t('Toggle sound')); ?>">

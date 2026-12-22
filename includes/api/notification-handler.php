@@ -9,6 +9,8 @@
  *   - mark-all-notifications-read : Mark all as read
  */
 
+require_once dirname(__DIR__) . '/demo-mode.php';
+
 /**
  * GET: Fetch notifications for the current user.
  *
@@ -29,7 +31,9 @@ function api_get_notifications()
     $result = get_user_notifications((int) $user['id'], $limit, $offset, !$include_resolved);
 
     // Update "seen" timestamp so badge count resets
-    update_notifications_seen((int) $user['id']);
+    if (!is_demo_mode()) {
+        update_notifications_seen((int) $user['id']);
+    }
 
     // Group by date, then sub-group by ticket
     $grouped = group_notifications($result['notifications']);

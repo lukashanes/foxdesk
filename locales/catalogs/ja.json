@@ -1947,5 +1947,12 @@
     "review.copy": "リンクをコピー",
     "review.manual": "リンクを手動でコピーしてください。",
     "review.changed": "記録が変更されました。共有前にもう一度確認してください。",
-    "review.revoke": "リンクを無効にしますか？"
+    "review.revoke": "リンクを無効にしますか？",
+    "demo.open_agent": "担当者として開く",
+    "demo.open_client": "顧客として開く",
+    "demo.banner": "デモデータ · 閲覧専用 · 毎晩リセット",
+    "demo.read_only": "このデモは閲覧専用です。",
+    "demo.request_too_large": "リクエストが大きすぎます。",
+    "demo.rate_limited": "リクエストが多すぎます。1分後に再試行してください。",
+    "demo.unavailable": "デモは一時的に利用できません。"
 }

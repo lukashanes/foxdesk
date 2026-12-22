@@ -1,4 +1,6 @@
 <?php
+
+require_once __DIR__ . '/demo-mode.php';
 /**
  * Incoming Email Ingest Functions
  *
@@ -189,6 +191,9 @@ function email_ingest_config()
  */
 function email_ingest_run($options = [])
 {
+    if (is_demo_mode()) {
+        return ['processed' => 0, 'skipped' => 0, 'failed' => 0, 'checked' => 0, 'details' => [], 'disabled' => true, 'reason' => 'demo_mode'];
+    }
     $result = [
         'processed' => 0,
         'skipped' => 0,
@@ -291,6 +296,9 @@ function email_ingest_run($options = [])
  */
 function email_ingest_test_connection($overrides = [])
 {
+    if (is_demo_mode()) {
+        throw new RuntimeException('Outbound services are disabled in demo mode.');
+    }
     require_once BASE_PATH . '/includes/microsoft-mail-functions.php';
     if (microsoft_mail_is_active('inbound')) {
         $profile = microsoft_mail_test_connection();

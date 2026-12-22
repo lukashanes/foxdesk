@@ -1,4 +1,6 @@
 <?php
+
+require_once dirname(__DIR__) . '/includes/demo-gate.php';
 /**
  * API Endpoints - Main Entry Point
  *
