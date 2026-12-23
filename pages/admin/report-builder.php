@@ -119,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $success = update_report_template($update_id, $report_data);
             } catch (Throwable $e) {
                 $success = false;
-                error_log('Report builder update failed: ' . $e->getMessage());
+                error_log('Report builder update failed');
             }
 
             if ($success) {
@@ -134,7 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $report_id = create_report_template($report_data);
             } catch (Throwable $e) {
                 $report_id = false;
-                error_log('Report builder create failed: ' . $e->getMessage());
+                error_log('Report builder create failed');
             }
 
             if ($report_id) {
@@ -313,7 +313,7 @@ try {
         ];
     }
 } catch (Throwable $e) {
-    error_log('Report builder latest settings load failed: ' . $e->getMessage());
+    error_log('Report builder latest settings load failed');
 }
 
 include BASE_PATH . '/includes/header.php';

@@ -20,6 +20,7 @@ function ticket_audience_preview_filter(array $target, array $comments, array $a
     $team = in_array($target['role'] ?? '', ['admin', 'agent'], true);
     $comments = array_values(array_filter($comments, static fn($comment) => $team || empty($comment['is_internal'])));
     $visible_ids = array_flip(array_column($comments, 'id'));
-    $attachments = array_values(array_filter($attachments, static fn($attachment) => empty($attachment['comment_id']) || isset($visible_ids[$attachment['comment_id']])));
+    $attachments = array_values(array_filter($attachments, static fn($attachment) => ($team || empty($attachment['is_internal']))
+        && (empty($attachment['comment_id']) || isset($visible_ids[$attachment['comment_id']]))));
     return ['comments' => $comments, 'attachments' => $attachments, 'time_entries' => $team ? $time_entries : [], 'team' => $team];
 }

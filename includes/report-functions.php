@@ -859,7 +859,7 @@ function process_scheduled_reports(): void
                 send_scheduled_report_email($report, $date_from, $date_to);
             }
         } catch (Throwable $e) {
-            error_log('[scheduled-reports] Error processing report #' . $report['id'] . ': ' . $e->getMessage());
+            error_log('[scheduled-reports] Error processing report #' . (int) $report['id']);
         }
     }
 }
@@ -990,7 +990,7 @@ function send_scheduled_report_email(array $report, string $date_from, string $d
             try {
                 send_email($email, $subject, $body, true, true);
             } catch (Throwable $e) {
-                error_log("[scheduled-reports] Failed to email {$email}: " . $e->getMessage());
+                error_log('[scheduled-reports] Report delivery failed.');
             }
         }
     }

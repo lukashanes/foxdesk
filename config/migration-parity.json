@@ -11,7 +11,11 @@
     {"semanticId": "microsoft-mail-connections", "file": "2026081703_microsoft_mail_connections.sql", "sha256": "0151f68ae78bc05b0425fafcaa9a1871e9497905a5d5aa02dd3b9e0a09e30478"},
     {"semanticId": "time-entry-clock-times", "file": "2026111201_time_entry_clock_times.php", "sha256": "6845c425a3322c356c0008f89bc9a612ccab21ea2804ea8e342d94f69453f97e"},
     {"semanticId": "agent-plan-receipts", "file": "2026121502_agent_plan_receipts.sql", "sha256": "43eb213bd7f6b336145d2d957e10ba7cb82426971a5029501e9bf28faa7a2f53"},
-    {"semanticId": "reviewed-work", "file": "2026121503_reviewed_work.php", "sha256": "520a29c6728acc865171893a58791de32822728ae79c767e6a43abd30d4e64b4"}
+    {"semanticId": "reviewed-work", "file": "2026121503_reviewed_work.php", "sha256": "520a29c6728acc865171893a58791de32822728ae79c767e6a43abd30d4e64b4"},
+    {"semanticId": "purge-legacy-request-logs", "file": "2026122101_purge_legacy_request_logs.php", "sha256": "6dcbff831454be67e9c8a28e58e960dc8b4d5564f63f10edb41aaab9e4b6c9f0"}
   ],
-  "editionOnly": []
+  "editionOnly": [
+    {"semanticId":"self-hosted-auth-credential-version","file":"2026112401_auth_version.php","sha256":"2bdf4e90140abe1e5ee4d07cd475e45f3473afd9704b6690e6d52765ce39156c","reason":"Self-hosted credentials; SaaS mobile and pairing tables are absent."},
+    {"semanticId":"self-hosted-attachment-visibility","file":"2026121504_attachment_visibility.php","sha256":"e3ab0c78565055108192fc567ee6308dae91f1cdf38795e33120438f575220eb","reason":"Preserves comment provenance and visibility for shared attachments in self-hosted."}
+  ]
 }

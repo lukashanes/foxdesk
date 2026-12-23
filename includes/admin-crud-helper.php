@@ -258,7 +258,7 @@ function move_item_down($table, $id) {
 function api_success($data = []) {
     $response = array_merge(['success' => true], $data);
     if (!empty($GLOBALS['is_api_token_auth'])) {
-        $action = (string) ($GLOBALS['api_current_action'] ?? ($_GET['action'] ?? ''));
+        $action = (string) ($GLOBALS['api_current_action'] ?? 'unknown');
         if (function_exists('api_idempotency_store_success')) {
             try {
                 api_idempotency_store_success($response);
@@ -289,7 +289,7 @@ function api_error($message, $code = 400, array $details = []) {
         api_idempotency_release_pending();
     }
     if (!empty($GLOBALS['is_api_token_auth']) && function_exists('api_token_log_action')) {
-        api_token_log_action((string) ($GLOBALS['api_current_action'] ?? ($_GET['action'] ?? '')), ['error' => $message], $code);
+        api_token_log_action((string) ($GLOBALS['api_current_action'] ?? 'unknown'), [], $code);
     }
     header('Content-Type: application/json; charset=UTF-8');
     try {
@@ -319,7 +319,11 @@ function require_admin_post() {
  * Get JSON input from request body
  */
 function get_json_input() {
-    $raw = (string) file_get_contents('php://input');
+    try {
+        $raw = security_read_request_body();
+    } catch (LengthException $e) {
+        api_error('Request body exceeds the size limit.', 413);
+    }
     if ($raw === '') {
         return [];
     }

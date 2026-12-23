@@ -270,7 +270,8 @@ function microsoft_email_ingest_process_message(array $message, array $cfg, bool
                 @unlink($file);
             }
         }
-        email_ingest_log($mailbox, $uid, $messageId, 'failed', 'processing_failed', $e->getMessage(), [
+        $error = email_ingest_processing_error($e);
+        email_ingest_log($mailbox, $uid, $messageId, 'failed', 'processing_failed', $error, [
             'sender_email' => $fromEmail,
             'subject' => $subject,
             'ticket_id' => $ticketId > 0 ? $ticketId : null,
@@ -279,7 +280,7 @@ function microsoft_email_ingest_process_message(array $message, array $cfg, bool
             'uid' => $uid,
             'status' => 'failed',
             'reason' => 'processing_failed',
-            'error' => $e->getMessage(),
+            'error' => $error,
             'message_id' => $messageId,
         ];
     }
@@ -304,7 +305,7 @@ function microsoft_email_ingest_process_message(array $message, array $cfg, bool
         }
         email_ingest_send_requester_notifications($ticketId, $ticketCreated, $requester);
     } catch (Throwable $e) {
-        error_log('Microsoft email ingest post-processing failed: ' . $e->getMessage());
+        error_log('Microsoft email ingest post-processing failed');
     }
 
     return [
@@ -354,7 +355,7 @@ function microsoft_email_ingest_run(array $options = []): array
                     'uid' => microsoft_email_ingest_uid($message),
                     'status' => 'failed',
                     'reason' => 'exception',
-                    'error' => $e->getMessage(),
+                    'error' => 'Microsoft message operation failed.',
                 ];
             }
             $status = in_array($outcome['status'] ?? '', ['processed', 'skipped', 'failed'], true)
@@ -371,7 +372,7 @@ function microsoft_email_ingest_run(array $options = []): array
                         'uid' => $outcome['uid'] ?? null,
                         'status' => 'failed',
                         'reason' => 'microsoft_message_finalize_failed',
-                        'error' => $e->getMessage(),
+                        'error' => 'Microsoft message operation failed.',
                     ];
                     $result['failed']++;
                 }
@@ -379,7 +380,7 @@ function microsoft_email_ingest_run(array $options = []): array
         }
         microsoft_mail_record_sync();
     } catch (Throwable $e) {
-        microsoft_mail_record_sync($e->getMessage());
+        microsoft_mail_record_sync('Message synchronization failed.');
         throw $e;
     }
 

@@ -109,12 +109,12 @@ function get_db()
                     $db = create_pdo_connection('localhost');
                     return $db;
                 } catch (PDOException $fallback_exception) {
-                    error_log('Database connection failed (fallback): ' . $fallback_exception->getMessage());
+                    error_log('Database connection failed (fallback)');
                     die('Database connection error. Please check your configuration.');
                 }
             }
 
-            error_log('Database connection failed: ' . $e->getMessage());
+            error_log('Database connection failed');
             die('Database connection error. Please check your configuration.');
         }
     }
@@ -350,7 +350,7 @@ function schema_is_ready(string $feature, array $tables = [], array $columns = [
         schema_require($feature, $tables, $columns);
         return true;
     } catch (FoxDeskDatabaseUpgradeRequired $e) {
-        error_log($e->getMessage());
+        error_log('FoxDesk database upgrade required.');
         return false;
     }
 }

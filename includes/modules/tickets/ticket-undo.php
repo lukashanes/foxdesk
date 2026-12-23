@@ -19,6 +19,13 @@ function ticket_undo_stage(string $type, int $resource_id, int $ticket_id, int $
         throw new InvalidArgumentException('Unsupported undo resource type.');
     }
 
+    // The attachment foreign key is cleared when an internal comment is
+    // deleted. Keep those files staff-only throughout deletion and undo.
+    if ($type === 'comment' && !empty($payload['comment']['is_internal']) && !empty($payload['attachment_ids'])) {
+        schema_require('internal attachment protection', [], ['attachments' => ['is_internal']]);
+        db_update('attachments', ['is_internal' => 1], 'ticket_id = ? AND comment_id = ?', [$ticket_id, $resource_id]);
+    }
+
     $token = bin2hex(random_bytes(24));
     db_insert('pending_deletions', [
         'tenant_id' => function_exists('current_tenant_id') ? current_tenant_id() : 0,

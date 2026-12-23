@@ -343,7 +343,7 @@ if (!function_exists('foxdesk_create_session_pdo')) {
                 ]);
                 return $pdo;
             } catch (Throwable $e) {
-                error_log('FoxDesk session DB connection failed for host ' . $host . ': ' . $e->getMessage());
+                error_log('FoxDesk session DB connection failed.');
             }
         }
 
@@ -371,7 +371,7 @@ if (!function_exists('foxdesk_ensure_app_sessions_table')) {
             $checked = true;
             return true;
         } catch (Throwable $e) {
-            error_log('FoxDesk could not prepare app_sessions table: ' . $e->getMessage());
+            error_log('FoxDesk could not prepare app_sessions table');
             return false;
         }
     }

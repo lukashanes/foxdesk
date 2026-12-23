@@ -14,7 +14,7 @@ function api_ticket_workflow(): void
     } catch (DomainException $error) {
         ticket_workflow_api_error($ticket, $user, $error);
     } catch (Throwable $error) {
-        error_log('Ticket workflow failed: ' . $error->getMessage());
+        error_log('Ticket workflow failed');
         api_error(t('workflow.save_failed'), 500);
     }
     api_success($result);

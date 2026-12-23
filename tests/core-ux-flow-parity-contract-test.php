@@ -34,7 +34,7 @@ foreach ([
 
 $header = read_core_ux_flow_file($root, 'includes/header.php');
 foreach ([
-    "t('Work')",
+    "url('work')",
     "t('Tickets')",
     "t('New ticket')",
     "t('Reports')",

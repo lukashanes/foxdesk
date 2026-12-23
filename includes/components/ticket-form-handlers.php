@@ -615,6 +615,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     db_insert('attachments', [
                         'ticket_id' => $ticket_id,
                         'comment_id' => $comment_id,
+                        'is_comment_attachment' => 1,
                         'filename' => $result['filename'],
                         'original_name' => $result['original_name'],
                         'mime_type' => $result['mime_type'],
@@ -697,7 +698,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $workflow_db->commit();
         } catch (Throwable $error) {
             if ($workflow_db->inTransaction()) $workflow_db->rollBack();
-            error_log('Ticket update failed: ' . $error->getMessage());
+            error_log('Ticket update failed');
             flash($error instanceof DomainException ? $error->getMessage() : t('workflow.save_failed'), 'error');
             redirect('ticket', ['id' => $ticket_id]);
         }

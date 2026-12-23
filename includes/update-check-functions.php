@@ -266,7 +266,7 @@ function fetch_github_release_info()
     $release = json_decode($response, true);
     if (!is_array($release) || empty($release['tag_name'])) {
         if (function_exists('debug_log')) {
-            debug_log('GitHub release check: invalid response', ['response' => substr($response, 0, 500)], 'warning', 'update-check');
+            debug_log('GitHub release check: invalid response', [], 'warning', 'update-check');
         }
         return false;
     }
@@ -431,7 +431,7 @@ function download_remote_update(string $url): string|false
 
     if (!$is_trusted) {
         if (function_exists('debug_log')) {
-            debug_log('Update download blocked: untrusted source', ['url' => $url, 'host' => $host], 'warning', 'update-check');
+            debug_log('Update download blocked: untrusted source', [], 'warning', 'update-check');
         }
         return false;
     }
@@ -467,7 +467,7 @@ function download_remote_update(string $url): string|false
     $remote = @fopen($url, 'rb', false, $context);
     if ($remote === false) {
         if (function_exists('debug_log')) {
-            debug_log('Update download failed: could not open URL', ['url' => $url], 'error', 'update-check');
+            debug_log('Update download failed: could not open URL', [], 'error', 'update-check');
         }
         return false;
     }
@@ -476,7 +476,7 @@ function download_remote_update(string $url): string|false
     if ($local === false) {
         fclose($remote);
         if (function_exists('debug_log')) {
-            debug_log('Update download failed: could not create temp file', ['path' => $temp_file], 'error', 'update-check');
+            debug_log('Update download failed: could not create temp file', [], 'error', 'update-check');
         }
         return false;
     }
@@ -518,7 +518,7 @@ function download_remote_update(string $url): string|false
     if ($zip->open($temp_file) !== true) {
         @unlink($temp_file);
         if (function_exists('debug_log')) {
-            debug_log('Update download failed: not a valid ZIP', ['path' => $temp_file], 'error', 'update-check');
+            debug_log('Update download failed: not a valid ZIP', [], 'error', 'update-check');
         }
         return false;
     }

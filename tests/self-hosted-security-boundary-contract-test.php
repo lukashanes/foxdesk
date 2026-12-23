@@ -69,7 +69,7 @@ $assert(str_contains($ticket_crud, 'return can_see_ticket($ticket, $user);'), 'A
 
 $assert(str_contains($uploads, 'function attachment_user_can_access'), 'Attachment access helper is missing.');
 $assert(str_contains($uploads, 'can_see_ticket($ticket, $user)'), 'Attachment access must depend on ticket visibility.');
-$assert(str_contains($image, 'attachment_user_can_access'), 'Image proxy must authorize protected attachments.');
+$assert(str_contains($image, 'image_upload_visibility') && str_contains($uploads, 'attachment_user_can_access($attachment, $user)'), 'Image proxy must authorize protected attachments.');
 
 $assert(str_contains($allowed, "db_delete('allowed_senders'"), 'Allowed sender delete should use db_delete helper.');
 $assert(str_contains($allowed, "db_update('allowed_senders'"), 'Allowed sender toggle should use db_update helper.');

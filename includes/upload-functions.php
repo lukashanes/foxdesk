@@ -8,6 +8,11 @@
 /**
  * Get ticket attachments
  */
+function attachment_mime_can_render_inline(string $mime): bool
+{
+    return in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true);
+}
+
 function get_ticket_attachments($ticket_id) {
     static $has_ticket_message_attachments = null;
     if ($has_ticket_message_attachments === null) {
@@ -180,6 +185,57 @@ function upload_absolute_path(string $path): ?string
 }
 
 /**
+ * File name as the person who downloads it will get it. Windows drops trailing
+ * dots and spaces when it saves a file, so "x.js." would arrive as "x.js".
+ */
+function upload_clean_original_name(string $name): string
+{
+    $name = basename(str_replace('\\', '/', $name));
+    $name = foxdesk_strip_bidi_controls(foxdesk_normalize_unicode($name));
+    $name = (string) preg_replace('/[\x00-\x1F\x7F]+/', '', $name);
+    $name = rtrim(mb_substr(trim($name), 0, 255), ' .');
+
+    return $name !== '' ? $name : 'attachment';
+}
+
+/**
+ * The extension must belong to the detected content. Windows opens a file by
+ * its extension, so plain text named .js or .hta would run on the computer of
+ * whoever downloads it. A file without an extension does not run anywhere.
+ */
+function upload_extension_matches_type(string $extension, string $mime_type): bool
+{
+    $extension = strtolower($extension);
+    if ($extension === '') {
+        return true;
+    }
+
+    // Phones and browsers often save one raster format under another's name.
+    $raster = ['jpg', 'jpeg', 'jpe', 'jfif', 'png', 'gif', 'webp', 'ico'];
+    $allowed = [
+        'image/jpeg' => $raster,
+        'image/png' => $raster,
+        'image/gif' => $raster,
+        'image/webp' => $raster,
+        'image/x-icon' => ['ico'],
+        'image/vnd.microsoft.icon' => ['ico'],
+        'image/ico' => ['ico'],
+        'image/svg+xml' => ['svg'],
+        'application/pdf' => ['pdf'],
+        'application/msword' => ['doc', 'xls'],
+        'application/vnd.ms-excel' => ['xls', 'doc'],
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => ['docx'],
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => ['xlsx'],
+        // Some Office files are detected only as the ZIP container they use.
+        'application/zip' => ['zip', 'docx', 'xlsx'],
+        'application/x-rar-compressed' => ['rar'],
+        'text/plain' => ['txt', 'log', 'md', 'csv'],
+    ];
+
+    return in_array($extension, $allowed[strtolower($mime_type)] ?? [], true);
+}
+
+/**
  * Handle file upload
  */
 function upload_file($file, $allowed_types = null, $max_size = null, string $visibility = 'private') {
@@ -214,26 +270,18 @@ function upload_file($file, $allowed_types = null, $max_size = null, string $vis
         throw new Exception(t('This file type is not allowed.'));
     }
 
+    $original_name = upload_clean_original_name((string) ($file['name'] ?? ''));
+    $ext = strtolower(pathinfo($original_name, PATHINFO_EXTENSION));
+    if (!upload_extension_matches_type($ext, (string) $mime_type)) {
+        throw new Exception(t('This file type is not allowed.'));
+    }
+
     $upload_dir = upload_base_dir();
     $subdir = $visibility === 'public' ? 'public/' : '';
     $upload_path = BASE_PATH . '/' . $upload_dir . $subdir;
 
     if (!is_dir($upload_path)) {
         mkdir($upload_path, 0755, true);
-    }
-
-    $original_name = basename(str_replace('\\', '/', (string) ($file['name'] ?? '')));
-    $original_name = foxdesk_strip_bidi_controls(foxdesk_normalize_unicode($original_name));
-    $original_name = mb_substr(trim($original_name), 0, 255);
-    if ($original_name === '') {
-        $original_name = 'attachment';
-    }
-    $ext = strtolower(pathinfo($original_name, PATHINFO_EXTENSION));
-
-    // Block dangerous file extensions regardless of MIME type
-    $blocked_extensions = ['php', 'phtml', 'php3', 'php4', 'php5', 'phar', 'shtml', 'cgi', 'pl', 'py', 'rb', 'sh', 'bat', 'cmd', 'exe', 'com', 'msi', 'jsp', 'asp', 'aspx', 'htaccess'];
-    if (in_array($ext, $blocked_extensions, true)) {
-        throw new Exception(t('This file type is not allowed.'));
     }
 
     $random = bin2hex(random_bytes(16));
@@ -265,6 +313,98 @@ function delete_attachment_file($filename) {
     return false;
 }
 
+/** Draft images are previewable only in the uploading browser session. */
+function editor_image_stage(array $upload, int $user_id, int $ticket_id): void
+{
+    $_SESSION['editor_images'][$upload['filename']] = [
+        'file' => $upload,
+        'user_id' => $user_id,
+        'ticket_id' => $ticket_id,
+        'expires_at' => time() + 86400,
+    ];
+}
+
+function editor_image_pending(string $filename, int $user_id): ?array
+{
+    $draft = $_SESSION['editor_images'][$filename] ?? null;
+    if (!$draft || $draft['user_id'] !== $user_id) {
+        return null;
+    }
+    if ($draft['expires_at'] <= time()) {
+        unset($_SESSION['editor_images'][$filename]);
+        return null;
+    }
+    return $draft;
+}
+
+/**
+ * Persist the content and its attachment metadata together. Existing callers
+ * without editor images keep their normal transaction and return value.
+ * A zero comment ID means the save callback returns the new comment ID.
+ */
+function save_with_editor_images(string $html, int $draft_ticket_id, callable $save, ?int $comment_id = null, bool $is_internal = false)
+{
+    if (empty($_SESSION['editor_images']) || !str_contains($html, 'image.php?f=')) {
+        return $save();
+    }
+
+    $user = current_user();
+    $user_id = (int) ($user['id'] ?? 0);
+    if (!$user_id) {
+        return $save();
+    }
+
+    $drafts = [];
+    preg_match_all('~<img\b[^>]*\s+src=["\']image\.php\?f=([a-z0-9._%-]+)["\']~i', $html, $matches);
+    foreach (array_unique($matches[1]) as $encoded) {
+        $filename = rawurldecode($encoded);
+        $draft = editor_image_pending($filename, $user_id);
+        if ($draft && $draft['ticket_id'] === $draft_ticket_id) {
+            $drafts[$filename] = $draft['file'];
+        }
+    }
+    if (!$drafts) {
+        return $save();
+    }
+
+    $db = get_db();
+    $owns_transaction = db_begin_owned($db);
+    try {
+        $result = $save();
+        if ($result !== false) {
+            $ticket_id = $draft_ticket_id ?: (int) $result;
+            $attachment_comment_id = $comment_id === 0 ? (int) $result : $comment_id;
+            foreach ($drafts as $filename => $file) {
+                if (find_attachment_by_relative_path(upload_base_dir() . $filename)) {
+                    continue;
+                }
+                db_insert('attachments', [
+                    'ticket_id' => $ticket_id,
+                    'comment_id' => $attachment_comment_id,
+                    'is_comment_attachment' => (int) ($attachment_comment_id !== null),
+                    'is_internal' => (int) $is_internal,
+                    'filename' => $filename,
+                    'original_name' => $file['original_name'],
+                    'mime_type' => $file['mime_type'],
+                    'file_size' => $file['file_size'],
+                    'uploaded_by' => $user_id,
+                    'created_at' => foxdesk_db_datetime(),
+                ]);
+            }
+        }
+        db_commit_owned($owns_transaction, $db);
+        if ($result !== false && $owns_transaction) {
+            foreach ($drafts as $filename => $file) {
+                unset($_SESSION['editor_images'][$filename]);
+            }
+        }
+        return $result;
+    } catch (Throwable $e) {
+        db_rollback_owned($owns_transaction, $db);
+        throw $e;
+    }
+}
+
 /**
  * Get attachment by ID
  */
@@ -285,20 +425,16 @@ function find_attachment_by_relative_path($relative_path)
     }
 
     if ($has_ticket_message_attachments === null) {
-        try {
-            $has_ticket_message_attachments = (bool) db_fetch_one("SHOW TABLES LIKE 'ticket_message_attachments'");
-        } catch (Throwable $e) {
-            $has_ticket_message_attachments = false;
-        }
+        $has_ticket_message_attachments = (bool) db_fetch_one("SHOW TABLES LIKE 'ticket_message_attachments'");
     }
 
     $upload_dir = trim((defined('UPLOAD_DIR') ? UPLOAD_DIR : 'uploads/'), '/\\');
     if (
         $upload_dir !== ''
-        && ($relative_path === $upload_dir || str_starts_with($relative_path, $upload_dir . '/'))
+        && str_starts_with($relative_path, $upload_dir . '/')
     ) {
-        $filename = basename($relative_path);
-        return db_fetch_one(
+        $filename = substr($relative_path, strlen($upload_dir) + 1);
+        $attachment = db_fetch_one(
             "SELECT a.*, c.is_internal AS comment_is_internal
              FROM attachments a
              LEFT JOIN comments c ON c.id = a.comment_id
@@ -306,6 +442,9 @@ function find_attachment_by_relative_path($relative_path)
              LIMIT 1",
             [$filename]
         );
+        if ($attachment) {
+            return $attachment;
+        }
     }
 
     if (!$has_ticket_message_attachments) {
@@ -337,7 +476,7 @@ function attachment_user_can_access($attachment, $user = null)
         $user = current_user();
     }
 
-    if (!$user) {
+    if (!$user || auth_requires_2fa_setup()) {
         return false;
     }
 
@@ -346,7 +485,8 @@ function attachment_user_can_access($attachment, $user = null)
         return false;
     }
 
-    if (!empty($attachment['comment_id']) && !empty($attachment['comment_is_internal']) && !is_agent()) {
+    if ((!empty($attachment['is_internal']) || !empty($attachment['comment_is_internal']))
+        && !in_array($user['role'] ?? '', ['admin', 'agent'], true)) {
         return false;
     }
 
@@ -354,28 +494,192 @@ function attachment_user_can_access($attachment, $user = null)
 }
 
 /**
- * Check whether a public share token can access an attachment.
+ * Resolve browser identity for file requests, including remember-me login.
  */
-function attachment_share_token_can_access($attachment, $share_token)
+function attachment_request_user(): ?array
 {
-    if (empty($attachment['ticket_id']) || trim((string) $share_token) === '') {
+    $user = current_user();
+    if (!$user && !empty($_COOKIE['foxdesk_remember']) && validate_remember_token()) {
+        $user = current_user();
+    }
+    return $user ?: null;
+}
+
+/** Check public attachment visibility independently of the visitor's session. */
+function attachment_is_public_for_ticket(array $attachment, int $ticket_id): bool
+{
+    if ($ticket_id <= 0 || (int) ($attachment['ticket_id'] ?? 0) !== $ticket_id
+        || !array_key_exists('is_comment_attachment', $attachment)
+        || !empty($attachment['is_internal']) || !empty($attachment['comment_is_internal'])) {
         return false;
     }
 
-    $share = get_ticket_share_by_token(trim((string) $share_token));
-    if (!$share || !is_ticket_share_active($share)) {
+    if (empty($attachment['comment_id'])) {
+        // The foreign key becomes NULL when a comment is deleted.
+        return empty($attachment['is_comment_attachment']);
+    }
+
+    return (bool) db_fetch_one(
+        'SELECT id FROM comments WHERE id = ? AND ticket_id = ? AND COALESCE(is_internal, 0) = 0',
+        [(int) $attachment['comment_id'], $ticket_id]
+    );
+}
+
+function attachment_share_token_can_access($attachment, $share_token): bool
+{
+    $share_token = trim((string) $share_token);
+    if (empty($attachment['ticket_id']) || $share_token === '') {
         return false;
     }
 
-    if ((int) $share['ticket_id'] !== (int) $attachment['ticket_id']) {
-        return false;
+    $share = get_ticket_share_by_token($share_token);
+    return is_ticket_share_active($share) && attachment_is_public_for_ticket($attachment, (int) $share['ticket_id']);
+}
+
+/** Resolve only image or attachment proxy URLs belonging to this installation. */
+function attachment_editor_url_reference(string $source): ?array
+{
+    $url = parse_url(html_entity_decode($source, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    $base = parse_url(get_base_url());
+    if (!is_array($url) || isset($url['user']) || isset($url['pass'])) {
+        return null;
+    }
+    if (isset($url['host']) || isset($url['scheme'])) {
+        if (empty($base['host']) || strcasecmp($url['host'] ?? '', $base['host']) !== 0
+            || strcasecmp($url['scheme'] ?? '', $base['scheme'] ?? '') !== 0
+            || ($url['port'] ?? null) !== ($base['port'] ?? null)) {
+            return null;
+        }
     }
 
-    if (!empty($attachment['comment_id']) && !empty($attachment['comment_is_internal'])) {
-        return false;
+    $path = $url['path'] ?? '';
+    $endpoint = basename($path);
+    $base_path = rtrim($base['path'] ?? '', '/');
+    if (!in_array($endpoint, ['image.php', 'attachment.php'], true)
+        || ($path !== $base_path . '/' . $endpoint && ($path !== $endpoint || isset($url['host'])))) {
+        return null;
     }
 
-    return true;
+    parse_str($url['query'] ?? '', $query);
+    $file = $query['f'] ?? null;
+    return is_string($file) && $file !== '' ? ['endpoint' => $endpoint, 'file' => $file] : null;
+}
+
+/** Add the token only to local proxy URLs in already-sanitized content. */
+function render_ticket_share_content(string $content, string $token): string
+{
+    return preg_replace_callback('~(<img\s+src=")([^"]+)(")~i', static function ($match) use ($token) {
+        $reference = attachment_editor_url_reference($match[2]);
+        if (!$reference) {
+            return $match[0];
+        }
+
+        $url = $reference['endpoint'] . '?f=' . rawurlencode($reference['file']) . '&share_token=' . rawurlencode($token);
+        return $match[1] . e($url) . $match[3];
+    }, render_content($content));
+}
+
+/** Existing editor files inherit the most restrictive ACL of their references. */
+function legacy_editor_image_can_access(string $filename, ?array $user, int $shared_ticket_id): bool
+{
+    $name = '%' . strtr(basename($filename), ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+    $references = db_fetch_all(
+        "SELECT id AS ticket_id, description AS content, 0 AS is_internal FROM tickets WHERE description LIKE ? ESCAPE '!'
+         UNION ALL SELECT ticket_id, content, is_internal FROM comments WHERE content LIKE ? ESCAPE '!'",
+        [$name, $name]
+    );
+    $authorized = false;
+    $team_member = in_array($user['role'] ?? '', ['admin', 'agent'], true);
+    foreach ($references as $reference) {
+        $html = safe_html($reference['content']);
+        preg_match_all('~<img\s+src="([^"]+)"~i', $html, $matches);
+        foreach ($matches[1] as $source) {
+            $image = attachment_editor_url_reference($source);
+            if (($image['endpoint'] ?? null) !== 'image.php' || normalize_upload_relative_path($image['file']) !== $filename) {
+                continue;
+            }
+
+            $ticket_id = (int) $reference['ticket_id'];
+            if ($shared_ticket_id > 0) {
+                if ($ticket_id !== $shared_ticket_id || !empty($reference['is_internal'])) {
+                    return false;
+                }
+            } else {
+                $ticket = get_ticket($ticket_id);
+                if (!$ticket || !can_see_ticket($ticket, $user) || (!empty($reference['is_internal']) && !$team_member)) {
+                    return false;
+                }
+            }
+            $authorized = true;
+            break;
+        }
+    }
+
+    return $authorized;
+}
+
+function image_upload_visibility(string $filename, string $share_token = ''): ?string
+{
+    $stored_path = upload_base_dir() . $filename;
+    try {
+        $attachment = find_attachment_by_relative_path($stored_path);
+        if ($attachment) {
+            if ($share_token !== '' && attachment_share_token_can_access($attachment, $share_token)) {
+                return 'private';
+            }
+            $user = attachment_request_user();
+            return $user && attachment_user_can_access($attachment, $user) ? 'private' : null;
+        }
+
+        $paths = [$stored_path, '/' . $stored_path, $filename, '/' . $filename];
+        $branding = db_fetch_one(
+            "SELECT setting_key FROM settings WHERE setting_key IN ('app_logo', 'favicon', 'report_company_logo')
+             AND BINARY SUBSTRING_INDEX(setting_value, '?', 1) IN (?, ?, ?, ?)
+             ORDER BY setting_key = 'favicon' DESC LIMIT 1",
+            $paths
+        );
+        if ($branding) {
+            return $branding['setting_key'] === 'favicon' ? 'favicon' : 'public';
+        }
+        if (db_fetch_one("SELECT id FROM organizations WHERE BINARY SUBSTRING_INDEX(logo, '?', 1) IN (?, ?, ?, ?) LIMIT 1", $paths)) {
+            return 'public';
+        }
+
+        // Public comment authors' avatars are available while their ticket is shared.
+        if (db_fetch_one(
+            "SELECT u.id FROM users u JOIN comments c ON c.user_id = u.id JOIN ticket_shares s ON s.ticket_id = c.ticket_id
+             WHERE BINARY SUBSTRING_INDEX(u.avatar, '?', 1) IN (?, ?, ?, ?) AND COALESCE(c.is_internal, 0) = 0
+               AND COALESCE(s.is_revoked, 0) = 0 AND (s.expires_at IS NULL OR s.expires_at > ?) LIMIT 1",
+            [...$paths, date('Y-m-d H:i:s')]
+        )) {
+            return 'private';
+        }
+
+        if ($share_token !== '') {
+            $share = get_ticket_share_by_token($share_token);
+            if (is_ticket_share_active($share) && legacy_editor_image_can_access($filename, null, (int) $share['ticket_id'])) {
+                return 'private';
+            }
+        }
+
+        $user = attachment_request_user();
+        if (!$user || auth_requires_2fa_setup()) {
+            return null;
+        }
+        $draft = editor_image_pending($filename, (int) $user['id']);
+        if ($draft) {
+            $ticket = $draft['ticket_id'] ? get_ticket($draft['ticket_id']) : null;
+            return !$draft['ticket_id'] || ($ticket && can_see_ticket($ticket, $user)) ? 'private' : null;
+        }
+
+        if (db_fetch_one("SELECT id FROM users WHERE BINARY SUBSTRING_INDEX(avatar, '?', 1) IN (?, ?, ?, ?) LIMIT 1", $paths)
+            || legacy_editor_image_can_access($filename, $user, 0)) {
+            return 'private';
+        }
+    } catch (Throwable $e) {
+        // Missing metadata must not grant access.
+    }
+    return null;
 }
 
 /**
@@ -387,7 +691,7 @@ function attachment_storage_relative_path($attachment) {
         return ltrim(str_replace('\\', '/', $storage_path), '/');
     }
 
-    $filename = basename((string)($attachment['filename'] ?? ''));
+    $filename = normalize_upload_relative_path((string) ($attachment['filename'] ?? ''));
     if ($filename === '') {
         return '';
     }
@@ -418,11 +722,7 @@ function attachment_download_url($attachment, $share_token = null) {
     }
 
     $url = 'attachment.php?f=' . rawurlencode($relative_path);
-    if (!empty($share_token)) {
-        $url .= '&share_token=' . rawurlencode((string) $share_token);
-    }
-
-    return $url;
+    return $share_token ? $url . '&share_token=' . rawurlencode((string) $share_token) : $url;
 }
 
 /** Check whether the current user may delete an attachment they can access. */

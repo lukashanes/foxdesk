@@ -959,7 +959,7 @@ function create_database_backup($path): bool
         if (is_resource($handle)) {
             fclose($handle);
         }
-        error_log("Database backup failed: " . $e->getMessage());
+        error_log("Database backup failed");
         return false;
     }
 }
@@ -974,8 +974,8 @@ function create_database_backup($path): bool
 function apply_update($zip_path, $backup_id = null, bool $dry_run = false): array
 {
     enable_long_running_execution();
-    update_audit_log('Update apply started.', ['zip_path' => basename((string) $zip_path), 'dry_run' => $dry_run]);
-    update_security_event('update_apply_started', ['zip' => basename((string) $zip_path), 'dry_run' => $dry_run]);
+    update_audit_log('Update apply started.', ['dry_run' => $dry_run]);
+    update_security_event('update_apply_started', ['dry_run' => $dry_run]);
 
     $result = [
         'success' => false,
@@ -1155,9 +1155,9 @@ function apply_update($zip_path, $backup_id = null, bool $dry_run = false): arra
         }
     } catch (Throwable $e) {
         $result['errors'][] = $e->getMessage();
-        error_log('apply_update failed: ' . $e->getMessage());
-        update_audit_log('Update apply failed.', ['error' => $e->getMessage()], 'error');
-        update_security_event('update_apply_failed', ['error' => $e->getMessage()]);
+        error_log('apply_update failed');
+        update_audit_log('Update apply failed.', [], 'error');
+        update_security_event('update_apply_failed', []);
     } finally {
         if ($temp_dir && is_dir($temp_dir)) {
             delete_directory($temp_dir);
@@ -1199,12 +1199,12 @@ function apply_update($zip_path, $backup_id = null, bool $dry_run = false): arra
                 );
             } catch (Throwable $e) {
                 // Non-fatal — don't fail the update because of email
-                error_log('Update email notification failed: ' . $e->getMessage());
+                error_log('Update email notification failed');
             }
         } else {
             $result['messages'][] = t('Update to version {version} finished with errors.', ['version' => $version_info['version']]);
-            update_audit_log('Update apply finished with errors.', ['version' => $version_info['version'], 'errors' => $result['errors']], 'warning');
-            update_security_event('update_applied_with_errors', ['version' => $version_info['version'], 'errors' => $result['errors']]);
+            update_audit_log('Update apply finished with errors.', ['version' => $version_info['version'], 'error_count' => count($result['errors'])], 'warning');
+            update_security_event('update_applied_with_errors', ['version' => $version_info['version'], 'error_count' => count($result['errors'])]);
         }
     }
 
@@ -1358,7 +1358,7 @@ function rollback_update($backup_id, $restore_database = false): array
                             $executed++;
                         } catch (Throwable $se) {
                             $stmt_errors++;
-                            error_log('DB rollback statement failed: ' . $se->getMessage());
+                            error_log('DB rollback statement failed');
                         }
                     }
                     $result['messages'][] = t('Database restored ({executed} statements, {errors} errors).', [
@@ -1387,8 +1387,8 @@ function rollback_update($backup_id, $restore_database = false): array
         update_security_event('rollback_completed', ['backup_id' => $backup_id, 'version' => $info['version'] ?? 'unknown']);
     } else {
         $result['messages'][] = t('Rollback to version {version} finished with errors.', ['version' => $info['version'] ?? 'unknown']);
-        update_audit_log('Rollback failed.', ['backup_id' => $backup_id, 'errors' => $result['errors']], 'error');
-        update_security_event('rollback_failed', ['backup_id' => $backup_id, 'errors' => $result['errors']]);
+        update_audit_log('Rollback failed.', ['backup_id' => $backup_id, 'error_count' => count($result['errors'])], 'error');
+        update_security_event('rollback_failed', ['backup_id' => $backup_id, 'error_count' => count($result['errors'])]);
     }
 
     // Same interstitial pattern as apply_update(): exit immediately
@@ -1489,8 +1489,8 @@ function delete_backup($backup_id): array
         update_security_event('backup_deleted', ['backup_id' => $backup_id]);
     } else {
         $result['error'] = t('Failed to delete backup directory.');
-        update_audit_log('Backup delete failed.', ['backup_id' => $backup_id, 'error' => $result['error']], 'error');
-        update_security_event('backup_delete_failed', ['backup_id' => $backup_id, 'error' => $result['error']]);
+        update_audit_log('Backup delete failed.', ['backup_id' => $backup_id], 'error');
+        update_security_event('backup_delete_failed', ['backup_id' => $backup_id]);
     }
 
     return $result;
@@ -1626,7 +1626,7 @@ function update_config_version(string $new_version): bool
     // config.php is server-specific and loaded AFTER index.php sets the constant.
     $index_path = defined('BASE_PATH') ? BASE_PATH . '/index.php' : __DIR__ . '/../index.php';
     if (!is_file($index_path) || !is_writable($index_path)) {
-        error_log("update_config_version: index.php not writable at $index_path");
+        error_log('update_config_version: index.php not writable');
         return false;
     }
 
@@ -2014,7 +2014,7 @@ function notify_admins_about_update(string $new_version, string $old_version, st
     try {
         $admins = db_fetch_all("SELECT email, first_name FROM users WHERE role = 'admin' AND is_active = 1 AND deleted_at IS NULL");
     } catch (Throwable $e) {
-        error_log('notify_admins_about_update: failed to fetch admins: ' . $e->getMessage());
+        error_log('notify_admins_about_update: failed to fetch admins');
         return;
     }
 
@@ -2050,7 +2050,7 @@ function notify_admins_about_update(string $new_version, string $old_version, st
         try {
             send_email($admin['email'], $subject, $body);
         } catch (Throwable $e) {
-            error_log('notify_admins_about_update: failed to send to ' . $admin['email'] . ': ' . $e->getMessage());
+            error_log('Update notification delivery failed.');
         }
     }
 }

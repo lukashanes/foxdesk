@@ -9,12 +9,13 @@
 define('BASE_PATH', __DIR__);
 define('SESSION_LIFETIME', 2592000);
 define('REMEMBER_ME_DURATION', 30 * 86400);
+require_once BASE_PATH . '/includes/runtime-error-log.php';
+foxdesk_register_runtime_error_log();
 
-$raw = isset($_GET['f']) ? (string) $_GET['f'] : '';
-$raw = rawurldecode($raw);
+$raw = is_string($_GET['f'] ?? null) ? $_GET['f'] : '';
 $raw = str_replace('\\', '/', $raw);
 $raw = trim($raw);
-$share_token = trim((string) ($_GET['share_token'] ?? ''));
+$share_token = is_string($_GET['share_token'] ?? null) ? trim($_GET['share_token']) : '';
 
 if ($raw === '') {
     http_response_code(400);
@@ -68,21 +69,9 @@ $attachment = function_exists('find_attachment_by_relative_path')
     ? find_attachment_by_relative_path($requested_relative_path)
     : null;
 
-$authorized = false;
-if ($attachment) {
-    if (!empty($share_token) && function_exists('attachment_share_token_can_access')) {
-        $authorized = attachment_share_token_can_access($attachment, $share_token);
-    }
-
-    if (!$authorized && function_exists('is_logged_in') && !is_logged_in() && !empty($_COOKIE['foxdesk_remember']) && function_exists('validate_remember_token')) {
-        validate_remember_token();
-    }
-
-    if (!$authorized && function_exists('attachment_user_can_access')) {
-        $authorized = attachment_user_can_access($attachment);
-    }
-}
-
+// A signed-in visitor with an expired share link keeps their own access.
+$authorized = $attachment && (($share_token !== '' && attachment_share_token_can_access($attachment, $share_token))
+    || (($user = attachment_request_user()) && attachment_user_can_access($attachment, $user)));
 if (!$authorized) {
     http_response_code(403);
     exit;
@@ -149,12 +138,12 @@ if (!is_string($mime) || $mime === '') {
 }
 
 $basename = basename($resolved_path);
-$disposition = str_starts_with($mime, 'image/') ? 'inline' : 'attachment';
+$disposition = attachment_mime_can_render_inline($mime) ? 'inline' : 'attachment';
 
 header('Content-Type: ' . $mime);
 header('Content-Length: ' . filesize($resolved_path));
 header('Content-Disposition: ' . $disposition . '; filename="' . str_replace('"', '', $basename) . '"');
-header('Cache-Control: private, max-age=3600');
+header('Cache-Control: private, no-store');
 header('X-Content-Type-Options: nosniff');
 
 readfile($resolved_path);

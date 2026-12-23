@@ -26,7 +26,8 @@ function api_upload() {
 
     // Validate ticket permission if ticket_id is provided
     $ticket_id = isset($_POST['ticket_id']) ? (int)$_POST['ticket_id'] : 0;
-    $allowed_types = null;
+    $editor_image = ($_POST['purpose'] ?? '') === 'editor-image';
+    $allowed_types = $editor_image ? ['image/jpeg', 'image/png', 'image/gif', 'image/webp'] : null;
 
     if ($ticket_id > 0) {
         $ticket = get_ticket($ticket_id);
@@ -46,11 +47,13 @@ function api_upload() {
             api_error('You do not have permission to upload files to this ticket', 403);
         }
     } else {
-        $purpose = trim((string) ($_POST['purpose'] ?? ''));
-        if ($purpose !== 'editor-image') {
+        if (!$editor_image) {
             api_error('Ticket ID is required for attachment uploads.', 400);
         }
-        $allowed_types = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    }
+
+    if ($editor_image && (!empty($GLOBALS['is_api_token_auth']) || session_status() !== PHP_SESSION_ACTIVE)) {
+        api_error('Editor image uploads require a browser session.', 403);
     }
 
     if (!isset($_FILES['file'])) {
@@ -58,13 +61,12 @@ function api_upload() {
     }
 
     try {
-        $visibility = $ticket_id > 0 ? 'private' : 'public';
-        $result = upload_file($_FILES['file'], $allowed_types, null, $visibility);
+        $result = upload_file($_FILES['file'], $allowed_types);
         $result['url'] = 'image.php?f=' . rawurlencode((string) $result['filename']);
 
-        // Inline images on a ticket are stored as ticket attachments, so the
-        // protected image proxy can authorize them like any other attachment.
-        if ($ticket_id > 0) {
+        if ($editor_image) {
+            editor_image_stage($result, (int) $user['id'], $ticket_id);
+        } else {
             $attachment_row = [
                 'ticket_id' => $ticket_id,
                 'filename' => $result['filename'],
@@ -83,6 +85,9 @@ function api_upload() {
         }
 
         api_success(['file' => $result]);
+    } catch (PDOException $e) {
+        error_log('FoxDesk could not store upload metadata.');
+        api_error(t('File upload failed.'), 500);
     } catch (Exception $e) {
         api_error($e->getMessage());
     }

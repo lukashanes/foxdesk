@@ -70,25 +70,40 @@ function email_ingest_resolve_bool($env_key, $setting_value, $default = false)
 }
 
 /**
+ * Extensions that run code when opened. They are refused in every inbound
+ * e-mail; a custom deny list can add to them but not take them away.
+ *
+ * @return array<int, string>
+ */
+function email_ingest_executable_extensions(): array
+{
+    return [
+        'php', 'phtml', 'php3', 'php4', 'php5', 'phar',
+        'exe', 'com', 'scr', 'pif', 'cpl', 'msi', 'msp', 'jar', 'iso',
+        'bat', 'cmd', 'sh', 'ps1', 'psm1', 'js', 'jse', 'vbs', 'vbe', 'wsf', 'wsh',
+        'hta', 'lnk', 'url', 'reg',
+    ];
+}
+
+/**
  * Load ingest configuration from environment and optional constants.
  */
 function email_ingest_config()
 {
     $settings = email_ingest_load_settings();
 
-    $deny_default = ['php', 'phtml', 'php3', 'php4', 'php5', 'phar', 'exe', 'bat', 'cmd', 'js', 'vbs', 'ps1', 'sh'];
     $deny_from_env = trim((string) getenv('IMAP_DENY_EXTENSIONS'));
     if ($deny_from_env === '' && !empty($settings['imap_deny_extensions'])) {
         $deny_from_env = trim((string) $settings['imap_deny_extensions']);
     }
-    $denylist = $deny_default;
+    $denylist = email_ingest_executable_extensions();
     if ($deny_from_env !== '') {
         $parts = array_map('trim', explode(',', strtolower($deny_from_env)));
         $parts = array_values(array_filter($parts, function ($v) {
             return $v !== '';
         }));
         if (!empty($parts)) {
-            $denylist = $parts;
+            $denylist = array_values(array_unique(array_merge($denylist, $parts)));
         }
     }
 
@@ -257,33 +272,47 @@ function email_ingest_run($options = [])
             $to_process[] = $uid;
         }
 
-        foreach ($to_process as $uid) {
-            $result['checked']++;
-            try {
-                $message_outcome = email_ingest_process_uid($imap, $uid, $cfg, $dry_run);
-                $result[$message_outcome['status']]++;
-                $result['details'][] = $message_outcome;
-            } catch (Throwable $e) {
-                $result['failed']++;
-                $result['details'][] = [
-                    'uid' => $uid,
-                    'status' => 'failed',
-                    'reason' => 'exception',
-                    'error' => $e->getMessage(),
-                ];
-                email_ingest_log($mailbox_name, $uid, null, 'failed', 'exception', $e->getMessage());
-                if (!$dry_run) {
-                    email_ingest_try_move($imap, $uid, $cfg, $cfg['failed_folder']);
-                }
-            }
-
-            email_ingest_update_state($mailbox_name, $uid);
-        }
+        email_ingest_process_batch($imap, $to_process, $cfg, $dry_run, $result);
     } finally {
         imap_close($imap, CL_EXPUNGE);
     }
 
     return $result;
+}
+
+function email_ingest_processing_error(Throwable $error): string
+{
+    return $error instanceof EmailIngestUnauthorizedSender
+        ? 'Sender is not authorized for this ticket.' : 'Message processing failed.';
+}
+
+class EmailIngestUnauthorizedSender extends RuntimeException {}
+
+/** Keep per-message recovery testable without opening an IMAP connection. */
+function email_ingest_process_batch($imap, array $uids, array $cfg, bool $dry_run, array &$result): void
+{
+    foreach ($uids as $uid) {
+        $result['checked']++;
+        try {
+            $message_outcome = email_ingest_process_uid($imap, $uid, $cfg, $dry_run);
+            $result[$message_outcome['status']]++;
+            $result['details'][] = $message_outcome;
+        } catch (Throwable $e) {
+            $result['failed']++;
+            $result['details'][] = [
+                'uid' => $uid,
+                'status' => 'failed',
+                'reason' => 'exception',
+                'error' => 'Message processing failed.',
+            ];
+            email_ingest_log($cfg['folder'], $uid, null, 'failed', 'exception', 'Message processing failed.');
+            if (!$dry_run) {
+                email_ingest_try_move($imap, $uid, $cfg, $cfg['failed_folder']);
+            }
+        }
+
+        email_ingest_update_state($cfg['folder'], $uid);
+    }
 }
 
 /**
@@ -540,7 +569,8 @@ function email_ingest_process_uid($imap, $uid, $cfg, $dry_run = false)
             }
         }
 
-        email_ingest_log($mailbox_name, $uid, $message_id, 'failed', 'processing_failed', $e->getMessage(), [
+        $error = email_ingest_processing_error($e);
+        email_ingest_log($mailbox_name, $uid, $message_id, 'failed', 'processing_failed', $error, [
             'sender_email' => $from_email,
             'subject' => $subject,
             'ticket_id' => $ticket_id > 0 ? $ticket_id : null,
@@ -553,7 +583,7 @@ function email_ingest_process_uid($imap, $uid, $cfg, $dry_run = false)
             'uid' => $uid,
             'status' => 'failed',
             'reason' => 'processing_failed',
-            'error' => $e->getMessage(),
+            'error' => $error,
             'message_id' => $message_id,
         ];
     }
@@ -571,7 +601,7 @@ function email_ingest_process_uid($imap, $uid, $cfg, $dry_run = false)
         try {
             email_ingest_send_requester_notifications($ticket_id, $ticket_created, $requester);
         } catch (Throwable $e) {
-            error_log('email_ingest_send_requester_notifications failed: ' . $e->getMessage());
+            error_log('email_ingest_send_requester_notifications failed');
         }
     }
 
@@ -711,7 +741,7 @@ function email_ingest_log($mailbox, $uid, $message_id, $status, $reason = null, 
             [$mailbox, $uid, $message_id, $sender_email, $subject, $ticket_id, $status, $reason, $error]
         );
     } catch (Throwable $e) {
-        error_log('email_ingest_log failed: ' . $e->getMessage());
+        error_log('email_ingest_log failed');
     }
 }
 
@@ -1167,7 +1197,7 @@ function email_ingest_prepare_user_password_setup($user_id)
 
         return $token;
     } catch (Throwable $e) {
-        error_log('email_ingest_prepare_user_password_setup failed: ' . $e->getMessage());
+        error_log('email_ingest_prepare_user_password_setup failed');
         return null;
     }
 }
@@ -1366,6 +1396,10 @@ function email_ingest_create_ticket_from_email($requester_user_id, $subject, $bo
  */
 function email_ingest_add_inbound_comment($ticket_id, $user_id, $body_text)
 {
+    require_once __DIR__ . '/ticket-conversation-access.php';
+    if (!ticket_conversation_user_can_access((int) $ticket_id, (int) $user_id)) {
+        throw new EmailIngestUnauthorizedSender('Sender is not authorized for this ticket.');
+    }
     $content = trim(email_ingest_convert_to_utf8((string) $body_text));
     if ($content === '') {
         $content = '(No content)';
@@ -1569,6 +1603,28 @@ function email_ingest_guess_mime($type, $subtype)
 /**
  * Store attachment file and attachment metadata rows.
  */
+function email_ingest_attachment_metadata(array $attachment, int $max_size): ?array
+{
+    $data = (string) ($attachment['data'] ?? '');
+    $size = strlen($data);
+    if ($max_size <= 0 || $size > $max_size) {
+        return null;
+    }
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->buffer($data) ?: 'application/octet-stream';
+    $ext = strtolower(pathinfo((string) ($attachment['filename'] ?? ''), PATHINFO_EXTENSION));
+    if ($ext === 'pdf' && (!str_starts_with($data, '%PDF-') || $mime !== 'application/pdf')) {
+        return null;
+    }
+    $image_types = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp'];
+    if (isset($image_types[$ext])) {
+        $image = @getimagesizefromstring($data);
+        if ($mime !== $image_types[$ext] || !$image || ($image['mime'] ?? '') !== $mime) {
+            return null;
+        }
+    }
+    return ['mime' => $mime, 'size' => $size];
+}
+
 function email_ingest_store_attachment($ticket_id, $ticket_message_id, $comment_id, $uploaded_by, $attachment, $cfg)
 {
     $filename = trim((string) ($attachment['filename'] ?? ''));
@@ -1576,8 +1632,12 @@ function email_ingest_store_attachment($ticket_id, $ticket_message_id, $comment_
         $filename = 'attachment.bin';
     }
     $filename = email_ingest_sanitize_filename($filename);
-    $mime = trim((string) ($attachment['mime'] ?? 'application/octet-stream'));
-    $size = (int) ($attachment['size'] ?? strlen((string) ($attachment['data'] ?? '')));
+    $metadata = email_ingest_attachment_metadata($attachment, (int) $cfg['max_attachment_size']);
+    if ($metadata === null) {
+        return ['stored' => false, 'error' => "Attachment {$filename} has invalid content or exceeds size limit"];
+    }
+    $mime = $metadata['mime'];
+    $size = $metadata['size'];
     $content_id = $attachment['content_id'] ?? null;
 
     if ($size > (int) $cfg['max_attachment_size']) {
@@ -1614,6 +1674,7 @@ function email_ingest_store_attachment($ticket_id, $ticket_message_id, $comment_
     $attachment_id = (int) db_insert('attachments', [
         'ticket_id' => (int) $ticket_id,
         'comment_id' => $comment_id,
+        'is_comment_attachment' => (int) ((int) $comment_id > 0),
         'filename' => $stored_name,
         'original_name' => $filename,
         'mime_type' => $mime,

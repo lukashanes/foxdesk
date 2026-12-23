@@ -1,12 +1,14 @@
 {
-    "version": "0.3.156",
-    "date": "2026-12-15",
+    "version": "0.3.157",
+    "date": "2026-12-23",
     "min_php": "8.1",
     "changelog": [
-        "Review a month of work directly from a client record. Leave out individual entries, then create a shareable copy. You can revoke its link later.",
-        "Connect an agent and record work with a preview and confirmation. Repeating the same confirmed plan returns its original result.",
-        "Start a ticket with the essentials. Expand ticket properties to change the defaults. Manual time entry now has a text label.",
-        "Forms, tables and buttons share the same 4 px corners. Company, contact and user forms open on request. Settings and notifications fit smaller screens."
+        "Security: images and files follow access to their ticket. Files from internal notes stay hidden from clients and share links, and a file address alone no longer opens an image.",
+        "Security: logs no longer store form contents. The update deletes old request log entries, which could contain passwords and codes. Database backups made earlier still contain them.",
+        "Security: changing or resetting a password signs out other devices and revokes that person's API keys. Required two-factor authentication also applies to the API and files.",
+        "Security: replies by e-mail are added to a ticket only when the sender may take part in it. Uploads accept only file types that match their content, and e-mail attachments that can run code are refused.",
+        "Security: stricter limits for sign-in, password reset and request size, and checks on push notification addresses.",
+        "Updates: installing an update from Settings now also applies pending database changes, including those missed by earlier update packages."
     ],
     "delete_files": []
 }

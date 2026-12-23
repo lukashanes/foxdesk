@@ -237,7 +237,7 @@ function pseudo_cron_run_inline_email_ingest(int $started_at): void
     } catch (Throwable $e) {
         pseudo_cron_mark_email_error($e->getMessage(), 'inline');
         pseudo_cron_log('error', 'Inline email ingest failed', ['error' => $e->getMessage()]);
-        error_log('[pseudo-cron] inline email error: ' . $e->getMessage());
+        error_log('[pseudo-cron] inline email error');
     } finally {
         save_setting('pseudo_cron_email_inline_lock', '0');
     }

@@ -253,7 +253,7 @@ function api_quick_start() {
     try {
         $result = quick_start_work_create($user);
     } catch (Throwable $e) {
-        error_log('Quick start failed: ' . $e->getMessage());
+        error_log('Quick start failed');
         api_error(t('Could not start work.'), 500);
     }
 
@@ -1247,9 +1247,9 @@ function api_edit_comment() {
 
     // Update the comment
     try {
-        db_update('comments', [
-            'content' => $content
-        ], 'id = ?', [$comment_id]);
+        save_with_editor_images($content, (int) $comment['ticket_id'],
+            static fn() => db_update('comments', ['content' => $content], 'id = ?', [$comment_id]),
+            $comment_id, !empty($comment['is_internal']));
 
         if (function_exists('log_ticket_history')) {
             log_ticket_history($comment['ticket_id'], $user['id'], 'comment_content', $original_content, $content);
@@ -1396,7 +1396,8 @@ function api_restore_comment() {
         $owns_transaction = db_begin_owned($db);
         db_insert('comments', $comment);
         foreach (($action['payload']['attachment_ids'] ?? []) as $attachment_id) {
-            db_update('attachments', ['comment_id' => (int) $comment['id']], 'id = ?', [(int) $attachment_id]);
+            db_update('attachments', ['comment_id' => (int) $comment['id'], 'is_comment_attachment' => 1],
+                'id = ? AND ticket_id = ?', [(int) $attachment_id, (int) $comment['ticket_id']]);
         }
         foreach (($action['payload']['time_entry_ids'] ?? []) as $entry_id) {
             db_update('ticket_time_entries', ['comment_id' => (int) $comment['id']], 'id = ?', [(int) $entry_id]);
@@ -1492,6 +1493,9 @@ function api_restore_attachment(): void
     $owns_transaction = false;
     try {
         $owns_transaction = db_begin_owned($db);
+        if (!empty($attachment['comment_id'])) {
+            $attachment['is_comment_attachment'] = 1;
+        }
         db_insert('attachments', $attachment);
         foreach (($action['payload']['message_links'] ?? []) as $link) {
             if (is_array($link)) {
@@ -1605,7 +1609,7 @@ function api_global_search() {
     try {
         api_success(global_search($q, $user, $limit));
     } catch (Throwable $e) {
-        error_log('api_global_search failed: ' . $e->getMessage());
+        error_log('api_global_search failed');
         api_error(t('Search failed.'), 500);
     }
 }

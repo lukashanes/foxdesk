@@ -14,6 +14,8 @@
 
 define('BASE_PATH', __DIR__);
 define('SESSION_LIFETIME', 2592000);
+require_once BASE_PATH . '/includes/runtime-error-log.php';
+foxdesk_register_runtime_error_log();
 
 ini_set('default_charset', 'UTF-8');
 header('Content-Type: text/html; charset=UTF-8');
@@ -24,12 +26,12 @@ if (!file_exists(BASE_PATH . '/config.php')) {
 }
 
 error_reporting(E_ALL);
-ini_set('display_errors', '0');
-ini_set('log_errors', '1');
 
 require_once BASE_PATH . '/config.php';
 require_once BASE_PATH . '/includes/database.php';
 require_once BASE_PATH . '/includes/session-bootstrap.php';
+require_once BASE_PATH . '/includes/auth.php';
+require_once BASE_PATH . '/includes/settings-functions.php';
 foxdesk_bootstrap_session();
 
 // ── Access control ──────────────────────────────────────────────────────────
@@ -39,15 +41,14 @@ $is_admin_session = false;
 
 if (!$is_cli && session_status() === PHP_SESSION_ACTIVE && !empty($_SESSION['user_id'])) {
     try {
-        $u = db_fetch_one("SELECT role FROM users WHERE id = ?", [$_SESSION['user_id']]);
-        $is_admin_session = ($u && ($u['role'] ?? '') === 'admin');
+        $is_admin_session = is_admin() && !auth_requires_2fa_setup();
     } catch (Throwable $e) {
         // DB may be broken — allow token fallback
     }
 }
 
 if (!$is_cli && !$is_admin_session) {
-    $token = trim($_GET['token'] ?? '');
+    $token = is_string($_GET['token'] ?? null) ? trim($_GET['token']) : '';
     $secret = defined('SECRET_KEY') ? SECRET_KEY : '';
     if ($secret === '' || $token === '' || !hash_equals((string) $secret, $token)) {
         http_response_code(403);

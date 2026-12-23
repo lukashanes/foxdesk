@@ -307,7 +307,8 @@ function api_app_ticket_attachments(int $ticket_id, array $visible_comments): ar
     $attachments = [];
     foreach (function_exists('get_ticket_attachments') ? get_ticket_attachments($ticket_id) : [] as $attachment) {
         $comment_id = (int) ($attachment['comment_id'] ?? 0);
-        if ($comment_id > 0 && !isset($visible_comment_ids[$comment_id])) {
+        if ((!empty($attachment['is_internal']) && !is_agent())
+            || ($comment_id > 0 && !isset($visible_comment_ids[$comment_id]))) {
             continue;
         }
 
@@ -348,7 +349,7 @@ function api_app_resolve_attachment(array $source, array $user): array
             $comment = db_fetch_one('SELECT is_internal FROM comments WHERE id = ? LIMIT 1', [(int) $attachment['comment_id']]);
             $attachment['comment_is_internal'] = !empty($comment['is_internal']);
         } catch (Throwable $e) {
-            $attachment['comment_is_internal'] = false;
+            api_error('Attachment permissions are unavailable.', 503);
         }
     }
 

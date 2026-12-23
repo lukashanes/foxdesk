@@ -13,6 +13,12 @@ require_once BASE_PATH . '/includes/update-check-functions.php';
 
 $settings_audit = function ($event_type, $context = [], $level = 'info') {
     $user_id = current_user()['id'] ?? null;
+    if (!$user_id) {
+        return;
+    }
+    if (is_array($context)) {
+        unset($context['error'], $context['errors'], $context['message'], $context['filename']);
+    }
     if (function_exists('log_security_event')) {
         $payload = is_string($context) ? $context : json_encode($context, JSON_UNESCAPED_UNICODE);
         log_security_event((string) $event_type, $user_id, (string) ($payload ?: ''));

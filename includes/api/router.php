@@ -27,45 +27,7 @@ require_once __DIR__ . '/work-handler.php';
  * Route API requests to appropriate handlers
  */
 function route_api_request($action) {
-    api_validate_utf8_values($_GET);
-    api_validate_utf8_values($_POST);
-    $GLOBALS['api_current_action'] = (string) $action;
-
-    // Define public actions that don't require authentication
-    $public_actions = [];
-
-    // --- Bearer token authentication (for agent/external API access) ---
-    // Token auth always takes priority for agent-* endpoints, even if a browser session exists.
-    // This ensures API calls are attributed to the token owner (e.g. AI agent), not the logged-in admin.
-    $GLOBALS['is_api_token_auth'] = false;
-
-    if (is_api_token_request()) {
-        $is_agent_endpoint = str_starts_with($action, 'agent-');
-        $is_app_endpoint = str_starts_with($action, 'app-');
-        if (!is_logged_in() || $is_agent_endpoint || $is_app_endpoint || $action === 'upload') {
-            $token_user = authenticate_api_token();
-            if ($token_user) {
-                $GLOBALS['is_api_token_auth'] = true;
-            }
-        }
-    }
-
-    // Check authentication for non-public endpoints
-    if (!in_array($action, $public_actions) && !is_logged_in()) {
-        api_error('Unauthorized', 401);
-    }
-
-    if (!in_array($action, $public_actions, true) && function_exists('ticket_undo_finalize_expired')) {
-        ticket_undo_finalize_expired();
-    }
-
-    if (!empty($GLOBALS['is_api_token_auth'])) {
-        api_token_enforce_action_scope($action);
-        api_token_rate_limit_check($action);
-        api_idempotency_replay_if_available($action);
-    }
-
-    // Route to appropriate handler
+    // Fixed action names are also used by the API audit log.
     $routes = [
         // Reorder handlers
         'reorder-statuses' => 'api_reorder_statuses',
@@ -206,6 +168,48 @@ function route_api_request($action) {
         'push-vapid-key' => 'api_push_vapid_key',
         'push-notifications' => 'api_push_notifications',
     ];
+
+    api_validate_utf8_values($_GET);
+    api_validate_utf8_values($_POST);
+    $action = is_string($action) ? $action : '';
+    $GLOBALS['api_current_action'] = isset($routes[$action]) ? $action : 'unknown';
+
+    // Define public actions that don't require authentication
+    $public_actions = [];
+
+    // --- Bearer token authentication (for agent/external API access) ---
+    // Explicit token auth always takes priority, even if a browser session exists.
+    // This ensures API calls are attributed to the token owner (e.g. AI agent), not the logged-in admin.
+    $GLOBALS['is_api_token_auth'] = false;
+
+    if (is_api_token_request()) {
+        $token_user = authenticate_api_token();
+        if ($token_user) {
+            $GLOBALS['is_api_token_auth'] = true;
+        } else {
+            // Explicit API credentials must never fall back to a browser identity.
+            api_error('Unauthorized', 401);
+        }
+    }
+
+    // Check authentication for non-public endpoints
+    if (!in_array($action, $public_actions) && !is_logged_in()) {
+        api_error('Unauthorized', 401);
+    }
+
+    if (!in_array($action, $public_actions, true) && auth_requires_2fa_setup()) {
+        api_error('Two-factor authentication setup is required.', 403, ['error_code' => '2fa_setup_required']);
+    }
+
+    if (!in_array($action, $public_actions, true) && function_exists('ticket_undo_finalize_expired')) {
+        ticket_undo_finalize_expired();
+    }
+
+    if (!empty($GLOBALS['is_api_token_auth'])) {
+        api_token_enforce_action_scope($action);
+        api_token_rate_limit_check($action);
+        api_idempotency_replay_if_available($action);
+    }
 
     if (isset($routes[$action])) {
         $handler = $routes[$action];

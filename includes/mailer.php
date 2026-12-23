@@ -114,7 +114,7 @@ function send_email($to, $subject, $body, $is_html = false, $force_delivery = fa
 
     // Check if email notifications are enabled
     if (!$force_delivery && (empty($settings['email_notifications_enabled']) || $settings['email_notifications_enabled'] !== '1')) {
-        error_log("Email notifications disabled, skipping: $to - $subject");
+        error_log("Email notifications disabled, skipping");
         return false;
     }
 
@@ -126,7 +126,7 @@ function send_email($to, $subject, $body, $is_html = false, $force_delivery = fa
                 ? user_email_notifications_enabled($recipient_user)
                 : ((int) ($recipient_user['email_notifications_enabled'] ?? 1) === 1);
             if (!$allowed) {
-                error_log("Recipient opted out of email notifications, skipping: $to - $subject");
+                error_log("Recipient opted out of email notifications, skipping");
                 return false;
             }
         }
@@ -145,11 +145,11 @@ function send_email($to, $subject, $body, $is_html = false, $force_delivery = fa
         try {
             $result = microsoft_mail_send($to, $subject, $body, (bool) $is_html, $from_email);
             if ($result) {
-                error_log("Email sent via Microsoft Graph to: $to");
+                error_log("Email sent via Microsoft Graph");
             }
             return $result;
         } catch (Throwable $e) {
-            error_log('Microsoft Graph email failed: ' . $e->getMessage());
+            error_log('Microsoft Graph email failed');
             return false;
         }
     }
@@ -170,7 +170,7 @@ function send_email($to, $subject, $body, $is_html = false, $force_delivery = fa
         ]);
 
         if ($result) {
-            error_log("Email sent via SMTP to: $to");
+            error_log("Email sent via SMTP");
             return true;
         }
         error_log("SMTP failed, trying PHP mail()");
@@ -198,9 +198,9 @@ function send_php_mail($to, $subject, $body, $is_html, $from_email, $from_name)
     $result = @mail($to, $encoded_subject, $body, implode("\r\n", $headers));
 
     if ($result) {
-        error_log("Email sent via PHP mail() to: $to");
+        error_log("Email sent via PHP mail()");
     } else {
-        error_log("PHP mail() failed for: $to");
+        error_log("PHP mail() failed");
     }
 
     return $result;
@@ -227,7 +227,7 @@ function send_smtp_email($to, $subject, $body, $is_html, $config)
         $socket = @fsockopen($socket_host, $port, $errno, $errstr, 30);
 
         if (!$socket) {
-            error_log("SMTP connection failed: $errstr ($errno)");
+            error_log("SMTP connection failed");
             return false;
         }
 
@@ -236,7 +236,7 @@ function send_smtp_email($to, $subject, $body, $is_html, $config)
 
         $response = fgets($socket, 515);
         if (substr($response, 0, 3) !== '220') {
-            error_log("SMTP unexpected response: $response");
+            error_log("SMTP unexpected response");
             fclose($socket);
             return false;
         }
@@ -275,7 +275,7 @@ function send_smtp_email($to, $subject, $body, $is_html, $config)
         $response = fgets($socket, 515);
 
         if (substr($response, 0, 3) !== '334') {
-            error_log("SMTP AUTH not supported: $response");
+            error_log("SMTP AUTH not supported");
             fclose($socket);
             return false;
         }
@@ -287,7 +287,7 @@ function send_smtp_email($to, $subject, $body, $is_html, $config)
         $response = fgets($socket, 515);
 
         if (substr($response, 0, 3) !== '235') {
-            error_log("SMTP authentication failed: $response");
+            error_log("SMTP authentication failed");
             fclose($socket);
             return false;
         }
@@ -296,7 +296,7 @@ function send_smtp_email($to, $subject, $body, $is_html, $config)
         fputs($socket, "MAIL FROM:<{$from_email}>\r\n");
         $response = fgets($socket, 515);
         if (substr($response, 0, 3) !== '250') {
-            error_log("SMTP MAIL FROM failed: $response");
+            error_log("SMTP MAIL FROM failed");
             fclose($socket);
             return false;
         }
@@ -305,7 +305,7 @@ function send_smtp_email($to, $subject, $body, $is_html, $config)
         fputs($socket, "RCPT TO:<{$to}>\r\n");
         $response = fgets($socket, 515);
         if (substr($response, 0, 3) !== '250' && substr($response, 0, 3) !== '251') {
-            error_log("SMTP RCPT TO failed: $response");
+            error_log("SMTP RCPT TO failed");
             fclose($socket);
             return false;
         }
@@ -314,7 +314,7 @@ function send_smtp_email($to, $subject, $body, $is_html, $config)
         fputs($socket, "DATA\r\n");
         $response = fgets($socket, 515);
         if (substr($response, 0, 3) !== '354') {
-            error_log("SMTP DATA failed: $response");
+            error_log("SMTP DATA failed");
             fclose($socket);
             return false;
         }
@@ -346,7 +346,7 @@ function send_smtp_email($to, $subject, $body, $is_html, $config)
         return substr($response, 0, 3) === '250';
 
     } catch (Exception $e) {
-        error_log("SMTP error: " . $e->getMessage());
+        error_log("SMTP error");
         if ($socket) {
             @fclose($socket);
         }
@@ -494,6 +494,7 @@ function send_status_change_notification($ticket, $old_status, $new_status, $com
  */
 function ticket_comment_notification_recipients($ticket, $commenter, $cc_user_ids = [])
 {
+    require_once __DIR__ . '/ticket-conversation-access.php';
     $recipients = [];
 
     // Ticket owner (creator)
@@ -531,6 +532,12 @@ function ticket_comment_notification_recipients($ticket, $commenter, $cc_user_id
         }
     }
 
+    // Historic participation and CC selection do not grant ticket access.
+    foreach ($recipients as $user_id => $meta) {
+        if (!ticket_conversation_user_can_access((int) ($ticket['id'] ?? 0), (int) $user_id)) {
+            unset($recipients[$user_id]);
+        }
+    }
     return $recipients;
 }
 

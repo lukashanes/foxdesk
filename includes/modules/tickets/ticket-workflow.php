@@ -98,7 +98,7 @@ function ticket_workflow_notify(array $before, array $after, array $user, bool $
                     $sent = send_ticket_assignment_notification($after, get_user((int) $after['assignee_id']), $user);
                     $result['email'] = $sent === false ? 'not_sent' : 'processed';
                 }
-            } catch (Throwable $error) { error_log('Assignment notification failed: ' . $error->getMessage()); $result['error'] = 'notification_failed'; }
+            } catch (Throwable $error) { error_log('Assignment notification failed'); $result['error'] = 'notification_failed'; }
         }
         return $result;
     }
@@ -118,7 +118,7 @@ function ticket_workflow_notify(array $before, array $after, array $user, bool $
         }
         if (ticket_detail_is_done($after) && function_exists('resolve_action_notifications')) resolve_action_notifications((int) $after['id']);
     } catch (Throwable $error) {
-        error_log('Workflow notification failed: ' . $error->getMessage());
+        error_log('Workflow notification failed');
         $result['error'] = 'notification_failed';
     }
     return $result;
@@ -189,12 +189,12 @@ function ticket_workflow_comment_notify(array $ticket, array $comment, array $us
             'comment_preview' => mb_substr(strip_tags($comment['content'] ?? ''), 0, 80), 'comment_id' => $comment_id,
         ]);
         $result['in_app'] = 'processed';
-    } catch (Throwable $error) { error_log('Comment in-app notification failed: ' . $error->getMessage()); }
+    } catch (Throwable $error) { error_log('Comment in-app notification failed'); }
     if ($email) {
         try {
             require_once BASE_PATH . '/includes/mailer.php';
             $result['email'] = send_new_comment_notification($ticket, $comment, $user, $comment_id, $attachments, $cc) === false ? 'not_sent' : 'processed';
-        } catch (Throwable $error) { error_log('Comment email failed: ' . $error->getMessage()); $result['email'] = 'not_sent'; }
+        } catch (Throwable $error) { error_log('Comment email failed'); $result['email'] = 'not_sent'; }
     }
     return $result;
 }

@@ -100,7 +100,7 @@ function migrate_ticket_hashes() {
         $migrated = true;
         return true;
     } catch (Exception $e) {
-        error_log("Failed to migrate ticket hashes: " . $e->getMessage());
+        error_log("Failed to migrate ticket hashes");
         return false;
     }
 }
@@ -541,7 +541,8 @@ function create_ticket($data) {
         }
     }
 
-    return db_insert('tickets', $ticket_data);
+    return save_with_editor_images((string) $ticket_data['description'], 0,
+        static fn() => db_insert('tickets', $ticket_data));
 }
 
 /**
@@ -549,7 +550,8 @@ function create_ticket($data) {
  */
 function update_ticket($id, $data) {
     $data['updated_at'] = date('Y-m-d H:i:s');
-    return db_update('tickets', $data, 'id = ?', [$id]);
+    return save_with_editor_images((string) ($data['description'] ?? ''), (int) $id,
+        static fn() => db_update('tickets', $data, 'id = ?', [$id]));
 }
 
 /**
@@ -695,14 +697,16 @@ function add_comment($ticket_id, $user_id, $content, $is_internal = 0, array $op
             $created_at = $normalized_created_at;
         }
     }
-    $id = db_insert('comments', [
+    $comment = [
         'ticket_id' => $ticket_id,
         'user_id' => $user_id,
         'content' => $content,
         'is_internal' => $is_internal,
         'time_spent' => max(0, (int) ($options['time_spent'] ?? 0)),
         'created_at' => $created_at
-    ]);
+    ];
+    $id = save_with_editor_images((string) $content, (int) $ticket_id,
+        static fn() => db_insert('comments', $comment), 0, (bool) $is_internal);
 
     // Update ticket's updated_at so "Last updated" sorting works
     db_update('tickets', ['updated_at' => $created_at], 'id = ?', [$ticket_id]);
@@ -792,7 +796,7 @@ function ensure_ticket_history_table() {
         ]);
         return true;
     } catch (Throwable $e) {
-        error_log("Ticket history schema unavailable: " . $e->getMessage());
+        error_log("Ticket history schema unavailable");
         return false;
     }
 }
@@ -820,7 +824,7 @@ function log_ticket_history($ticket_id, $user_id, $field_name, $old_value, $new_
             'created_at' => date('Y-m-d H:i:s')
         ]);
     } catch (Exception $e) {
-        error_log("Failed to log ticket history: " . $e->getMessage());
+        error_log("Failed to log ticket history");
         return false;
     }
 }
@@ -1020,18 +1024,20 @@ function update_ticket_with_history($ticket_id, $data, $user_id) {
         $tracked_fields[] = 'tags';
     }
 
-    foreach ($tracked_fields as $field) {
-        if (array_key_exists($field, $data)) {
-            $old_value = $current[$field] ?? null;
-            $new_value = $data[$field];
+    return save_with_editor_images((string) ($data['description'] ?? ''), (int) $ticket_id,
+        static function () use ($tracked_fields, $data, $current, $ticket_id, $user_id) {
+            foreach ($tracked_fields as $field) {
+                if (array_key_exists($field, $data)) {
+                    $old_value = $current[$field] ?? null;
+                    $new_value = $data[$field];
 
-            // Log the change
-            log_ticket_history($ticket_id, $user_id, $field, $old_value, $new_value);
-        }
-    }
+                    // Log the change
+                    log_ticket_history($ticket_id, $user_id, $field, $old_value, $new_value);
+                }
+            }
 
-    // Update the ticket
-    return db_update('tickets', $data, 'id = ?', [$ticket_id]);
+            return db_update('tickets', $data, 'id = ?', [$ticket_id]);
+        });
 }
 
 /**

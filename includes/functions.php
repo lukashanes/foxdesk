@@ -1223,7 +1223,7 @@ function debug_log($message, $context = [], $level = 'info', $channel = 'general
         $user_id = $_SESSION['user_id'];
     }
 
-    $ip_address = $_SERVER['REMOTE_ADDR'] ?? '';
+    $ip_address = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: '';
 
     try {
         // Check if table exists (to avoid errors during install/upgrade)
@@ -1248,7 +1248,7 @@ function debug_log($message, $context = [], $level = 'info', $channel = 'general
         return true;
     } catch (Exception $e) {
         // Fallback to error log
-        error_log("Failed to write to debug_log: " . $e->getMessage());
+        error_log("Failed to write to debug_log");
         return false;
     }
 }

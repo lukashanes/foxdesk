@@ -7,6 +7,8 @@
 
 define('BASE_PATH', __DIR__);
 define('SESSION_LIFETIME', 2592000);
+require_once BASE_PATH . '/includes/runtime-error-log.php';
+foxdesk_register_runtime_error_log();
 
 require_once BASE_PATH . '/includes/session-bootstrap.php';
 foxdesk_bootstrap_session(false);
@@ -361,11 +363,11 @@ date_default_timezone_set(" . var_export(foxdesk_install_default_timezone(), tru
                         require_once BASE_PATH . '/includes/upgrade-functions.php';
                         foreach (foxdesk_run_database_upgrade() as $upgrade_message) {
                             if (preg_match('/^ERROR:|failed|changed after it was applied/i', (string) $upgrade_message)) {
-                                error_log('FoxDesk installer database upgrade: ' . $upgrade_message);
+                                error_log('FoxDesk installer database upgrade reported an issue.');
                             }
                         }
                     } catch (Throwable $upgrade_error) {
-                        error_log('FoxDesk installer database upgrade failed: ' . $upgrade_error->getMessage());
+                        error_log('FoxDesk installer database upgrade failed');
                     }
                 }
                 

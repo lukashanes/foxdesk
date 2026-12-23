@@ -57,7 +57,7 @@ if (pseudo_cron_email_is_due($now)) {
     } catch (Throwable $e) {
         pseudo_cron_mark_email_error($e->getMessage(), 'endpoint');
         $errors[] = 'email: ' . $e->getMessage();
-        error_log('[pseudo-cron] email error: ' . $e->getMessage());
+        error_log('[pseudo-cron] email error');
     }
 }
 
@@ -74,7 +74,7 @@ if ($now - $last_recurring >= 3600) {
         }
     } catch (Throwable $e) {
         $errors[] = 'recurring: ' . $e->getMessage();
-        error_log('[pseudo-cron] recurring tasks error: ' . $e->getMessage());
+        error_log('[pseudo-cron] recurring tasks error');
     }
 }
 
@@ -93,7 +93,7 @@ try {
     }
 } catch (Throwable $e) {
     $errors[] = 'ticket_storage_cleanup: ' . $e->getMessage();
-    error_log('[pseudo-cron] ticket storage cleanup error: ' . $e->getMessage());
+    error_log('[pseudo-cron] ticket storage cleanup error');
 }
 
 // -----------------------------------------------------------------
@@ -109,7 +109,7 @@ if ($now - $last_due_check >= 3600) {
         }
     } catch (Throwable $e) {
         $errors[] = 'due_date_check: ' . $e->getMessage();
-        error_log('[pseudo-cron] due date check error: ' . $e->getMessage());
+        error_log('[pseudo-cron] due date check error');
     }
 }
 
@@ -126,7 +126,7 @@ if ($now - $last_reports >= 21600) {
         }
     } catch (Throwable $e) {
         $errors[] = 'scheduled_reports: ' . $e->getMessage();
-        error_log('[pseudo-cron] scheduled reports error: ' . $e->getMessage());
+        error_log('[pseudo-cron] scheduled reports error');
     }
 }
 
@@ -165,6 +165,13 @@ if ($now - $last_maintenance >= 86400) {
         }
     } catch (Throwable $e) {
         $errors[] = 'page_views_cleanup: ' . $e->getMessage();
+    }
+
+    // Prune request log rows older than 90 days
+    try {
+        foxdesk_prune_request_logs();
+    } catch (Throwable $e) {
+        $errors[] = 'request_log_cleanup: ' . $e->getMessage();
     }
 }
 

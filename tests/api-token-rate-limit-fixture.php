@@ -47,6 +47,7 @@ function api_error($message, $code = 400, array $details = [])
 }
 
 require_once dirname(__DIR__) . '/includes/auth.php';
+require_once dirname(__DIR__) . '/includes/security-helpers.php';
 
 // The real current_user() reads the session user from the users table.
 $_SESSION['user_id'] = 1;

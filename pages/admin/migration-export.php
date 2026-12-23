@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['migration_action'] ?? '') 
         migration_download_export_package();
     } catch (Throwable $e) {
         if (function_exists('debug_log')) {
-            debug_log('Migration export failed', ['error' => $e->getMessage()], 'error', 'migration');
+            debug_log('Migration export failed', [], 'error', 'migration');
         }
         flash(t('Migration export failed: {error}', ['error' => $e->getMessage()]), 'error');
         redirect('admin', ['section' => 'migration-export']);

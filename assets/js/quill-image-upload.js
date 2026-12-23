@@ -129,10 +129,9 @@
         var formData = new FormData();
         formData.append('file', file, file.name || ('paste-' + Date.now() + '.png'));
         formData.append('csrf_token', csrfToken);
+        formData.append('purpose', 'editor-image');
         if (ticketId) {
             formData.append('ticket_id', ticketId);
-        } else {
-            formData.append('purpose', 'editor-image');
         }
 
         fetch(uploadUrl, {

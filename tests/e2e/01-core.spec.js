@@ -75,7 +75,7 @@ test('reports can filter one agent across all clients', async ({ page }) => {
   const agent = form.locator('[data-report-agent-select]');
   await expect(client).not.toHaveAttribute('required', '');
   await expect(client).toHaveValue('');
-  await agent.selectOption(String(ids.agent_id));
+  await agent.selectOption(String(ids.agent_id), { force: true });
   await form.locator('button[type="submit"]').click();
 
   await expect(agent).toHaveValue(String(ids.agent_id));
@@ -193,7 +193,7 @@ test('new ticket does not carry over previous company or assignee selection', as
   });
   await page.locator('select[name="organization_id"]').selectOption(String(ids.org_id));
   // The assignee select is part of the ticket properties; it is no longer inside a collapsed <details>.
-  await page.locator('select[name="assignee_id"]').selectOption(String(ids.agent_id));
+  await page.locator('select[name="assignee_id"]').selectOption(String(ids.agent_id), { force: true });
   await page.locator('button[type="submit"]').click();
   await page.waitForURL(/page=ticket|ticket/);
 

@@ -41,7 +41,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $user = null;
             $user = db_fetch_one("SELECT id, first_name, email FROM users WHERE email = ? AND is_active = 1", [$email]);
 
-            if ($user) {
+            require_once BASE_PATH . '/includes/public-mail-rate-limit.php';
+            if ($user && public_auth_mail_reserve($email)) {
                 // Generate reset token
                 $token = generate_reset_token();
                 $token_hash = hash_reset_token($token);
@@ -61,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             rate_limit_record($rate_key, 900);
-            log_security_event('password_reset_requested', $user['id'] ?? null, 'email=' . $email);
+            log_security_event('password_reset_requested', $user['id'] ?? null);
 
             // Always redirect to prevent email enumeration
             header('Location: index.php?page=login&sent=1');

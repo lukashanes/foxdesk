@@ -30,10 +30,12 @@ $assert(str_contains($uploads, "\$subdir = \$visibility === 'public' ? 'public/'
 $assert(str_contains($uploads, 'function upload_absolute_path'), 'upload path resolver is missing.');
 
 $assert(str_contains($image, "str_contains(\$requested, '..')"), 'image proxy must reject traversal.');
-$assert(str_contains($image, 'image_proxy_is_public_upload'), 'image proxy must explicitly authorize non-attachment public images.');
-$assert(str_contains($image, "str_starts_with(\$relative_path, 'public/')"), 'image proxy must allow uploads/public assets.');
-$assert(str_contains($image, 'comments WHERE content LIKE'), 'image proxy must preserve referenced legacy editor images.');
-$assert(str_contains($image, 'attachment_user_can_access'), 'image proxy must keep attachment authorization.');
+$assert(str_contains($image, 'image_upload_visibility'), 'Image proxy must use the shared upload access policy.');
+$assert(str_contains($uploads, "setting_key IN ('app_logo', 'favicon', 'report_company_logo')"), 'Only configured branding can be public.');
+$assert(str_contains($uploads, 'legacy_editor_image_can_access($filename, null, (int) $share[\'ticket_id\'])')
+    && str_contains($uploads, 'legacy_editor_image_can_access($filename, $user, 0)'),
+    'Legacy editor references must be checked against a share or user ACL.');
+$assert(str_contains($uploads, 'attachment_user_can_access($attachment, $user)'), 'Image proxy must keep attachment authorization.');
 
 $assert(str_contains($security, 'function rate_limit_key'), 'per-subject rate limit helper is missing.');
 $assert(str_contains($login, "rate_limit_key('login'"), 'login must use per-subject rate limiting.');

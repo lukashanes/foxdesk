@@ -193,7 +193,7 @@ function settings_handle_post_request(callable $settings_audit): void
                 'errors' => [$e->getMessage()],
                 'backup_id' => null
             ];
-            error_log('settings install_remote_update fatal: ' . $e->getMessage());
+            error_log('settings install_remote_update fatal');
         }
 
         @unlink($local_path);
@@ -361,7 +361,7 @@ function settings_handle_post_request(callable $settings_audit): void
                     'errors' => [$e->getMessage()],
                     'backup_id' => null
                 ];
-                error_log('settings apply_update fatal: ' . $e->getMessage());
+                error_log('settings apply_update fatal');
             }
 
             // Cleanup temp file

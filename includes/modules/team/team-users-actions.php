@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $user_id = create_user($email, $password, $first_name, $last_name, $role, $language);
                 } catch (Throwable $e) {
                     $user_id = false;
-                    error_log('Admin user create failed: ' . $e->getMessage());
+                    error_log('Admin user create failed');
                 }
 
                 if ($user_id) {
@@ -245,8 +245,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $validation = validate_password($new_password);
         if ($validation['valid']) {
-            update_password($id, $new_password);
-            flash(t('Password updated.'), 'success');
+            if (update_password($id, $new_password) !== false) {
+                flash(t('Password updated.'), 'success');
+            } else {
+                flash(t('Security check failed. Please try again.'), 'error');
+            }
         } else {
             flash(implode(' ', $validation['errors']), 'error');
         }
@@ -417,17 +420,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                         flash(t('Archived user deleted.'), 'success');
                     } catch (Throwable $e) {
-                        error_log('User purge failed for ID ' . $id . ': ' . $e->getMessage());
+                        error_log('Archived user purge failed.');
                         if (function_exists('debug_log')) {
                             debug_log('Archived user purge failed', [
                                 'target_user_id' => $id,
-                                'error' => $e->getMessage()
                             ], 'error', 'users');
                         }
                         if (function_exists('log_security_event')) {
                             log_security_event('user_purge_failed', $actor_id > 0 ? $actor_id : null, json_encode([
                                 'target_user_id' => $id,
-                                'error' => $e->getMessage()
                             ]));
                         }
                         flash(t('Could not delete archived user. They may have related data.'), 'error');
@@ -477,7 +478,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $user_id = create_user($email, $password, $agent_name, '', 'agent', null);
             } catch (Throwable $e) {
                 $user_id = false;
-                error_log('AI agent create failed: ' . $e->getMessage());
+                error_log('AI agent create failed');
             }
             if ($user_id) {
                 db_update('users', [

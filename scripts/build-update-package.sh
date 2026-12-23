@@ -78,9 +78,13 @@ find "$FILES_DIR" \
 
 cp -p version.json "$BUILD_DIR/version.json"
 
+# The in-app updater runs migrations only from the package root. The copy in
+# files/ is for upgrade.php and fresh installations.
+cp -Rp "$FILES_DIR/migrations" "$BUILD_DIR/migrations"
+
 (cd "$FILES_DIR" && find . -type f | sed 's#^\./##' | LC_ALL=C sort) > "$BUILD_DIR/filelist.txt"
 
-(cd "$BUILD_DIR" && zip -qr "../foxdesk-update-${VERSION}.zip" version.json files)
+(cd "$BUILD_DIR" && zip -qr "../foxdesk-update-${VERSION}.zip" version.json files migrations)
 
 if command -v shasum >/dev/null 2>&1; then
   shasum -a 256 "$ZIP_PATH" > "${ZIP_PATH}.sha256"

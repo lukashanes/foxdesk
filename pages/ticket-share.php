@@ -6,7 +6,7 @@
 $settings = get_settings();
 $app_name = $settings['app_name'] ?? (defined('APP_NAME') ? APP_NAME : 'FoxDesk');
 
-$token = trim($_GET['token'] ?? '');
+$token = is_string($_GET['token'] ?? null) ? trim($_GET['token']) : '';
 $share = get_ticket_share_by_token($token);
 
 function render_share_message($app_name, $title, $message)
@@ -50,7 +50,8 @@ if (!$ticket) {
 }
 
 $comments = get_ticket_comments($ticket['id']);
-$attachments = get_ticket_attachments($ticket['id']);
+$attachments = array_filter(get_ticket_attachments($ticket['id']),
+    static fn($attachment) => attachment_is_public_for_ticket($attachment, (int) $ticket['id']));
 $comments = array_values(array_filter($comments, function ($comment) {
     return empty($comment['is_internal']);
 }));
@@ -110,7 +111,7 @@ $expires_label = !empty($share['expires_at']) ? format_date($share['expires_at']
 
             <?php if (!empty($ticket['description'])): ?>
                 <div class="mt-4 text-gray-700" dir="auto">
-                    <?php echo render_content($ticket['description']); ?>
+                    <?php echo render_ticket_share_content($ticket['description'], $token); ?>
                 </div>
             <?php endif; ?>
 
@@ -183,7 +184,7 @@ $expires_label = !empty($share['expires_at']) ? format_date($share['expires_at']
                                             class="text-sm text-gray-500"><?php echo format_date($comment['created_at']); ?></span>
                                     </div>
                                     <div class="text-gray-700 break-words" dir="auto">
-                                        <?php echo render_content($comment['content']); ?>
+                                        <?php echo render_ticket_share_content($comment['content'], $token); ?>
                                     </div>
 
                                     <?php if (!empty($comment_attachments)): ?>
