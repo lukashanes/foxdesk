@@ -10,11 +10,34 @@ if [ -z "$ENV_FILE" ] && [ -f "$SCRIPT_DIR/.env" ]; then
   ENV_FILE="$SCRIPT_DIR/.env"
 fi
 
+# Reads KEY=value lines without executing them. Values may contain spaces, with
+# or without quotes. Variables already set in the shell win over the file.
+foxdesk_load_env() {
+  cr=$(printf '\r')
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="${line%"$cr"}"
+    case "$line" in
+      FOXDESK_*=*) ;;
+      *) continue ;;
+    esac
+    key="${line%%=*}"
+    value="${line#*=}"
+    case "$key" in
+      *[!A-Z0-9_]*) continue ;;
+    esac
+    case "$value" in
+      \"*\") value="${value#\"}"; value="${value%\"}" ;;
+      \'*\') value="${value#\'}"; value="${value%\'}" ;;
+    esac
+    eval "is_set=\${$key+x}"
+    if [ -z "$is_set" ]; then
+      export "$key=$value"
+    fi
+  done < "$1"
+}
+
 if [ -n "$ENV_FILE" ]; then
-  # shellcheck disable=SC1090
-  set -a
-  . "$ENV_FILE"
-  set +a
+  foxdesk_load_env "$ENV_FILE"
 fi
 
 : "${FOXDESK_BASE_URL:?Set FOXDESK_BASE_URL in examples/agent-api/.env}"
@@ -28,7 +51,7 @@ foxdesk_api_url() {
 foxdesk_json_escape() {
   printf '%s' "$1" \
     | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' \
-    | awk '{ printf "%s%s", NR > 1 ? "\\n" : "", $0 }'
+    | awk '{ printf "%s%s", (NR > 1 ? "\\n" : ""), $0 }'
 }
 
 foxdesk_post_json() {
