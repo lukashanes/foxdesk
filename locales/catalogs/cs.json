@@ -1947,5 +1947,13 @@
     "review.copy": "Kopírovat odkaz",
     "review.manual": "Odkaz zkopírujte ručně.",
     "review.changed": "Zápisy se změnily. Před sdílením je znovu zkontrolujte.",
-    "review.revoke": "Zneplatnit tento odkaz?"
+    "review.revoke": "Zneplatnit tento odkaz?",
+    "Incoming e-mail limit reached": "Dosažen limit příchozích e-mailů",
+    "FoxDesk reached the daily limit of automatic replies to incoming e-mails. New messages are still saved as tickets, but some senders do not get a confirmation. Check the incoming e-mail log for unusual traffic.": "FoxDesk dosáhl denního limitu automatických odpovědí na příchozí e-maily. Nové zprávy se dál ukládají jako tikety, ale někteří odesílatelé nedostanou potvrzení. Zkontrolujte v záznamu příchozích e-mailů neobvyklý provoz.",
+    "Attachments were not saved because the sender is not confirmed. Allow the sender and ask for the files again.": "Přílohy se neuložily, protože odesílatel není ověřený. Povolte odesílatele a požádejte ho o soubory znovu.",
+    "Automatic replies per day": "Automatické odpovědi za den",
+    "Automatic replies per sender and day": "Automatické odpovědi jednomu odesílateli za den",
+    "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "Zprávy nad limit se dál ukládají, jen bez potvrzení. Správci dostanou jedno upozornění denně. Zadáním 0 automatické odpovědi vypnete.",
+    "Delete closed tickets after 3 years": "Mazat uzavřené tikety po 3 letech",
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Ve výchozím stavu vypnuto. Trvale smaže tikety, které jsou 3 roky uzavřené a beze změny, včetně komentářů, záznamů času a souborů."
 }

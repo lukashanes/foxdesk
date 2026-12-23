@@ -15,6 +15,16 @@ ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 error_reporting(E_ALL);
 
+// This script needs no body or files. Refuse anything large before other work.
+if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 65536 || !empty($_FILES)
+    || strlen((string) file_get_contents('php://input', false, null, 0, 65537)) > 65536
+    || strlen(http_build_query($_POST)) > 65536) {
+    http_response_code(413);
+    header('Content-Type: text/plain; charset=UTF-8');
+    echo 'Payload Too Large';
+    exit;
+}
+
 // ── Authentication ──────────────────────────────────────────────────────────
 // The rescue script requires a token to prevent unauthorized access.
 // The token is the full SECRET_KEY.

@@ -1947,5 +1947,13 @@
     "review.copy": "リンクをコピー",
     "review.manual": "リンクを手動でコピーしてください。",
     "review.changed": "記録が変更されました。共有前にもう一度確認してください。",
-    "review.revoke": "リンクを無効にしますか？"
+    "review.revoke": "リンクを無効にしますか？",
+    "Incoming e-mail limit reached": "受信メールの上限に達しました",
+    "FoxDesk reached the daily limit of automatic replies to incoming e-mails. New messages are still saved as tickets, but some senders do not get a confirmation. Check the incoming e-mail log for unusual traffic.": "FoxDesk は受信メールへの自動返信の 1 日の上限に達しました。新しいメッセージは引き続きチケットとして保存されますが、一部の送信者には確認メールが届きません。受信メールのログで異常な通信がないか確認してください。",
+    "Attachments were not saved because the sender is not confirmed. Allow the sender and ask for the files again.": "送信者が確認されていないため、添付ファイルは保存されませんでした。送信者を許可し、ファイルの再送を依頼してください。",
+    "Automatic replies per day": "1 日あたりの自動返信数",
+    "Automatic replies per sender and day": "送信者ごとの 1 日あたりの自動返信数",
+    "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "上限を超えたメッセージも保存されますが、確認メールは送信されません。管理者には 1 日 1 回通知が届きます。0 を入力すると自動返信がオフになります。",
+    "Delete closed tickets after 3 years": "クローズしたチケットを 3 年後に削除",
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "初期設定ではオフです。3 年間クローズされたまま変更のないチケットを、コメント、作業時間、ファイルとともに完全に削除します。"
 }

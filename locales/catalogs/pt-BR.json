@@ -1947,5 +1947,13 @@
     "review.copy": "Copiar link",
     "review.manual": "Copie o link manualmente.",
     "review.changed": "Os registros mudaram. Confira antes de compartilhar.",
-    "review.revoke": "Revogar este link?"
+    "review.revoke": "Revogar este link?",
+    "Incoming e-mail limit reached": "Limite de e-mails recebidos atingido",
+    "FoxDesk reached the daily limit of automatic replies to incoming e-mails. New messages are still saved as tickets, but some senders do not get a confirmation. Check the incoming e-mail log for unusual traffic.": "O FoxDesk atingiu o limite diário de respostas automáticas a e-mails recebidos. As novas mensagens continuam sendo salvas como tickets, mas alguns remetentes não recebem confirmação. Verifique o registro de e-mails recebidos em busca de tráfego incomum.",
+    "Attachments were not saved because the sender is not confirmed. Allow the sender and ask for the files again.": "Os anexos não foram salvos porque o remetente não está confirmado. Permita o remetente e peça os arquivos novamente.",
+    "Automatic replies per day": "Respostas automáticas por dia",
+    "Automatic replies per sender and day": "Respostas automáticas por remetente e dia",
+    "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "As mensagens acima do limite continuam sendo salvas, apenas sem confirmação. Os administradores recebem um alerta por dia. Digite 0 para desativar as respostas automáticas.",
+    "Delete closed tickets after 3 years": "Excluir tickets fechados após 3 anos",
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Desativado por padrão. Exclui permanentemente tickets fechados e sem alterações há 3 anos, incluindo comentários, registros de tempo e arquivos."
 }

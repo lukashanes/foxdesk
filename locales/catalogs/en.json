@@ -1947,5 +1947,13 @@
     "review.copy": "Copy link",
     "review.manual": "Select the link and copy it manually.",
     "review.changed": "The work changed. Review it again before sharing.",
-    "review.revoke": "Revoke this link?"
+    "review.revoke": "Revoke this link?",
+    "Incoming e-mail limit reached": "Incoming e-mail limit reached",
+    "FoxDesk reached the daily limit of automatic replies to incoming e-mails. New messages are still saved as tickets, but some senders do not get a confirmation. Check the incoming e-mail log for unusual traffic.": "FoxDesk reached the daily limit of automatic replies to incoming e-mails. New messages are still saved as tickets, but some senders do not get a confirmation. Check the incoming e-mail log for unusual traffic.",
+    "Attachments were not saved because the sender is not confirmed. Allow the sender and ask for the files again.": "Attachments were not saved because the sender is not confirmed. Allow the sender and ask for the files again.",
+    "Automatic replies per day": "Automatic replies per day",
+    "Automatic replies per sender and day": "Automatic replies per sender and day",
+    "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.",
+    "Delete closed tickets after 3 years": "Delete closed tickets after 3 years",
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files."
 }

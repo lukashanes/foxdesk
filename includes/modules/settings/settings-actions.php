@@ -497,6 +497,13 @@ function settings_handle_post_request(callable $settings_audit): void
         redirect('admin', ['section' => 'settings', 'tab' => 'system']);
     }
 
+    // Save deletion of old closed tickets (off by default)
+    if (isset($_POST['save_ticket_cleanup'])) {
+        save_setting('delete_old_tickets', isset($_POST['delete_old_tickets']) ? '1' : '0');
+        flash(t('Settings saved.'), 'success');
+        redirect('admin', ['section' => 'settings', 'tab' => 'system']);
+    }
+
     // Update general settings
     if (isset($_POST['save_general'])) {
         $app_name = trim($_POST['app_name'] ?? 'FoxDesk');
@@ -657,6 +664,10 @@ function settings_handle_post_request(callable $settings_audit): void
         save_setting('imap_validate_cert', isset($_POST['imap_validate_cert']) ? '1' : '0');
         save_setting('imap_mark_seen_on_skip', isset($_POST['imap_mark_seen_on_skip']) ? '1' : '0');
         save_setting('imap_allow_unknown_senders', isset($_POST['imap_allow_unknown_senders']) ? '1' : '0');
+        foreach (['imap_reply_daily_limit' => 200, 'imap_reply_daily_limit_per_sender' => 10] as $limit_key => $limit_default) {
+            $limit_value = trim((string) ($_POST[$limit_key] ?? ''));
+            save_setting($limit_key, (string) (ctype_digit($limit_value) ? min(100000, (int) $limit_value) : $limit_default));
+        }
         save_setting('imap_storage_base', trim((string) ($_POST['imap_storage_base'] ?? 'storage/tickets')));
 
         // If test SMTP requested

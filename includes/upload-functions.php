@@ -322,6 +322,17 @@ function editor_image_stage(array $upload, int $user_id, int $ticket_id): void
         'ticket_id' => $ticket_id,
         'expires_at' => time() + 86400,
     ];
+    // The marker lets maintenance remove the file when it is never saved.
+    $directory = editor_image_marker_dir();
+    if ((!is_dir($directory) && !@mkdir($directory, 0755, true) && !is_dir($directory))
+        || !@touch($directory . '/' . basename((string) $upload['filename']))) {
+        error_log('FoxDesk could not mark an unsaved editor image.');
+    }
+}
+
+function editor_image_marker_dir(): string
+{
+    return BASE_PATH . '/' . upload_base_dir() . '.pending';
 }
 
 function editor_image_pending(string $filename, int $user_id): ?array
@@ -396,6 +407,10 @@ function save_with_editor_images(string $html, int $draft_ticket_id, callable $s
         if ($result !== false && $owns_transaction) {
             foreach ($drafts as $filename => $file) {
                 unset($_SESSION['editor_images'][$filename]);
+                $marker = editor_image_marker_dir() . '/' . basename((string) $filename);
+                if (is_file($marker)) {
+                    @unlink($marker);
+                }
             }
         }
         return $result;

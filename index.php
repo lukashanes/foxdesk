@@ -17,7 +17,7 @@ require_once BASE_PATH . '/includes/session-bootstrap.php';
 require_once BASE_PATH . '/includes/runtime-error-log.php';
 foxdesk_register_runtime_error_log();
 
-define('APP_VERSION', '0.3.157');
+define('APP_VERSION', '0.3.158');
 
 // Check if installed
 if (!file_exists(BASE_PATH . '/config.php')) {

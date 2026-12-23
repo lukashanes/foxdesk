@@ -11,6 +11,9 @@ defined('REMEMBER_ME_DURATION') || define('REMEMBER_ME_DURATION', 30 * 86400);
 require_once BASE_PATH . '/includes/runtime-error-log.php';
 foxdesk_register_runtime_error_log();
 
+require_once BASE_PATH . '/includes/security-helpers.php';
+security_enforce_public_request_limit();
+
 $raw = is_string($_GET['f'] ?? null) ? $_GET['f'] : '';
 $token = $_GET['share_token'] ?? $_GET['token'] ?? '';
 $share_token = is_string($token) ? trim($token) : '';
@@ -59,13 +62,13 @@ $upload_root = realpath(BASE_PATH . '/' . $upload_dir);
 $real_path = realpath($path);
 
 if ($upload_root === false || $real_path === false || !str_starts_with($real_path, rtrim($upload_root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR) || !is_file($real_path)) {
-    http_response_code(404);
+    http_response_code(public_file_failure_status(404));
     exit;
 }
 
 $visibility = image_upload_visibility($requested, $share_token);
 if ($visibility === null) {
-    http_response_code(403);
+    http_response_code(public_file_failure_status(403));
     exit;
 }
 

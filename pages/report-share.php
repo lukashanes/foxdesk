@@ -41,6 +41,11 @@ function render_report_share_message($app_name, $title, $message)
     exit;
 }
 
+if (!$share && public_failure_limited('public.share', 30)) {
+    http_response_code(429);
+    render_report_share_message($app_name, t('Link not available'), t('Too many attempts. Please wait and try again.'));
+}
+
 if (!$share || !is_report_share_active($share)) {
     render_report_share_message($app_name, t('Link not available'), t('This share link is invalid, expired, or revoked.'));
 }

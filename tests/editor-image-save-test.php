@@ -1,5 +1,10 @@
 <?php
 
+define('BASE_PATH', sys_get_temp_dir() . '/foxdesk-editor-image-' . bin2hex(random_bytes(4)));
+register_shutdown_function(static function (): void {
+    foreach (glob(BASE_PATH . '/uploads/.pending/*') ?: [] as $marker) unlink($marker);
+    foreach (['/uploads/.pending', '/uploads', ''] as $directory) @rmdir(BASE_PATH . $directory);
+});
 require dirname(__DIR__) . '/includes/upload-functions.php';
 
 $user = ['id' => 17];

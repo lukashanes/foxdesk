@@ -9,6 +9,8 @@ define('BASE_PATH', __DIR__);
 define('SESSION_LIFETIME', 2592000);
 require_once BASE_PATH . '/includes/runtime-error-log.php';
 foxdesk_register_runtime_error_log();
+require_once BASE_PATH . '/includes/security-helpers.php';
+security_enforce_public_request_limit();
 
 require_once BASE_PATH . '/includes/session-bootstrap.php';
 foxdesk_bootstrap_session(false);

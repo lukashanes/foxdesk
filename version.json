@@ -1,14 +1,16 @@
 {
-    "version": "0.3.157",
+    "version": "0.3.158",
     "date": "2026-12-23",
     "min_php": "8.1",
     "changelog": [
-        "Security: images and files follow access to their ticket. Files from internal notes stay hidden from clients and share links, and a file address alone no longer opens an image.",
-        "Security: logs no longer store form contents. The update deletes old request log entries, which could contain passwords and codes. Database backups made earlier still contain them.",
-        "Security: changing or resetting a password signs out other devices and revokes that person's API keys. Required two-factor authentication also applies to the API and files.",
-        "Security: replies by e-mail are added to a ticket only when the sender may take part in it. Uploads accept only file types that match their content, and e-mail attachments that can run code are refused.",
-        "Security: stricter limits for sign-in, password reset and request size, and checks on push notification addresses.",
-        "Updates: installing an update from Settings now also applies pending database changes, including those missed by earlier update packages."
+        "E-mail: automatic replies to incoming messages have a daily limit, 200 in total and 10 per sender by default. Messages over the limit are still saved and administrators get one alert a day. Change the limits in Settings > Email.",
+        "E-mail: attachments from senders nobody has confirmed are not saved. The message text is, with a note that files are missing.",
+        "Security: the request size limit also covers file forms, image and attachment links, the installer and the API without a valid key. Repeated wrong share links, file links and API keys are refused.",
+        "Maintenance: images pasted into a ticket or comment that was never saved are removed after a day. System, security and API logs are kept for 90 days.",
+        "Maintenance: a new option deletes tickets that have been closed and unchanged for 3 years. It is off by default.",
+        "Tickets: agents and clients see status, last update, priority and due date in the ticket list again.",
+        "Reports: setting a target total now gives exactly that amount when time is not a multiple of the rounding step.",
+        "API: the example shell scripts work on Debian and Ubuntu, read values with spaces from .env and send the required work date."
     ],
     "delete_files": []
 }

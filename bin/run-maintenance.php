@@ -31,6 +31,7 @@ require_once BASE_PATH . '/includes/settings-functions.php';
 require_once BASE_PATH . '/includes/pseudo-cron.php';
 require_once BASE_PATH . '/includes/email-ingest-functions.php';
 require_once BASE_PATH . '/includes/update-check-functions.php';
+require_once BASE_PATH . '/includes/maintenance-cleanup.php';
 
 function cli_scheduler_log($channel, $level, $message, $context = [])
 {
@@ -123,14 +124,12 @@ try {
     $result['errors'][] = 'ingest: ' . $e->getMessage();
 }
 
-// --- Notification cleanup ---
+// --- Retention: notifications, technical records, unused editor images ---
 try {
-    if (function_exists('cleanup_old_notifications')) {
-        $deleted = cleanup_old_notifications(90);
-        $result['notifications_cleanup'] = ['deleted' => $deleted];
-    }
+    $result['cleanup'] = foxdesk_run_daily_cleanup();
+    $result['errors'] = array_merge($result['errors'], $result['cleanup']['errors'] ?? []);
 } catch (Throwable $e) {
-    $result['errors'][] = 'notification_cleanup: ' . $e->getMessage();
+    $result['errors'][] = 'cleanup: ' . $e->getMessage();
 }
 
 // --- Update check ---

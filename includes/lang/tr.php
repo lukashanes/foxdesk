@@ -1952,4 +1952,12 @@ return [
     'review.manual' => 'Bağlantıyı elle kopyalayın.',
     'review.changed' => 'Kayıtlar değişti. Paylaşmadan önce tekrar kontrol edin.',
     'review.revoke' => 'Bu bağlantı iptal edilsin mi?',
+    'Incoming e-mail limit reached' => 'Gelen e-posta sınırına ulaşıldı',
+    'FoxDesk reached the daily limit of automatic replies to incoming e-mails. New messages are still saved as tickets, but some senders do not get a confirmation. Check the incoming e-mail log for unusual traffic.' => 'FoxDesk, gelen e-postalara verilen otomatik yanıtların günlük sınırına ulaştı. Yeni iletiler talep olarak kaydedilmeye devam ediyor, ancak bazı gönderenler onay almıyor. Olağan dışı trafik için gelen e-posta kaydını kontrol edin.',
+    'Attachments were not saved because the sender is not confirmed. Allow the sender and ask for the files again.' => 'Gönderen onaylanmadığı için ekler kaydedilmedi. Gönderene izin verin ve dosyaları yeniden isteyin.',
+    'Automatic replies per day' => 'Günlük otomatik yanıt sayısı',
+    'Automatic replies per sender and day' => 'Gönderen başına günlük otomatik yanıt sayısı',
+    'Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.' => 'Sınırı aşan iletiler yine kaydedilir, yalnızca onay gönderilmez. Yöneticiler günde bir uyarı alır. Otomatik yanıtları kapatmak için 0 girin.',
+    'Delete closed tickets after 3 years' => 'Kapalı talepleri 3 yıl sonra sil',
+    'Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.' => 'Varsayılan olarak kapalıdır. 3 yıldır kapalı olan ve değişmeyen talepleri yorumlar, zaman kayıtları ve dosyalarla birlikte kalıcı olarak siler.',
 ];

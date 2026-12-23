@@ -38,11 +38,31 @@ function security_read_request_body(int $limit = 1048576): string
     }
 }
 
+/** Size of a form PHP has already parsed. php://input is empty for multipart. */
+function security_parsed_form_size(): int
+{
+    $size = 0;
+    $form = $_POST;
+    array_walk_recursive($form, static function ($value, $key) use (&$size): void {
+        $size += strlen((string) $key) + strlen((string) $value);
+    });
+    foreach ($_FILES as $file) {
+        $sizes = [$file['size'] ?? 0];
+        array_walk_recursive($sizes, static function ($value) use (&$size): void {
+            $size += (int) $value;
+        });
+    }
+    return $size;
+}
+
 /** Public pages do not accept files; reject large bodies before any side effect. */
 function security_enforce_public_request_limit(): void
 {
     try {
         security_read_request_body(65536);
+        if (security_parsed_form_size() > 65536) {
+            throw new LengthException('Request body exceeds the size limit.');
+        }
     } catch (LengthException $e) {
         http_response_code(413);
         header('Content-Type: text/plain; charset=UTF-8');
@@ -132,7 +152,7 @@ function csrf_is_valid($token = null)
     if ($token === null) {
         $token = $_POST['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
     }
-    if ($session_token === '' || $token === '') {
+    if ($session_token === '' || !is_string($token) || $token === '') {
         return false;
     }
     return hash_equals($session_token, $token);
@@ -618,6 +638,43 @@ function rate_limit_record($key, $window_seconds)
     ], 'id = ?', [$row['id']]);
 }
 
+/**
+ * Count one failed public request from this address. True means the limit is
+ * reached. Only failures count and valid links or keys are never refused, so
+ * visitors behind a shared address cannot be locked out by someone else.
+ */
+function public_failure_limited(string $key, int $limit, int $window_seconds = 900): bool
+{
+    try {
+        $ip = get_client_ip();
+        if ($ip === '' || !rate_limit_table_exists()) {
+            return false;
+        }
+        if (rate_limit_is_blocked($key, $limit, $window_seconds)) {
+            header('Retry-After: ' . $window_seconds);
+            return true;
+        }
+        $now = date('Y-m-d H:i:s');
+        $oldest = date('Y-m-d H:i:s', time() - $window_seconds);
+        db_query('INSERT INTO rate_limits (rate_key, ip_address, attempts, window_start, updated_at) VALUES (?, ?, 1, ?, ?)
+                  ON DUPLICATE KEY UPDATE attempts = IF(window_start < ?, 1, attempts + 1),
+                      window_start = IF(window_start < ?, VALUES(window_start), window_start), updated_at = VALUES(updated_at)',
+            [$key, $ip, $now, $now, $oldest, $oldest]);
+    } catch (Throwable $e) {
+        error_log('Public failure counter unavailable.');
+    }
+    return false;
+}
+
+/** Final answer for a file the visitor may not open. */
+function public_file_failure_status(int $status): int
+{
+    if (function_exists('current_user') && current_user()) {
+        return $status;
+    }
+    return public_failure_limited('public.file', 120) ? 429 : $status;
+}
+
 function rate_limit_clear($key)
 {
     if (!rate_limit_table_exists()) {
@@ -635,16 +692,6 @@ function security_request_log_context(): array
 {
     $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? ''));
     return ['method' => in_array($method, ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'], true) ? $method : 'OTHER'];
-}
-
-/** Remove request log rows older than 90 days. */
-function foxdesk_prune_request_logs(): void
-{
-    if (table_exists('debug_log')) {
-        db_query("DELETE FROM debug_log WHERE channel = 'request' AND created_at < ?", [
-            foxdesk_db_datetime_shift(-90, 'day'),
-        ]);
-    }
 }
 
 function security_record_page_request(string $page, $section): void

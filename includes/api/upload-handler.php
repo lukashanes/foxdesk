@@ -60,6 +60,13 @@ function api_upload() {
         api_error('No file uploaded');
     }
 
+    if ($editor_image && rate_limit_table_exists()) {
+        require_once __DIR__ . '/../rate-budget.php';
+        if (!rate_budget_reserve(['editor.image:' . (int) $user['id'] => [100, 3600]], 'Editor image upload')) {
+            api_error(t('Too many attempts. Please wait and try again.'), 429);
+        }
+    }
+
     try {
         $result = upload_file($_FILES['file'], $allowed_types);
         $result['url'] = 'image.php?f=' . rawurlencode((string) $result['filename']);

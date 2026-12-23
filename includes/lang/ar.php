@@ -1952,4 +1952,12 @@ return [
     'review.manual' => 'انسخ الرابط يدويًا.',
     'review.changed' => 'تغيرت السجلات. راجعها مجددًا قبل المشاركة.',
     'review.revoke' => 'هل تريد إلغاء هذا الرابط؟',
+    'Incoming e-mail limit reached' => 'تم بلوغ حد البريد الوارد',
+    'FoxDesk reached the daily limit of automatic replies to incoming e-mails. New messages are still saved as tickets, but some senders do not get a confirmation. Check the incoming e-mail log for unusual traffic.' => 'بلغ FoxDesk الحد اليومي للردود التلقائية على البريد الوارد. لا تزال الرسائل الجديدة تُحفظ كتذاكر، لكن بعض المرسلين لا يتلقون تأكيدًا. تحقق من سجل البريد الوارد بحثًا عن نشاط غير معتاد.',
+    'Attachments were not saved because the sender is not confirmed. Allow the sender and ask for the files again.' => 'لم تُحفظ المرفقات لأن المرسل غير مؤكد. اسمح بالمرسل واطلب الملفات مرة أخرى.',
+    'Automatic replies per day' => 'الردود التلقائية في اليوم',
+    'Automatic replies per sender and day' => 'الردود التلقائية لكل مرسل في اليوم',
+    'Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.' => 'لا تزال الرسائل التي تتجاوز الحد تُحفظ، ولكن دون تأكيد. يتلقى المسؤولون تنبيهًا واحدًا يوميًا. أدخل 0 لإيقاف الردود التلقائية.',
+    'Delete closed tickets after 3 years' => 'حذف التذاكر المغلقة بعد 3 سنوات',
+    'Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.' => 'متوقف افتراضيًا. يحذف نهائيًا التذاكر المغلقة التي لم تتغير منذ 3 سنوات، بما في ذلك التعليقات وسجلات الوقت والملفات.',
 ];

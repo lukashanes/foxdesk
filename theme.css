@@ -16412,7 +16412,7 @@ html[dir="rtl"] .work-readiness-row__chevron {
 .ticket-table-scroll .tickets-table {min-inline-size:760px;}
 .tickets-table .tickets-col-date {inline-size:110px;}
 .tickets-table .tickets-col-company {inline-size:160px;}
-.tickets-table .tickets-col-status {inline-size:125px;}
+.tickets-table .tickets-col-status {inline-size:176px;}
 .tickets-table .tickets-col-updated {inline-size:120px;}
 .tickets-table .ticket-cell-updated {color:var(--text-muted); font-size:12px; white-space:nowrap;}
 .tickets-table .ticket-row-date-link {font-size:12px; font-weight:500; color:var(--text-secondary);}

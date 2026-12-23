@@ -22,8 +22,9 @@ if (empty($token)) {
 $template = get_report_template_by_public_token($token);
 
 if (!$template) {
-    http_response_code(404);
-    die('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Error</title></head><body style="font-family:sans-serif;max-width:600px;margin:100px auto;text-align:center;"><h1 style="color:#dc2626;">' . e(t('Report not found or access denied')) . '</h1></body></html>');
+    $limited = public_failure_limited('public.share', 30);
+    http_response_code($limited ? 429 : 404);
+    die('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Error</title></head><body style="font-family:sans-serif;max-width:600px;margin:100px auto;text-align:center;"><h1 style="color:#dc2626;">' . e(t($limited ? 'Too many attempts. Please wait and try again.' : 'Report not found or access denied')) . '</h1></body></html>');
 }
 
 // Set language for this report (save original and override temporarily)

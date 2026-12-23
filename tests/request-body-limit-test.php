@@ -33,6 +33,16 @@ try {
     unset($_SERVER['CONTENT_LENGTH']);
 }
 
+// PHP parses multipart itself, so its size must come from the parsed form.
+$_POST = ['TEST' => ['name' => str_repeat('T', 100)]];
+$_FILES = ['one' => ['name' => 'a.txt', 'size' => 1000], 'many' => ['name' => ['b', 'c'], 'size' => [2000, 3000]]];
+if (security_parsed_form_size() !== 6104) throw new RuntimeException('Parsed form size is wrong: ' . security_parsed_form_size());
+$_POST = $_FILES = [];
+foreach (['image.php', 'attachment.php', 'upgrade.php', 'install.php', 'includes/api/router.php'] as $file) {
+    if (!str_contains(file_get_contents(dirname(__DIR__) . '/' . $file), 'security_enforce_public_request_limit();')) throw new RuntimeException('Public body limit is missing: ' . $file);
+}
+if (!str_contains(file_get_contents(dirname(__DIR__) . '/rescue.php'), 'http_response_code(413)')) throw new RuntimeException('Rescue body limit is missing.');
+
 $root = dirname(__DIR__);
 $index = file_get_contents($root . '/index.php');
 $guard = strpos($index, 'security_enforce_public_request_limit()');

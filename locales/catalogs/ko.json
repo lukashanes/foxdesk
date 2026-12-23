@@ -1947,5 +1947,13 @@
     "review.copy": "링크 복사",
     "review.manual": "링크를 직접 복사하세요.",
     "review.changed": "기록이 변경되었습니다. 공유하기 전에 다시 확인하세요.",
-    "review.revoke": "링크를 취소하시겠습니까?"
+    "review.revoke": "링크를 취소하시겠습니까?",
+    "Incoming e-mail limit reached": "수신 이메일 한도 도달",
+    "FoxDesk reached the daily limit of automatic replies to incoming e-mails. New messages are still saved as tickets, but some senders do not get a confirmation. Check the incoming e-mail log for unusual traffic.": "FoxDesk가 수신 이메일에 대한 자동 회신의 일일 한도에 도달했습니다. 새 메시지는 계속 티켓으로 저장되지만 일부 발신자는 확인 메일을 받지 못합니다. 수신 이메일 로그에서 비정상적인 트래픽을 확인하세요.",
+    "Attachments were not saved because the sender is not confirmed. Allow the sender and ask for the files again.": "발신자가 확인되지 않아 첨부 파일이 저장되지 않았습니다. 발신자를 허용한 후 파일을 다시 요청하세요.",
+    "Automatic replies per day": "일일 자동 회신 수",
+    "Automatic replies per sender and day": "발신자별 일일 자동 회신 수",
+    "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "한도를 초과한 메시지도 저장되지만 확인 메일은 보내지 않습니다. 관리자는 하루에 한 번 알림을 받습니다. 자동 회신을 끄려면 0을 입력하세요.",
+    "Delete closed tickets after 3 years": "종료된 티켓을 3년 후 삭제",
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "기본적으로 꺼져 있습니다. 3년 동안 종료되고 변경되지 않은 티켓을 댓글, 시간 기록, 파일과 함께 영구 삭제합니다."
 }

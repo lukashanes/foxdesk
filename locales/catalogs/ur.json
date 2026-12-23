@@ -1947,5 +1947,13 @@
     "review.copy": "لنک کاپی کریں",
     "review.manual": "لنک خود کاپی کریں۔",
     "review.changed": "اندراجات بدل گئے ہیں۔ شیئر کرنے سے پہلے دوبارہ جائزہ لیں۔",
-    "review.revoke": "یہ لنک منسوخ کریں؟"
+    "review.revoke": "یہ لنک منسوخ کریں؟",
+    "Incoming e-mail limit reached": "آنے والی ای میل کی حد پوری ہو گئی",
+    "FoxDesk reached the daily limit of automatic replies to incoming e-mails. New messages are still saved as tickets, but some senders do not get a confirmation. Check the incoming e-mail log for unusual traffic.": "FoxDesk آنے والی ای میلز کے خودکار جوابات کی یومیہ حد تک پہنچ گیا ہے۔ نئے پیغامات اب بھی ٹکٹ کے طور پر محفوظ ہوتے ہیں، لیکن کچھ بھیجنے والوں کو تصدیق نہیں ملتی۔ غیر معمولی ٹریفک کے لیے آنے والی ای میل کا لاگ دیکھیں۔",
+    "Attachments were not saved because the sender is not confirmed. Allow the sender and ask for the files again.": "منسلکات محفوظ نہیں ہوئیں کیونکہ بھیجنے والا تصدیق شدہ نہیں ہے۔ بھیجنے والے کو اجازت دیں اور فائلیں دوبارہ مانگیں۔",
+    "Automatic replies per day": "روزانہ خودکار جوابات",
+    "Automatic replies per sender and day": "ہر بھیجنے والے کے لیے روزانہ خودکار جوابات",
+    "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "حد سے زیادہ پیغامات اب بھی محفوظ ہوتے ہیں، صرف تصدیق کے بغیر۔ منتظمین کو دن میں ایک اطلاع ملتی ہے۔ خودکار جوابات بند کرنے کے لیے 0 درج کریں۔",
+    "Delete closed tickets after 3 years": "بند ٹکٹ 3 سال بعد حذف کریں",
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "بطور ڈیفالٹ بند ہے۔ 3 سال سے بند اور غیر تبدیل شدہ ٹکٹ تبصروں، وقت کے اندراجات اور فائلوں سمیت مستقل طور پر حذف کرتا ہے۔"
 }

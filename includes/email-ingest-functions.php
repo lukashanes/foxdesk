@@ -12,6 +12,7 @@
 if (!defined('BASE_PATH')) {
     define('BASE_PATH', dirname(__DIR__));
 }
+require_once __DIR__ . '/email-ingest-limits.php';
 
 /**
  * Load incoming-mail settings from DB.
@@ -495,6 +496,12 @@ function email_ingest_process_uid($imap, $uid, $cfg, $dry_run = false)
     }
 
     $attachment_errors = [];
+    $attachments = (array) ($message_payload['attachments'] ?? []);
+    if ($attachments && !email_ingest_sender_may_attach($allowed_sender ?: null)) {
+        $attachments = [];
+        $attachment_errors[] = 'Attachments from an unconfirmed sender were not saved.';
+        $display_body = email_ingest_with_attachment_notice((string) $display_body);
+    }
     $saved_files = [];
     $db = get_db();
     $ticket_id = 0;
@@ -535,7 +542,7 @@ function email_ingest_process_uid($imap, $uid, $cfg, $dry_run = false)
             'uid' => $uid,
         ]);
 
-        foreach ($message_payload['attachments'] as $attachment) {
+        foreach ($attachments as $attachment) {
             $store = email_ingest_store_attachment(
                 $ticket_id,
                 $ticket_message_id,
@@ -1247,7 +1254,8 @@ function email_ingest_send_requester_notifications($ticket_id, $ticket_created, 
     }
 
     $setup_token = trim((string) ($requester['setup_token'] ?? ''));
-    if (!empty($requester['created']) && $setup_token !== '' && function_exists('send_password_reset_email')) {
+    if (!empty($requester['created']) && $setup_token !== '' && function_exists('send_password_reset_email')
+        && email_ingest_reserve_reply((string) $user['email'])) {
         $reset_link = rtrim(get_app_url(), '/') . '/index.php?page=reset-password&token=' . urlencode($setup_token);
         @send_password_reset_email($user['email'], (string) ($user['first_name'] ?? ''), $reset_link);
     }
@@ -1258,6 +1266,10 @@ function email_ingest_send_requester_notifications($ticket_id, $ticket_created, 
 
     $ticket = db_fetch_one("SELECT id, hash, title FROM tickets WHERE id = ? LIMIT 1", [(int) $ticket_id]);
     if (!$ticket) {
+        return;
+    }
+
+    if (!email_ingest_reserve_reply((string) $user['email'])) {
         return;
     }
 

@@ -1952,4 +1952,12 @@ return [
     'review.manual' => 'Kopieren Sie den Link manuell.',
     'review.changed' => 'Die Einträge wurden geändert. Bitte vor dem Teilen erneut prüfen.',
     'review.revoke' => 'Diesen Link deaktivieren?',
+    'Incoming e-mail limit reached' => 'Limit für eingehende E-Mails erreicht',
+    'FoxDesk reached the daily limit of automatic replies to incoming e-mails. New messages are still saved as tickets, but some senders do not get a confirmation. Check the incoming e-mail log for unusual traffic.' => 'FoxDesk hat das Tageslimit für automatische Antworten auf eingehende E-Mails erreicht. Neue Nachrichten werden weiterhin als Tickets gespeichert, einige Absender erhalten jedoch keine Bestätigung. Prüfen Sie das Protokoll der eingehenden E-Mails auf ungewöhnlichen Verkehr.',
+    'Attachments were not saved because the sender is not confirmed. Allow the sender and ask for the files again.' => 'Anhänge wurden nicht gespeichert, weil der Absender nicht bestätigt ist. Lassen Sie den Absender zu und bitten Sie erneut um die Dateien.',
+    'Automatic replies per day' => 'Automatische Antworten pro Tag',
+    'Automatic replies per sender and day' => 'Automatische Antworten pro Absender und Tag',
+    'Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.' => 'Nachrichten über dem Limit werden weiterhin gespeichert, nur ohne Bestätigung. Administratoren erhalten eine Warnung pro Tag. Mit 0 schalten Sie automatische Antworten aus.',
+    'Delete closed tickets after 3 years' => 'Geschlossene Tickets nach 3 Jahren löschen',
+    'Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.' => 'Standardmäßig aus. Löscht Tickets endgültig, die seit 3 Jahren geschlossen und unverändert sind, einschließlich Kommentaren, Zeiteinträgen und Dateien.',
 ];

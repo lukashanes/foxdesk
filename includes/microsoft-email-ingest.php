@@ -206,7 +206,13 @@ function microsoft_email_ingest_process_message(array $message, array $cfg, bool
     }
 
     $attachmentErrors = [];
-    $attachments = microsoft_email_ingest_attachments($message, $attachmentErrors);
+    $attachments = [];
+    if (!empty($message['hasAttachments']) && !email_ingest_sender_may_attach($allowedSender ?: null)) {
+        $attachmentErrors[] = 'Attachments from an unconfirmed sender were not saved.';
+        $body['display'] = email_ingest_with_attachment_notice((string) $body['display']);
+    } else {
+        $attachments = microsoft_email_ingest_attachments($message, $attachmentErrors);
+    }
     $savedFiles = [];
     $db = get_db();
     $ticketId = 0;

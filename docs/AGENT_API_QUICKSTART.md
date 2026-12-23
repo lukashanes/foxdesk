@@ -85,7 +85,9 @@ FOXDESK_COMMENT='<p>Diagnosed printer network settings.</p>' \
 sh examples/agent-api/comment-with-time.sh
 ```
 
-Use `log-time.sh` only when the work genuinely has no related comment.
+Use `log-time.sh` only when the work genuinely has no related comment. Set the
+day of the work with `FOXDESK_WORKED_ON=YYYY-MM-DD`; without it the script uses
+today. Values set on the command line win over `examples/agent-api/.env`.
 
 Prepare a report review:
 

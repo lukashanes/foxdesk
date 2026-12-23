@@ -55,6 +55,25 @@ $assert(str_contains($table, 'class="ticket-mobile-primary"'), 'Mobile ticket na
 $assert(str_contains($table, 'class="ticket-mobile-meta"'), 'Mobile ticket metadata must stay outside the primary link so tag links are valid HTML.');
 $assert(!str_contains($table, 'class="flex-1 min-w-0"'), 'Mobile tickets must not wrap nested tag links in a full-card anchor.');
 $assert(str_contains($table, 'ticket-cell-company'), 'Company cells must expose a truncation boundary.');
+
+// Agents and clients have no client column. Cells after it must not be nested
+// inside the admin-only block, otherwise their columns stay empty.
+$tableLines = preg_split('/\R/', $table) ?: [];
+$adminDepth = [];
+$statusCells = 0;
+foreach ($tableLines as $line) {
+    if (preg_match('/<\?php\s+(?:if|foreach|for|while)\b.*:\s*\?>/', $line)) {
+        $adminDepth[] = preg_match('/<\?php\s+if\s*\(\s*is_admin\(\)/', $line) === 1;
+    }
+    if (str_contains($line, 'id="new-ticket-status"') || str_contains($line, 'data-field="status"')) {
+        $statusCells++;
+        $assert(!in_array(true, $adminDepth, true), 'Status cells must be rendered for agents and clients too.');
+    }
+    if (preg_match('/<\?php\s+(?:endif|endforeach|endfor|endwhile)\b/', $line)) {
+        array_pop($adminDepth);
+    }
+}
+$assert($statusCells >= 2, 'Ticket-list status cells were not found.');
 $assert(str_contains($table, 'ticket-cell-user'), 'Assignee cells must expose a truncation boundary.');
 $assert(str_contains($theme, '.ticket-mobile-content'), 'Mobile ticket layout must be owned by the design system stylesheet.');
 $assert(str_contains($table, 'ticket-closed-toggle--mobile'), 'Closed mobile tickets must use a keyboard-accessible disclosure button.');

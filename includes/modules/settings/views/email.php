@@ -211,6 +211,22 @@
                                     </p>
                                 </div>
 
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium mb-1 text-theme-secondary" for="imap-reply-daily-limit"><?php echo e(t('Automatic replies per day')); ?></label>
+                                        <input type="number" id="imap-reply-daily-limit" name="imap_reply_daily_limit" min="0" max="100000"
+                                            value="<?php echo e($imap_view['reply_daily_limit'] ?? '200'); ?>" class="form-input">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-1 text-theme-secondary" for="imap-reply-daily-limit-sender"><?php echo e(t('Automatic replies per sender and day')); ?></label>
+                                        <input type="number" id="imap-reply-daily-limit-sender" name="imap_reply_daily_limit_per_sender" min="0" max="100000"
+                                            value="<?php echo e($imap_view['reply_daily_limit_per_sender'] ?? '10'); ?>" class="form-input">
+                                    </div>
+                                </div>
+                                <p class="text-xs text-theme-muted">
+                                    <?php echo e(t('Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.')); ?>
+                                </p>
+
                                 <p class="text-xs text-theme-muted">
                                     <?php echo e(t('Cron command: php bin/ingest-emails.php')); ?>
                                 </p>

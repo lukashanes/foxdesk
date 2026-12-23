@@ -1957,4 +1957,12 @@ return [
     'review.manual' => 'Скопируйте ссылку вручную.',
     'review.changed' => 'Записи изменились. Проверьте их ещё раз перед отправкой.',
     'review.revoke' => 'Отозвать ссылку?',
+    'Incoming e-mail limit reached' => 'Достигнут лимит входящей почты',
+    'FoxDesk reached the daily limit of automatic replies to incoming e-mails. New messages are still saved as tickets, but some senders do not get a confirmation. Check the incoming e-mail log for unusual traffic.' => 'FoxDesk достиг дневного лимита автоматических ответов на входящие письма. Новые сообщения по-прежнему сохраняются как заявки, но некоторые отправители не получают подтверждение. Проверьте журнал входящей почты на необычную активность.',
+    'Attachments were not saved because the sender is not confirmed. Allow the sender and ask for the files again.' => 'Вложения не сохранены, потому что отправитель не подтверждён. Разрешите отправителя и запросите файлы ещё раз.',
+    'Automatic replies per day' => 'Автоматических ответов в день',
+    'Automatic replies per sender and day' => 'Автоматических ответов одному отправителю в день',
+    'Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.' => 'Сообщения сверх лимита по-прежнему сохраняются, только без подтверждения. Администраторы получают одно уведомление в день. Введите 0, чтобы отключить автоматические ответы.',
+    'Delete closed tickets after 3 years' => 'Удалять закрытые заявки через 3 года',
+    'Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.' => 'По умолчанию выключено. Безвозвратно удаляет заявки, закрытые и не менявшиеся 3 года, вместе с комментариями, записями времени и файлами.',
 ];

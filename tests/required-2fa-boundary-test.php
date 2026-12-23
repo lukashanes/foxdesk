@@ -10,6 +10,8 @@ function authenticate_api_token() {
 function auth_requires_2fa_setup() { return true; }
 function ticket_undo_finalize_expired() { $GLOBALS['side_effects']++; }
 function api_error($message, $code, $details = []) { throw new RuntimeException($message, $code); }
+function security_enforce_public_request_limit() {}
+function public_failure_limited(...$args) { return !empty($GLOBALS['key_failures_limited']); }
 $root = dirname(__DIR__);
 $router = file_get_contents($root . '/includes/api/router.php');
 eval(substr($router, strpos($router, 'function route_api_request')));
@@ -22,6 +24,13 @@ foreach ([['global-search', true, false, 403], ['agent-me', true, true, 401],
     if ($side_effects !== 0) throw new RuntimeException('Rejected request caused a write.');
     if ($auth_calls !== (int) $bearer) throw new RuntimeException('Explicit credentials were skipped.');
 }
+$key_failures_limited = true;
+foreach ([[true, 429], [false, 401]] as [$bearer, $expected]) {
+    $logged_in = false; $valid_token = false; $auth_calls = 0;
+    try { route_api_request('agent-me'); throw new LogicException('Protected request was accepted.'); }
+    catch (RuntimeException $e) { if ($e->getCode() !== $expected) throw new LogicException('Only invalid keys may be limited: ' . $e->getCode()); }
+}
+// A valid key keeps working from an address with many failures.
 $logged_in = true; $bearer = true; $valid_token = true; $auth_calls = 0;
 try { route_api_request('global-search'); } catch (RuntimeException $e) {
     if ($e->getCode() !== 403) throw $e;

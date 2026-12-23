@@ -1947,5 +1947,13 @@
     "review.copy": "Копіювати посилання",
     "review.manual": "Скопіюйте посилання вручну.",
     "review.changed": "Записи змінилися. Перевірте їх ще раз перед надсиланням.",
-    "review.revoke": "Відкликати посилання?"
+    "review.revoke": "Відкликати посилання?",
+    "Incoming e-mail limit reached": "Досягнуто ліміту вхідної пошти",
+    "FoxDesk reached the daily limit of automatic replies to incoming e-mails. New messages are still saved as tickets, but some senders do not get a confirmation. Check the incoming e-mail log for unusual traffic.": "FoxDesk досяг денного ліміту автоматичних відповідей на вхідні листи. Нові повідомлення й надалі зберігаються як заявки, але деякі відправники не отримують підтвердження. Перевірте журнал вхідної пошти на незвичну активність.",
+    "Attachments were not saved because the sender is not confirmed. Allow the sender and ask for the files again.": "Вкладення не збережено, бо відправника не підтверджено. Дозвольте відправника й попросіть файли ще раз.",
+    "Automatic replies per day": "Автоматичних відповідей на день",
+    "Automatic replies per sender and day": "Автоматичних відповідей одному відправнику на день",
+    "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "Повідомлення понад ліміт і далі зберігаються, лише без підтвердження. Адміністратори отримують одне сповіщення на день. Введіть 0, щоб вимкнути автоматичні відповіді.",
+    "Delete closed tickets after 3 years": "Видаляти закриті заявки через 3 роки",
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Типово вимкнено. Остаточно видаляє заявки, закриті й незмінні протягом 3 років, разом із коментарями, записами часу та файлами."
 }

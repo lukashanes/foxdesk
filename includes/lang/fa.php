@@ -1990,4 +1990,12 @@ return [
     'review.manual' => 'پیوند را دستی کپی کنید.',
     'review.changed' => 'موارد تغییر کرده‌اند. پیش از اشتراک‌گذاری دوباره بررسی کنید.',
     'review.revoke' => 'این پیوند لغو شود؟',
+    'Incoming e-mail limit reached' => 'سقف ایمیل‌های ورودی پر شد',
+    'FoxDesk reached the daily limit of automatic replies to incoming e-mails. New messages are still saved as tickets, but some senders do not get a confirmation. Check the incoming e-mail log for unusual traffic.' => 'FoxDesk به سقف روزانه پاسخ‌های خودکار به ایمیل‌های ورودی رسیده است. پیام‌های جدید همچنان به‌صورت تیکت ذخیره می‌شوند، اما برخی فرستندگان تأییدیه دریافت نمی‌کنند. گزارش ایمیل‌های ورودی را برای ترافیک غیرعادی بررسی کنید.',
+    'Attachments were not saved because the sender is not confirmed. Allow the sender and ask for the files again.' => 'پیوست‌ها ذخیره نشدند زیرا فرستنده تأیید نشده است. فرستنده را مجاز کنید و فایل‌ها را دوباره درخواست کنید.',
+    'Automatic replies per day' => 'پاسخ‌های خودکار در روز',
+    'Automatic replies per sender and day' => 'پاسخ‌های خودکار برای هر فرستنده در روز',
+    'Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.' => 'پیام‌های بیش از سقف همچنان ذخیره می‌شوند، فقط بدون تأییدیه. مدیران روزی یک هشدار دریافت می‌کنند. برای خاموش کردن پاسخ‌های خودکار 0 وارد کنید.',
+    'Delete closed tickets after 3 years' => 'حذف تیکت‌های بسته پس از ۳ سال',
+    'Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.' => 'به‌طور پیش‌فرض خاموش است. تیکت‌هایی را که ۳ سال بسته و بدون تغییر بوده‌اند، همراه با نظرها، ثبت زمان و فایل‌ها برای همیشه حذف می‌کند.',
 ];

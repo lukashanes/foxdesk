@@ -135,4 +135,66 @@ foreach ([$codex, $claude] as $agentDoc) {
 
 $assert(str_contains($package, 'test:agent-api-quickstart'), 'package.json must expose test:agent-api-quickstart.');
 
+// Run every sample script with a fake curl that only prints the request body.
+$sandbox = sys_get_temp_dir() . '/foxdesk-agent-examples-' . bin2hex(random_bytes(4));
+mkdir($sandbox . '/bin', 0700, true);
+foreach (glob($root . '/examples/agent-api/*.sh') as $script) {
+    copy($script, $sandbox . '/' . basename($script));
+}
+copy($root . '/examples/agent-api/.env.example', $sandbox . '/.env');
+file_put_contents(
+    $sandbox . '/bin/curl',
+    "#!/usr/bin/env sh\nwhile [ \$# -gt 0 ]; do\n  [ \"\$1\" = --data ] && printf '%s' \"\$2\"\n  shift\ndone\n"
+);
+chmod($sandbox . '/bin/curl', 0700);
+
+$run = static function (string $script, array $vars = []) use ($sandbox): array {
+    $process = proc_open(
+        ['sh', $sandbox . '/' . $script],
+        [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+        $pipes,
+        $sandbox,
+        ['PATH' => $sandbox . '/bin' . PATH_SEPARATOR . getenv('PATH')] + $vars
+    );
+    $output = stream_get_contents($pipes[1]);
+    $errors = stream_get_contents($pipes[2]);
+    return [proc_close($process), $output, $errors];
+};
+
+$times = [
+    'FOXDESK_MANUAL_DATE' => '2026-07-20',
+    'FOXDESK_MANUAL_START_TIME' => '09:00',
+    'FOXDESK_MANUAL_END_TIME' => '09:30',
+];
+$results = [
+    'create-ticket.sh' => $run('create-ticket.sh', ['FOXDESK_TICKET_DESCRIPTION' => "First \"line\"\nSecond line"]),
+    'add-comment.sh' => $run('add-comment.sh', ['FOXDESK_TICKET_ID' => '123']),
+    'comment-with-time.sh' => $run('comment-with-time.sh', ['FOXDESK_TICKET_ID' => '123'] + $times),
+    'log-time.sh' => $run('log-time.sh', ['FOXDESK_TICKET_ID' => '123']),
+    'log-time.sh with a date' => $run('log-time.sh', ['FOXDESK_TICKET_ID' => '123', 'FOXDESK_WORKED_ON' => '2026-07-20']),
+    'prepare-report.sh' => $run('prepare-report.sh'),
+];
+foreach (glob($sandbox . '/bin/*') as $file) {
+    unlink($file);
+}
+foreach (array_merge(glob($sandbox . '/*.sh'), [$sandbox . '/.env']) as $file) {
+    unlink($file);
+}
+rmdir($sandbox . '/bin');
+rmdir($sandbox);
+
+$bodies = [];
+foreach ($results as $name => [$status, $output, $errors]) {
+    $assert($status === 0 && $errors === '', $name . ' must run without errors: ' . $errors);
+    if ($name !== 'prepare-report.sh') {
+        $bodies[$name] = json_decode($output, true);
+        $assert(is_array($bodies[$name]), $name . ' must send valid JSON: ' . $output);
+    }
+}
+$assert($bodies['create-ticket.sh']['title'] === 'Agent API smoke ticket', 'Values with spaces must load from .env.');
+$assert($bodies['create-ticket.sh']['description'] === "First \"line\"\nSecond line", 'Quotes and new lines must survive escaping.');
+$assert($bodies['add-comment.sh']['ticket_id'] === 123, 'Command-line values must win over .env.');
+$assert(preg_match('/^\d{4}-\d{2}-\d{2}$/', $bodies['log-time.sh']['worked_on']) === 1, 'log-time.sh must always send the day of the work.');
+$assert($bodies['log-time.sh with a date']['worked_on'] === '2026-07-20', 'log-time.sh must send the chosen day.');
+
 echo "Agent API quickstart contract OK\n";

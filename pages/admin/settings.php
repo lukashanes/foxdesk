@@ -67,6 +67,8 @@ $imap_view = [
     'validate_cert' => $settings['imap_validate_cert'] ?? (defined('IMAP_VALIDATE_CERT') && IMAP_VALIDATE_CERT ? '1' : '0'),
     'mark_seen_on_skip' => $settings['imap_mark_seen_on_skip'] ?? (defined('IMAP_MARK_SEEN_ON_SKIP') && IMAP_MARK_SEEN_ON_SKIP ? '1' : '0'),
     'allow_unknown_senders' => $settings['imap_allow_unknown_senders'] ?? '0',
+    'reply_daily_limit' => $settings['imap_reply_daily_limit'] ?? '200',
+    'reply_daily_limit_per_sender' => $settings['imap_reply_daily_limit_per_sender'] ?? '10',
     'storage_base' => $settings['imap_storage_base'] ?? (defined('IMAP_STORAGE_BASE') ? (string) IMAP_STORAGE_BASE : 'storage/tickets'),
 ];
 $imap_extension_loaded = extension_loaded('imap') && function_exists('imap_open');

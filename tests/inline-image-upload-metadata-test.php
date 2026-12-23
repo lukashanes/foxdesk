@@ -15,6 +15,7 @@ function upload_file($file, $types, $max = null, $visibility = 'private') {
 }
 function editor_image_stage($upload, $user, $ticket) { $GLOBALS['drafts'][] = [$upload['filename'], $user, $ticket]; }
 function db_insert($table, $row) { $GLOBALS['attachments'][] = [$table, $row]; return 20; }
+function rate_limit_table_exists() { return false; }
 class InlineUploadResponse extends Error {
     function __construct(public array $data) {}
 }

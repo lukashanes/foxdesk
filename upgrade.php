@@ -16,6 +16,8 @@ define('BASE_PATH', __DIR__);
 define('SESSION_LIFETIME', 2592000);
 require_once BASE_PATH . '/includes/runtime-error-log.php';
 foxdesk_register_runtime_error_log();
+require_once BASE_PATH . '/includes/security-helpers.php';
+security_enforce_public_request_limit();
 
 ini_set('default_charset', 'UTF-8');
 header('Content-Type: text/html; charset=UTF-8');

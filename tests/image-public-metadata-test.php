@@ -186,6 +186,7 @@ foreach ([
 }
 $root = security_fixture_app([
     'attachment.php', 'image.php', 'includes/upload-functions.php', 'includes/runtime-error-log.php',
+    'includes/security-helpers.php',
     'includes/ticket-share-functions.php', 'pages/ticket-share.php',
 ], $files);
 

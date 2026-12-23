@@ -1947,5 +1947,13 @@
     "review.copy": "Sao chép liên kết",
     "review.manual": "Hãy sao chép liên kết thủ công.",
     "review.changed": "Các mục đã thay đổi. Hãy kiểm tra lại trước khi chia sẻ.",
-    "review.revoke": "Thu hồi liên kết này?"
+    "review.revoke": "Thu hồi liên kết này?",
+    "Incoming e-mail limit reached": "Đã đạt giới hạn email đến",
+    "FoxDesk reached the daily limit of automatic replies to incoming e-mails. New messages are still saved as tickets, but some senders do not get a confirmation. Check the incoming e-mail log for unusual traffic.": "FoxDesk đã đạt giới hạn trả lời tự động hằng ngày cho email đến. Tin nhắn mới vẫn được lưu thành phiếu, nhưng một số người gửi không nhận được xác nhận. Hãy kiểm tra nhật ký email đến để tìm lưu lượng bất thường.",
+    "Attachments were not saved because the sender is not confirmed. Allow the sender and ask for the files again.": "Tệp đính kèm không được lưu vì người gửi chưa được xác nhận. Hãy cho phép người gửi và yêu cầu gửi lại tệp.",
+    "Automatic replies per day": "Số trả lời tự động mỗi ngày",
+    "Automatic replies per sender and day": "Số trả lời tự động cho mỗi người gửi mỗi ngày",
+    "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "Tin nhắn vượt giới hạn vẫn được lưu, chỉ không có xác nhận. Quản trị viên nhận một cảnh báo mỗi ngày. Nhập 0 để tắt trả lời tự động.",
+    "Delete closed tickets after 3 years": "Xóa phiếu đã đóng sau 3 năm",
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Mặc định tắt. Xóa vĩnh viễn các phiếu đã đóng và không thay đổi trong 3 năm, bao gồm bình luận, bản ghi thời gian và tệp."
 }

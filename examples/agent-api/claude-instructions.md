@@ -39,7 +39,7 @@ If the API returns 401 or 403, ask for a token with the required scope.
 
 ```bash
 sh examples/agent-api/create-ticket.sh
-FOXDESK_TICKET_ID=123 FOXDESK_DURATION_MINUTES=30 FOXDESK_COMMENT='<p>Completed the requested update.</p>' sh examples/agent-api/comment-with-time.sh
-FOXDESK_TICKET_ID=123 sh examples/agent-api/log-time.sh
+FOXDESK_TICKET_ID=123 FOXDESK_DURATION_MINUTES=30 FOXDESK_MANUAL_DATE=2026-07-20 FOXDESK_MANUAL_START_TIME=09:00 FOXDESK_MANUAL_END_TIME=09:30 FOXDESK_COMMENT='<p>Completed the requested update.</p>' sh examples/agent-api/comment-with-time.sh
+FOXDESK_TICKET_ID=123 FOXDESK_WORKED_ON=2026-07-20 sh examples/agent-api/log-time.sh
 FOXDESK_ORGANIZATION_ID=1 sh examples/agent-api/prepare-report.sh
 ```

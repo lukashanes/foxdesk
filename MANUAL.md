@@ -1,6 +1,6 @@
 # FoxDesk — User Manual
 
-> **Version 0.3.157** | Self-hosted PHP helpdesk & time-tracking platform
+> **Version 0.3.158** | Self-hosted PHP helpdesk & time-tracking platform
 
 ---
 
@@ -459,6 +459,8 @@ Control who can create tickets via email:
 - Settings > Email > Allowed senders
 - Add email addresses or domains (e.g., `@company.com`)
 - Enable unknown senders only when the mailbox is intentionally public
+- Automatic replies are limited to 200 a day and 10 per sender. Messages over the limit are still saved, only without a confirmation, and administrators get one alert a day. Change both numbers in **Settings > Email**; 0 turns automatic replies off
+- Attachments are saved from allowed senders and confirmed accounts. An account created by the first message from an unknown address is confirmed once its owner sets a password, or you add a company or last name, or you allow the address
 
 ---
 
@@ -574,6 +576,8 @@ Click any user name to see their activity:
 
 - Delete entries older than N days
 - Auto-cleanup via cron (entries older than 90 days)
+- The same cleanup covers page views, security and API logs, and removes sender and subject from old incoming e-mail logs. Set `define('FOXDESK_LOG_RETENTION_DAYS', 365);` in `config.php` to keep logs longer (at least 30 days, 0 keeps them forever)
+- **Settings > System > Delete closed tickets after 3 years** permanently deletes old closed tickets with their comments, time entries and files. It is off by default
 
 ---
 

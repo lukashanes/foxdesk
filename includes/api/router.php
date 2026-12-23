@@ -188,12 +188,17 @@ function route_api_request($action) {
             $GLOBALS['is_api_token_auth'] = true;
         } else {
             // Explicit API credentials must never fall back to a browser identity.
+            security_enforce_public_request_limit();
+            if (public_failure_limited('public.api_key', 30)) {
+                api_error('Too many failed attempts. Try again later.', 429);
+            }
             api_error('Unauthorized', 401);
         }
     }
 
     // Check authentication for non-public endpoints
     if (!in_array($action, $public_actions) && !is_logged_in()) {
+        security_enforce_public_request_limit();
         api_error('Unauthorized', 401);
     }
 

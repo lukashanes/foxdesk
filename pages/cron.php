@@ -137,13 +137,13 @@ $last_maintenance = (int) get_setting('pseudo_cron_last_maintenance', '0');
 if ($now - $last_maintenance >= 86400) {
     save_setting('pseudo_cron_last_maintenance', (string) $now);
 
-    // Cleanup old notifications
+    // Retention: notifications, technical records, unused editor images
     try {
-        if (function_exists('cleanup_old_notifications')) {
-            cleanup_old_notifications(90);
-        }
+        require_once BASE_PATH . '/includes/maintenance-cleanup.php';
+        $cleanup = foxdesk_run_daily_cleanup();
+        $errors = array_merge($errors, $cleanup['errors'] ?? []);
     } catch (Throwable $e) {
-        $errors[] = 'notification_cleanup: ' . $e->getMessage();
+        $errors[] = 'cleanup: ' . $e->getMessage();
     }
 
     // Update check
@@ -156,22 +156,6 @@ if ($now - $last_maintenance >= 86400) {
         }
     } catch (Throwable $e) {
         $errors[] = 'update_check: ' . $e->getMessage();
-    }
-
-    // Prune page_views older than 90 days
-    try {
-        if (function_exists('page_views_table_exists') && page_views_table_exists()) {
-            db_query("DELETE FROM page_views WHERE created_at < ?", [foxdesk_db_datetime_shift(-90, 'day')]);
-        }
-    } catch (Throwable $e) {
-        $errors[] = 'page_views_cleanup: ' . $e->getMessage();
-    }
-
-    // Prune request log rows older than 90 days
-    try {
-        foxdesk_prune_request_logs();
-    } catch (Throwable $e) {
-        $errors[] = 'request_log_cleanup: ' . $e->getMessage();
     }
 }
 

@@ -1947,5 +1947,13 @@
     "review.copy": "लिंक कॉपी करें",
     "review.manual": "लिंक मैन्युअल रूप से कॉपी करें।",
     "review.changed": "प्रविष्टियाँ बदल गई हैं। साझा करने से पहले फिर जाँचें।",
-    "review.revoke": "यह लिंक रद्द करें?"
+    "review.revoke": "यह लिंक रद्द करें?",
+    "Incoming e-mail limit reached": "आने वाले ईमेल की सीमा पूरी हुई",
+    "FoxDesk reached the daily limit of automatic replies to incoming e-mails. New messages are still saved as tickets, but some senders do not get a confirmation. Check the incoming e-mail log for unusual traffic.": "FoxDesk आने वाले ईमेल के स्वचालित उत्तरों की दैनिक सीमा तक पहुँच गया है। नए संदेश अब भी टिकट के रूप में सहेजे जाते हैं, लेकिन कुछ प्रेषकों को पुष्टि नहीं मिलती। असामान्य ट्रैफ़िक के लिए आने वाले ईमेल का लॉग देखें।",
+    "Attachments were not saved because the sender is not confirmed. Allow the sender and ask for the files again.": "अटैचमेंट सहेजे नहीं गए क्योंकि प्रेषक की पुष्टि नहीं हुई है। प्रेषक को अनुमति दें और फ़ाइलें फिर से माँगें।",
+    "Automatic replies per day": "प्रतिदिन स्वचालित उत्तर",
+    "Automatic replies per sender and day": "प्रति प्रेषक प्रतिदिन स्वचालित उत्तर",
+    "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "सीमा से अधिक संदेश अब भी सहेजे जाते हैं, केवल पुष्टि नहीं भेजी जाती। व्यवस्थापकों को दिन में एक सूचना मिलती है। स्वचालित उत्तर बंद करने के लिए 0 दर्ज करें।",
+    "Delete closed tickets after 3 years": "बंद टिकट 3 साल बाद हटाएँ",
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "डिफ़ॉल्ट रूप से बंद। 3 साल से बंद और अपरिवर्तित टिकटों को टिप्पणियों, समय प्रविष्टियों और फ़ाइलों सहित स्थायी रूप से हटाता है।"
 }

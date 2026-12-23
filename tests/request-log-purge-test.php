@@ -18,7 +18,8 @@ if ($pdo->query('SELECT channel FROM debug_log')->fetchAll(PDO::FETCH_COLUMN) !=
 }
 
 $cron = (string) file_get_contents(dirname(__DIR__) . '/pages/cron.php');
-if (!str_contains($cron, 'foxdesk_prune_request_logs();')) {
+$cleanup = (string) file_get_contents(dirname(__DIR__) . '/includes/maintenance-cleanup.php');
+if (!str_contains($cron, 'foxdesk_run_daily_cleanup();') || !str_contains($cleanup, "'debug_log'")) {
     throw new RuntimeException('Daily maintenance must prune request log rows.');
 }
 echo "Request log purge OK\n";

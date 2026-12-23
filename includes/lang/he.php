@@ -1961,4 +1961,12 @@ return [
     'review.manual' => 'יש להעתיק את הקישור ידנית.',
     'review.changed' => 'הרשומות השתנו. יש לבדוק אותן שוב לפני השיתוף.',
     'review.revoke' => 'לבטל את הקישור?',
+    'Incoming e-mail limit reached' => 'הושגה מגבלת הדואר הנכנס',
+    'FoxDesk reached the daily limit of automatic replies to incoming e-mails. New messages are still saved as tickets, but some senders do not get a confirmation. Check the incoming e-mail log for unusual traffic.' => 'FoxDesk הגיע למגבלה היומית של תשובות אוטומטיות לדואר נכנס. הודעות חדשות עדיין נשמרות כפניות, אך חלק מהשולחים אינם מקבלים אישור. בדקו ביומן הדואר הנכנס אם יש תעבורה חריגה.',
+    'Attachments were not saved because the sender is not confirmed. Allow the sender and ask for the files again.' => 'הקבצים המצורפים לא נשמרו כי השולח אינו מאומת. אשרו את השולח ובקשו את הקבצים שוב.',
+    'Automatic replies per day' => 'תשובות אוטומטיות ביום',
+    'Automatic replies per sender and day' => 'תשובות אוטומטיות לכל שולח ביום',
+    'Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.' => 'הודעות מעל המגבלה עדיין נשמרות, רק ללא אישור. מנהלים מקבלים התראה אחת ביום. הזינו 0 כדי לכבות תשובות אוטומטיות.',
+    'Delete closed tickets after 3 years' => 'מחיקת פניות סגורות אחרי 3 שנים',
+    'Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.' => 'כבוי כברירת מחדל. מוחק לצמיתות פניות סגורות שלא השתנו במשך 3 שנים, כולל תגובות, רישומי זמן וקבצים.',
 ];

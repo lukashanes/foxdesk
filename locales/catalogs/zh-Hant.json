@@ -1947,5 +1947,13 @@
     "review.copy": "複製連結",
     "review.manual": "請手動複製連結。",
     "review.changed": "記錄已變更。分享前請再次檢查。",
-    "review.revoke": "撤銷此連結？"
+    "review.revoke": "撤銷此連結？",
+    "Incoming e-mail limit reached": "已達到來信上限",
+    "FoxDesk reached the daily limit of automatic replies to incoming e-mails. New messages are still saved as tickets, but some senders do not get a confirmation. Check the incoming e-mail log for unusual traffic.": "FoxDesk 已達到對來信自動回覆的每日上限。新郵件仍會儲存為工單，但部分寄件者不會收到確認。請檢查來信記錄中是否有異常流量。",
+    "Attachments were not saved because the sender is not confirmed. Allow the sender and ask for the files again.": "由於寄件者未經確認，附件未儲存。請允許該寄件者並請其重新傳送檔案。",
+    "Automatic replies per day": "每日自動回覆數",
+    "Automatic replies per sender and day": "每位寄件者每日自動回覆數",
+    "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "超出上限的郵件仍會儲存，只是不傳送確認。管理員每天收到一次提醒。輸入 0 可關閉自動回覆。",
+    "Delete closed tickets after 3 years": "3 年後刪除已關閉的工單",
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "預設關閉。永久刪除已關閉且 3 年未變更的工單，包括留言、工時記錄和檔案。"
 }

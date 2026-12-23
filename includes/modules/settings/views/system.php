@@ -328,6 +328,15 @@
                         <button type="submit" name="save_upload_settings" class="btn btn-secondary btn-sm"><?php echo e(t('Save uploads')); ?></button>
                     </form>
                     <p class="admin-help"><?php echo e(t('PHP limit is {limit}. Files above the PHP limit will fail regardless of this setting.', ['limit' => ini_get('upload_max_filesize')])); ?></p>
+                    <form method="post" class="mt-4">
+                        <?php echo csrf_field(); ?>
+                        <label class="flex items-center gap-3">
+                            <input type="checkbox" name="delete_old_tickets" value="1" <?php echo ($settings['delete_old_tickets'] ?? '0') === '1' ? 'checked' : ''; ?>>
+                            <span><?php echo e(t('Delete closed tickets after 3 years')); ?></span>
+                        </label>
+                        <p class="admin-help"><?php echo e(t('Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.')); ?></p>
+                        <button type="submit" name="save_ticket_cleanup" class="btn btn-secondary btn-sm mt-3"><?php echo e(t('Save')); ?></button>
+                    </form>
                 </section>
             </div>
 

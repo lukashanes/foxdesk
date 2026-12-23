@@ -1947,5 +1947,13 @@
     "review.copy": "Salin tautan",
     "review.manual": "Salin tautan secara manual.",
     "review.changed": "Entri berubah. Periksa lagi sebelum membagikan.",
-    "review.revoke": "Cabut tautan ini?"
+    "review.revoke": "Cabut tautan ini?",
+    "Incoming e-mail limit reached": "Batas email masuk tercapai",
+    "FoxDesk reached the daily limit of automatic replies to incoming e-mails. New messages are still saved as tickets, but some senders do not get a confirmation. Check the incoming e-mail log for unusual traffic.": "FoxDesk mencapai batas harian balasan otomatis untuk email masuk. Pesan baru tetap disimpan sebagai tiket, tetapi beberapa pengirim tidak menerima konfirmasi. Periksa log email masuk untuk lalu lintas yang tidak biasa.",
+    "Attachments were not saved because the sender is not confirmed. Allow the sender and ask for the files again.": "Lampiran tidak disimpan karena pengirim belum dikonfirmasi. Izinkan pengirim dan minta filenya lagi.",
+    "Automatic replies per day": "Balasan otomatis per hari",
+    "Automatic replies per sender and day": "Balasan otomatis per pengirim per hari",
+    "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "Pesan yang melebihi batas tetap disimpan, hanya tanpa konfirmasi. Administrator menerima satu peringatan per hari. Masukkan 0 untuk mematikan balasan otomatis.",
+    "Delete closed tickets after 3 years": "Hapus tiket tertutup setelah 3 tahun",
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Nonaktif secara default. Menghapus permanen tiket yang tertutup dan tidak berubah selama 3 tahun, termasuk komentar, catatan waktu, dan file."
 }
