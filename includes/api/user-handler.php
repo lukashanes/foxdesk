@@ -25,14 +25,20 @@ function api_search_users() {
 
     // Search in first_name, last_name, and email
     $search_term = '%' . $query . '%';
+    // An agent limited to some clients finds only colleagues and their people,
+    // so the list is narrowed before it is cut to length.
+    $viewer = current_user();
+    $restricted = user_visible_client_ids($viewer) !== null;
     $users = db_fetch_all("
-        SELECT id, first_name, last_name, email
+        SELECT id, first_name, last_name, email, role, organization_id, permissions
         FROM users
         WHERE is_active = 1
           AND (first_name LIKE ? OR last_name LIKE ? OR email LIKE ?)
         ORDER BY first_name, last_name
-        LIMIT 10
-    ", [$search_term, $search_term, $search_term]);
+        LIMIT " . ($restricted ? 500 : 10), [$search_term, $search_term, $search_term]);
+    if ($restricted) {
+        $users = array_slice(filter_people_visible_to_user($users, $viewer), 0, 10);
+    }
 
     // Format results — flat array format expected by CC autocomplete
     $results = [];

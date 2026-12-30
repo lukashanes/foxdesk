@@ -245,7 +245,7 @@ $ticket_detail_js_config = [
 ];
 ?>
 <script>
-window.FoxDeskTicketDetailConfig = <?php echo json_encode($ticket_detail_js_config, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+window.FoxDeskTicketDetailConfig = <?php echo json_encode($ticket_detail_js_config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
 </script>
 <!-- Tag inline editing -->
 <?php if ($tags_supported && can_edit_ticket($ticket, $user)): ?>

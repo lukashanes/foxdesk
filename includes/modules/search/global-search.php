@@ -93,6 +93,15 @@ function global_search_clients(string $query, array $user, int $limit): array
     $sql = "SELECT id, name, contact_email
             FROM organizations
             WHERE (name LIKE ? OR contact_email LIKE ?)";
+    // An agent limited to some clients finds only those.
+    $visible_client_ids = user_visible_client_ids($user);
+    if ($visible_client_ids !== null) {
+        if ($visible_client_ids === []) {
+            return [];
+        }
+        $sql .= " AND id IN (" . implode(',', array_fill(0, count($visible_client_ids), '?')) . ")";
+        $params = array_merge($params, $visible_client_ids);
+    }
     if (function_exists('tenant_sql_filter')) {
         $sql .= tenant_sql_filter('organizations', '', $params);
     }
@@ -122,7 +131,7 @@ function global_search_contacts(string $query, array $user, int $limit): array
 
     $term = '%' . $query . '%';
     $params = [$term, $term, $term];
-    $sql = "SELECT u.id, u.first_name, u.last_name, u.email, u.role, o.name AS organization_name
+    $sql = "SELECT u.id, u.first_name, u.last_name, u.email, u.role, u.organization_id, u.permissions, o.name AS organization_name
             FROM users u
             LEFT JOIN organizations o ON u.organization_id = o.id
             WHERE u.email NOT LIKE 'deleted-user-%@invalid.local'
@@ -133,10 +142,18 @@ function global_search_contacts(string $query, array $user, int $limit): array
     if (function_exists('tenant_sql_filter')) {
         $sql .= tenant_sql_filter('users', 'u', $params);
     }
-    $sql .= " ORDER BY u.role = 'user' DESC, u.last_name, u.first_name LIMIT " . max(1, min(20, $limit));
+    // An agent limited to some clients finds only colleagues and their people,
+    // so the list is narrowed before it is cut to length.
+    $limit = max(1, min(20, $limit));
+    $restricted = user_visible_client_ids($user) !== null;
+    $sql .= " ORDER BY u.role = 'user' DESC, u.last_name, u.first_name LIMIT " . ($restricted ? 500 : $limit);
+    $contacts = db_fetch_all($sql, $params);
+    if ($restricted) {
+        $contacts = array_slice(filter_people_visible_to_user($contacts, $user), 0, $limit);
+    }
 
     $items = [];
-    foreach (db_fetch_all($sql, $params) as $contact) {
+    foreach ($contacts as $contact) {
         $name = trim((string) (($contact['first_name'] ?? '') . ' ' . ($contact['last_name'] ?? '')));
         $items[] = [
             'type' => 'contact',

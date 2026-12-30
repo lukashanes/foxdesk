@@ -201,6 +201,11 @@ function client_overview(int $organization_id, string $ticket_view = 'open'): ?a
     if (!$organization) {
         return null;
     }
+    // One rule for the page and the app: a client the viewer may not look up
+    // reads the same as a client that does not exist.
+    if (!can_user_view_client($organization_id, client_overview_viewer())) {
+        return null;
+    }
 
     return [
         'organization' => $organization,

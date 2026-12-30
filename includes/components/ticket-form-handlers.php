@@ -16,8 +16,8 @@
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_csrf_token();
 
-    // Create share link
-    if (isset($_POST['create_share_link'])) {
+    // Create share link (offered to the team only)
+    if (isset($_POST['create_share_link']) && is_agent()) {
         $expires_input = trim($_POST['share_expires_at'] ?? '');
         $expires_at = null;
 
@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Revoke share link
-    if (isset($_POST['revoke_share_link'])) {
+    if (isset($_POST['revoke_share_link']) && is_agent()) {
         $revoked = revoke_ticket_shares($ticket_id);
         if ($revoked > 0) {
             log_activity($ticket_id, $user['id'], 'share_revoked', 'Public share link revoked');
@@ -443,7 +443,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        $cc_users = isset($_POST['cc_users']) ? array_map('intval', $_POST['cc_users']) : [];
+        require_once BASE_PATH . '/includes/ticket-conversation-access.php';
+        $cc_users = ticket_comment_cc_user_ids($_POST['cc_users'] ?? [], $user);
         $stop_timer = is_agent() && (isset($_POST['stop_timer']) || ($new_status && ticket_status_group_from_status($new_status) === 'done'));
         $manual_date_input = trim($_POST['manual_date'] ?? date('Y-m-d'));
         $manual_duration_input = trim((string) ($_POST['manual_duration_minutes'] ?? ''));

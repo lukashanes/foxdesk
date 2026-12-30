@@ -479,6 +479,17 @@ function find_attachment_by_relative_path($relative_path)
 }
 
 /**
+ * Whether a file was attached to a comment that no longer exists.
+ *
+ * Deleting a comment clears the link from its files, so such a file can no
+ * longer be matched to a comment the reader may see. It stays with the team.
+ */
+function attachment_lost_its_comment(array $attachment): bool
+{
+    return empty($attachment['comment_id']) && !empty($attachment['is_comment_attachment']);
+}
+
+/**
  * Check whether the current logged-in user can access an attachment.
  */
 function attachment_user_can_access($attachment, $user = null)
@@ -500,7 +511,8 @@ function attachment_user_can_access($attachment, $user = null)
         return false;
     }
 
-    if ((!empty($attachment['is_internal']) || !empty($attachment['comment_is_internal']))
+    if ((!empty($attachment['is_internal']) || !empty($attachment['comment_is_internal'])
+            || attachment_lost_its_comment((array) $attachment))
         && !in_array($user['role'] ?? '', ['admin', 'agent'], true)) {
         return false;
     }

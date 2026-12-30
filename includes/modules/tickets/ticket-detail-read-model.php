@@ -36,9 +36,20 @@ function ticket_detail_visible_attachments(array $attachments, array $visible_co
     }
 
     return array_values(array_filter($attachments, static function (array $attachment) use ($visible_comment_ids): bool {
-        return empty($attachment['is_internal'])
+        return ticket_detail_attachment_is_customer_visible($attachment)
             && (empty($attachment['comment_id']) || isset($visible_comment_ids[(int) $attachment['comment_id']]));
     }));
+}
+
+/**
+ * A file the customer may be shown: not marked internal, and not left behind by
+ * a deleted comment (its link to the comment is cleared on deletion, so nothing
+ * says any more whether that comment was an internal note).
+ */
+function ticket_detail_attachment_is_customer_visible(array $attachment): bool
+{
+    return empty($attachment['is_internal'])
+        && !(empty($attachment['comment_id']) && !empty($attachment['is_comment_attachment']));
 }
 
 function ticket_detail_initial_attachments(array $attachments): array
@@ -129,7 +140,7 @@ function ticket_detail_activity_data(int $ticket_id, bool $strict = false): arra
     return [
         'comments' => get_ticket_comments($ticket_id),
         'attachments' => array_values(array_filter(get_ticket_attachments($ticket_id),
-            static fn(array $attachment): bool => is_agent() || empty($attachment['is_internal']))),
+            static fn(array $attachment): bool => is_agent() || ticket_detail_attachment_is_customer_visible($attachment))),
         'time_entries' => get_ticket_time_entries($ticket_id, $strict),
         'time_breakdown' => get_ticket_time_breakdown($ticket_id, $strict),
     ];

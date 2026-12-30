@@ -1960,4 +1960,10 @@ return [
     'Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.' => 'لا تزال الرسائل التي تتجاوز الحد تُحفظ، ولكن دون تأكيد. يتلقى المسؤولون تنبيهًا واحدًا يوميًا. أدخل 0 لإيقاف الردود التلقائية.',
     'Delete closed tickets after 3 years' => 'حذف التذاكر المغلقة بعد 3 سنوات',
     'Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.' => 'متوقف افتراضيًا. يحذف نهائيًا التذاكر المغلقة التي لم تتغير منذ 3 سنوات، بما في ذلك التعليقات وسجلات الوقت والملفات.',
+    'profile.email_change.sent' => 'أرسلنا رابط تأكيد إلى {email}. سيتغير بريدك الإلكتروني بعد فتح الرابط.',
+    'profile.email_change.send_failed' => 'تعذر إرسال رسالة التأكيد. اطلب من أحد المسؤولين تغيير بريدك الإلكتروني.',
+    'profile.email_change.invalid_link' => 'رابط التأكيد هذا غير صالح أو انتهت صلاحيته.',
+    'profile.email_change.mail_subject' => 'أكّد عنوان بريدك الإلكتروني الجديد',
+    'profile.email_change.mail_intro' => 'تم إدخال هذا العنوان كبريد إلكتروني جديد لحساب في {app_name}. لتأكيده، سجّل الدخول إلى ذلك الحساب وافتح هذا الرابط:',
+    'profile.email_change.mail_expiry' => 'الرابط صالح لمدة 24 ساعة. إذا لم تطلب هذا التغيير، يمكنك تجاهل هذه الرسالة.',
 ];

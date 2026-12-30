@@ -22,6 +22,22 @@ $notification_preferences_available = column_exists('users', 'email_notification
 $contact_phone_column_exists = column_exists('users', 'contact_phone');
 $notes_column_exists = column_exists('users', 'notes');
 
+// A new email address counts after its owner opens the link sent to it.
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['confirm_email'])) {
+    require_once BASE_PATH . '/includes/email-change.php';
+    $email_change_result = email_change_confirm($user, (string) $_GET['confirm_email']);
+    if ($email_change_result === 'changed') {
+        $user = current_user(true);
+        $_SESSION['user_email'] = $user['email'];
+        flash(t('Email updated.'), 'success');
+    } elseif ($email_change_result === 'taken') {
+        flash(t('This email is already in use.'), 'error');
+    } else {
+        flash(t('profile.email_change.invalid_link'), 'error');
+    }
+    redirect('profile');
+}
+
 // Handle form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_csrf_token();
@@ -83,10 +99,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $existing = db_fetch_one("SELECT id FROM users WHERE email = ? AND id != ?", [$new_email, $user['id']]);
             if ($existing) {
                 flash(t('This email is already in use.'), 'error');
-            } else {
+            } elseif (($user['role'] ?? '') === 'admin') {
+                // An administrator already sets any address in Team.
                 db_update('users', ['email' => $new_email], 'id = ?', [$user['id']]);
                 $_SESSION['user_email'] = $new_email;
                 flash(t('Email updated.'), 'success');
+            } else {
+                // Anyone else first proves the address is theirs.
+                require_once BASE_PATH . '/includes/email-change.php';
+                $email_change_result = email_change_request($user, $new_email);
+                if ($email_change_result === 'sent') {
+                    flash(t('profile.email_change.sent', ['email' => $new_email]), 'success');
+                } elseif ($email_change_result === 'limited') {
+                    flash(t('Too many attempts. Please wait and try again.'), 'error');
+                } else {
+                    flash(t('profile.email_change.send_failed'), 'error');
+                }
             }
         }
         redirect('profile');

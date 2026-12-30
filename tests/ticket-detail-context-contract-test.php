@@ -31,6 +31,7 @@ function get_statuses(): array { return [['id' => 1, 'name' => 'Open']]; }
 function ticket_tags_column_exists(): bool { return true; }
 function get_ticket_tags_array(string $tags): array { return array_filter(array_map('trim', explode(',', $tags))); }
 function get_all_users(): array { return [['id' => 11, 'first_name' => 'Agent']]; }
+function filter_people_visible_to_user(array $people, ?array $viewer = null): array { return $people; }
 function get_ticket_access_users(int $ticket_id): array { return [['id' => 12]]; }
 function get_latest_ticket_share(int $ticket_id): ?array { return ['is_revoked' => 0, 'expires_at' => null]; }
 function get_ticket_share_url(string $token): string { return 'https://share.test/' . $token; }

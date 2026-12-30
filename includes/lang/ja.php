@@ -1963,4 +1963,10 @@ return [
     'Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.' => '上限を超えたメッセージも保存されますが、確認メールは送信されません。管理者には 1 日 1 回通知が届きます。0 を入力すると自動返信がオフになります。',
     'Delete closed tickets after 3 years' => 'クローズしたチケットを 3 年後に削除',
     'Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.' => '初期設定ではオフです。3 年間クローズされたまま変更のないチケットを、コメント、作業時間、ファイルとともに完全に削除します。',
+    'profile.email_change.sent' => '{email} に確認用リンクを送信しました。リンクを開くとメールアドレスが変更されます。',
+    'profile.email_change.send_failed' => '確認メールを送信できませんでした。管理者にメールアドレスの変更を依頼してください。',
+    'profile.email_change.invalid_link' => 'この確認用リンクは無効か、有効期限が切れています。',
+    'profile.email_change.mail_subject' => '新しいメールアドレスの確認',
+    'profile.email_change.mail_intro' => 'このアドレスは、{app_name} のアカウントの新しいメールアドレスとして入力されました。確認するには、そのアカウントにログインしてこのリンクを開いてください:',
+    'profile.email_change.mail_expiry' => 'リンクの有効期間は 24 時間です。この変更に心当たりがない場合は、このメールを無視してください。',
 ];

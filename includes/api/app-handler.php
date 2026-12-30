@@ -307,7 +307,8 @@ function api_app_ticket_attachments(int $ticket_id, array $visible_comments): ar
     $attachments = [];
     foreach (function_exists('get_ticket_attachments') ? get_ticket_attachments($ticket_id) : [] as $attachment) {
         $comment_id = (int) ($attachment['comment_id'] ?? 0);
-        if ((!empty($attachment['is_internal']) && !is_agent())
+        // A file left behind by a deleted comment stays with the team.
+        if (((!empty($attachment['is_internal']) || ($comment_id <= 0 && !empty($attachment['is_comment_attachment']))) && !is_agent())
             || ($comment_id > 0 && !isset($visible_comment_ids[$comment_id]))) {
             continue;
         }

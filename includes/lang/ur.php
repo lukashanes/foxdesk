@@ -1960,4 +1960,10 @@ return [
     'Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.' => 'حد سے زیادہ پیغامات اب بھی محفوظ ہوتے ہیں، صرف تصدیق کے بغیر۔ منتظمین کو دن میں ایک اطلاع ملتی ہے۔ خودکار جوابات بند کرنے کے لیے 0 درج کریں۔',
     'Delete closed tickets after 3 years' => 'بند ٹکٹ 3 سال بعد حذف کریں',
     'Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.' => 'بطور ڈیفالٹ بند ہے۔ 3 سال سے بند اور غیر تبدیل شدہ ٹکٹ تبصروں، وقت کے اندراجات اور فائلوں سمیت مستقل طور پر حذف کرتا ہے۔',
+    'profile.email_change.sent' => 'ہم نے {email} پر تصدیقی لنک بھیج دیا ہے۔ لنک کھولنے کے بعد آپ کی ای میل تبدیل ہو جائے گی۔',
+    'profile.email_change.send_failed' => 'تصدیقی ای میل نہیں بھیجی جا سکی۔ اپنی ای میل تبدیل کروانے کے لیے منتظم سے رابطہ کریں۔',
+    'profile.email_change.invalid_link' => 'یہ تصدیقی لنک غلط ہے یا اس کی میعاد ختم ہو چکی ہے۔',
+    'profile.email_change.mail_subject' => 'اپنے نئے ای میل پتے کی تصدیق کریں',
+    'profile.email_change.mail_intro' => 'یہ پتہ {app_name} میں ایک اکاؤنٹ کی نئی ای میل کے طور پر درج کیا گیا ہے۔ تصدیق کے لیے اس اکاؤنٹ میں سائن ان کریں اور یہ لنک کھولیں:',
+    'profile.email_change.mail_expiry' => 'یہ لنک 24 گھنٹے کے لیے کارآمد ہے۔ اگر آپ نے اس تبدیلی کی درخواست نہیں کی تو اس ای میل کو نظر انداز کر دیں۔',
 ];

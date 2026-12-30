@@ -4,7 +4,7 @@
     function escapeHtml(value) {
         var div = document.createElement('div');
         div.textContent = value || '';
-        return div.innerHTML;
+        return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function fillTemplate(template, replacements) {

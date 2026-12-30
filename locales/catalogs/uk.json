@@ -1955,5 +1955,11 @@
     "Automatic replies per sender and day": "Автоматичних відповідей одному відправнику на день",
     "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "Повідомлення понад ліміт і далі зберігаються, лише без підтвердження. Адміністратори отримують одне сповіщення на день. Введіть 0, щоб вимкнути автоматичні відповіді.",
     "Delete closed tickets after 3 years": "Видаляти закриті заявки через 3 роки",
-    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Типово вимкнено. Остаточно видаляє заявки, закриті й незмінні протягом 3 років, разом із коментарями, записами часу та файлами."
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Типово вимкнено. Остаточно видаляє заявки, закриті й незмінні протягом 3 років, разом із коментарями, записами часу та файлами.",
+    "profile.email_change.sent": "Ми надіслали посилання для підтвердження на адресу {email}. Електронна адреса зміниться, коли ви відкриєте посилання.",
+    "profile.email_change.send_failed": "Не вдалося надіслати лист із підтвердженням. Попросіть адміністратора змінити вашу електронну адресу.",
+    "profile.email_change.invalid_link": "Це посилання для підтвердження недійсне або термін його дії минув.",
+    "profile.email_change.mail_subject": "Підтвердьте нову електронну адресу",
+    "profile.email_change.mail_intro": "Цю адресу було вказано як нову електронну адресу облікового запису в {app_name}. Щоб підтвердити її, увійдіть у цей обліковий запис і відкрийте посилання:",
+    "profile.email_change.mail_expiry": "Посилання дійсне 24 години. Якщо ви не просили про цю зміну, можете проігнорувати цей лист."
 }

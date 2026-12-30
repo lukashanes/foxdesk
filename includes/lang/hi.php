@@ -1960,4 +1960,10 @@ return [
     'Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.' => 'सीमा से अधिक संदेश अब भी सहेजे जाते हैं, केवल पुष्टि नहीं भेजी जाती। व्यवस्थापकों को दिन में एक सूचना मिलती है। स्वचालित उत्तर बंद करने के लिए 0 दर्ज करें।',
     'Delete closed tickets after 3 years' => 'बंद टिकट 3 साल बाद हटाएँ',
     'Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.' => 'डिफ़ॉल्ट रूप से बंद। 3 साल से बंद और अपरिवर्तित टिकटों को टिप्पणियों, समय प्रविष्टियों और फ़ाइलों सहित स्थायी रूप से हटाता है।',
+    'profile.email_change.sent' => 'हमने {email} पर पुष्टि लिंक भेज दिया है। लिंक खोलने के बाद आपका ईमेल बदल जाएगा।',
+    'profile.email_change.send_failed' => 'पुष्टि ईमेल नहीं भेजा जा सका। अपना ईमेल बदलवाने के लिए किसी व्यवस्थापक से कहें।',
+    'profile.email_change.invalid_link' => 'यह पुष्टि लिंक अमान्य है या इसकी समय-सीमा समाप्त हो गई है।',
+    'profile.email_change.mail_subject' => 'अपने नए ईमेल पते की पुष्टि करें',
+    'profile.email_change.mail_intro' => 'यह पता {app_name} में एक खाते के नए ईमेल के रूप में दर्ज किया गया है। पुष्टि करने के लिए उस खाते में साइन इन करें और यह लिंक खोलें:',
+    'profile.email_change.mail_expiry' => 'यह लिंक 24 घंटे तक मान्य है। यदि आपने यह बदलाव नहीं माँगा है, तो इस ईमेल को अनदेखा कर सकते हैं।',
 ];

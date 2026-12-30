@@ -411,7 +411,7 @@
                                         ?>
                                         <div class="flex items-center justify-end gap-2">
                                             <button type="button" class="text-blue-600 hover:text-blue-800"
-                                                onclick='openEntryModal(<?php echo json_encode($entry_data, JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'
+                                                onclick='openEntryModal(<?php echo json_encode($entry_data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'
                                                 title="<?php echo e(t('Edit')); ?>">
                                                 <?php echo get_icon('edit', 'w-4 h-4'); ?>
                                             </button>

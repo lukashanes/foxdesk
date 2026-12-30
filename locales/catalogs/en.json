@@ -1955,5 +1955,11 @@
     "Automatic replies per sender and day": "Automatic replies per sender and day",
     "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.",
     "Delete closed tickets after 3 years": "Delete closed tickets after 3 years",
-    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files."
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.",
+    "profile.email_change.sent": "We sent a confirmation link to {email}. Your email changes after you open the link.",
+    "profile.email_change.send_failed": "The confirmation email could not be sent. Ask an administrator to change your email.",
+    "profile.email_change.invalid_link": "This confirmation link is invalid or has expired.",
+    "profile.email_change.mail_subject": "Confirm your new email address",
+    "profile.email_change.mail_intro": "This address was entered as the new email of an account in {app_name}. To confirm it, sign in to that account and open this link:",
+    "profile.email_change.mail_expiry": "The link is valid for 24 hours. If you did not ask for this change, you can ignore this email."
 }

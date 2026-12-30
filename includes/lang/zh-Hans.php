@@ -1963,4 +1963,10 @@ return [
     'Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.' => '超出上限的邮件仍会保存，只是不发送确认。管理员每天收到一次提醒。输入 0 可关闭自动回复。',
     'Delete closed tickets after 3 years' => '3 年后删除已关闭的工单',
     'Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.' => '默认关闭。永久删除已关闭且 3 年未更改的工单，包括评论、工时记录和文件。',
+    'profile.email_change.sent' => '我们已向 {email} 发送确认链接。打开链接后，您的电子邮件才会更改。',
+    'profile.email_change.send_failed' => '无法发送确认邮件。请联系管理员更改您的电子邮件。',
+    'profile.email_change.invalid_link' => '此确认链接无效或已过期。',
+    'profile.email_change.mail_subject' => '确认您的新电子邮件地址',
+    'profile.email_change.mail_intro' => '此地址已被填写为 {app_name} 中某个帐户的新电子邮件。要确认，请登录该帐户并打开此链接：',
+    'profile.email_change.mail_expiry' => '链接有效期为 24 小时。如果您没有申请此更改，可以忽略此邮件。',
 ];

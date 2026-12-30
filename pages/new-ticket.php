@@ -38,7 +38,7 @@ try {
 $staff_users = [];
 $all_users_list = [];
 if (is_admin() || is_agent()) {
-    $all_users_raw = get_all_users();
+    $all_users_raw = filter_people_visible_to_user(get_all_users());
     foreach ($all_users_raw as $u) {
         if (in_array($u['role'], ['admin', 'agent'])) {
             $staff_users[] = $u;

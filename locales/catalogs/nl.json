@@ -1955,5 +1955,11 @@
     "Automatic replies per sender and day": "Automatische antwoorden per afzender per dag",
     "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "Berichten boven de limiet worden nog steeds opgeslagen, alleen zonder bevestiging. Beheerders krijgen één melding per dag. Voer 0 in om automatische antwoorden uit te schakelen.",
     "Delete closed tickets after 3 years": "Gesloten tickets na 3 jaar verwijderen",
-    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Standaard uit. Verwijdert definitief tickets die 3 jaar gesloten en ongewijzigd zijn, inclusief reacties, tijdregistraties en bestanden."
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Standaard uit. Verwijdert definitief tickets die 3 jaar gesloten en ongewijzigd zijn, inclusief reacties, tijdregistraties en bestanden.",
+    "profile.email_change.sent": "We hebben een bevestigingslink naar {email} gestuurd. Je e-mailadres wordt gewijzigd zodra je de link opent.",
+    "profile.email_change.send_failed": "De bevestigingsmail kon niet worden verzonden. Vraag een beheerder om je e-mailadres te wijzigen.",
+    "profile.email_change.invalid_link": "Deze bevestigingslink is ongeldig of verlopen.",
+    "profile.email_change.mail_subject": "Bevestig je nieuwe e-mailadres",
+    "profile.email_change.mail_intro": "Dit adres is opgegeven als het nieuwe e-mailadres van een account in {app_name}. Meld je aan bij dat account en open deze link om het te bevestigen:",
+    "profile.email_change.mail_expiry": "De link is 24 uur geldig. Als je niet om deze wijziging hebt gevraagd, kun je deze e-mail negeren."
 }

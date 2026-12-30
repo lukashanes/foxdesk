@@ -1955,5 +1955,11 @@
     "Automatic replies per sender and day": "Gönderen başına günlük otomatik yanıt sayısı",
     "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "Sınırı aşan iletiler yine kaydedilir, yalnızca onay gönderilmez. Yöneticiler günde bir uyarı alır. Otomatik yanıtları kapatmak için 0 girin.",
     "Delete closed tickets after 3 years": "Kapalı talepleri 3 yıl sonra sil",
-    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Varsayılan olarak kapalıdır. 3 yıldır kapalı olan ve değişmeyen talepleri yorumlar, zaman kayıtları ve dosyalarla birlikte kalıcı olarak siler."
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Varsayılan olarak kapalıdır. 3 yıldır kapalı olan ve değişmeyen talepleri yorumlar, zaman kayıtları ve dosyalarla birlikte kalıcı olarak siler.",
+    "profile.email_change.sent": "{email} adresine bir onay bağlantısı gönderdik. Bağlantıyı açtığınızda e-postanız değişir.",
+    "profile.email_change.send_failed": "Onay e-postası gönderilemedi. E-postanızı değiştirmesi için bir yöneticiye başvurun.",
+    "profile.email_change.invalid_link": "Bu onay bağlantısı geçersiz veya süresi dolmuş.",
+    "profile.email_change.mail_subject": "Yeni e-posta adresinizi onaylayın",
+    "profile.email_change.mail_intro": "Bu adres, {app_name} içindeki bir hesabın yeni e-postası olarak girildi. Onaylamak için o hesapta oturum açın ve şu bağlantıyı açın:",
+    "profile.email_change.mail_expiry": "Bağlantı 24 saat geçerlidir. Bu değişikliği siz istemediyseniz bu e-postayı yok sayabilirsiniz."
 }

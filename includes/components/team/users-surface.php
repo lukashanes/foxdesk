@@ -215,7 +215,7 @@
                                                         <?php echo get_icon('clock', 'w-4 h-4'); ?>
                                                     </a>
                                                     <button type="button"
-                                                        onclick='editUser(<?php echo json_encode($u, JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'
+                                                        onclick='editUser(<?php echo json_encode($u, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'
                                                         class="p-1.5 rounded hover:bg-blue-50 dark:bg-blue-900/20 text-blue-500 hover:text-blue-700 transition-colors"
                                                         title="<?php echo e(t('Edit')); ?>">
                                                         <?php echo get_icon('edit', 'w-4 h-4'); ?>

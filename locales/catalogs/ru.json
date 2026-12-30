@@ -1955,5 +1955,11 @@
     "Automatic replies per sender and day": "Автоматических ответов одному отправителю в день",
     "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "Сообщения сверх лимита по-прежнему сохраняются, только без подтверждения. Администраторы получают одно уведомление в день. Введите 0, чтобы отключить автоматические ответы.",
     "Delete closed tickets after 3 years": "Удалять закрытые заявки через 3 года",
-    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "По умолчанию выключено. Безвозвратно удаляет заявки, закрытые и не менявшиеся 3 года, вместе с комментариями, записями времени и файлами."
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "По умолчанию выключено. Безвозвратно удаляет заявки, закрытые и не менявшиеся 3 года, вместе с комментариями, записями времени и файлами.",
+    "profile.email_change.sent": "Мы отправили ссылку для подтверждения на адрес {email}. Адрес электронной почты изменится, когда вы откроете ссылку.",
+    "profile.email_change.send_failed": "Не удалось отправить письмо с подтверждением. Попросите администратора изменить ваш адрес электронной почты.",
+    "profile.email_change.invalid_link": "Эта ссылка для подтверждения недействительна или срок её действия истёк.",
+    "profile.email_change.mail_subject": "Подтвердите новый адрес электронной почты",
+    "profile.email_change.mail_intro": "Этот адрес был указан как новый адрес электронной почты учётной записи в {app_name}. Чтобы подтвердить его, войдите в эту учётную запись и откройте ссылку:",
+    "profile.email_change.mail_expiry": "Ссылка действительна 24 часа. Если вы не запрашивали это изменение, просто проигнорируйте это письмо."
 }

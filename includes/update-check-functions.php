@@ -392,11 +392,34 @@ function parse_github_release_body(string $body): array
 }
 
 /**
+ * Whether an update package may be downloaded from this address.
+ *
+ * @param string $url Address announced by the version check.
+ */
+function update_download_url_is_trusted(string $url): bool
+{
+    // The version check only announces a release. The package itself is accepted
+    // from one place: https://github.com/<FOXDESK_GITHUB_REPO>/releases/download/<tag>/<file>.zip
+    // Both sources of the address (the project's version check and the GitHub
+    // Releases API) produce exactly this form, so an announcement that points
+    // anywhere else (another repository, another host, the project site) is refused.
+    $repo = defined('FOXDESK_GITHUB_REPO') ? (string) FOXDESK_GITHUB_REPO : '';
+    if (!preg_match('~^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}$~', $repo)) {
+        return false;
+    }
+
+    return preg_match(
+        '~^https://github\.com/' . preg_quote($repo, '~')
+            . '/releases/download/[A-Za-z0-9][A-Za-z0-9._-]{0,99}/[A-Za-z0-9][A-Za-z0-9._-]{0,149}\.zip$~Di',
+        $url
+    ) === 1 && !str_contains($url, '..');
+}
+
+/**
  * Download an update package from a remote URL.
  *
- * Allowed sources:
- *   - foxdesk.net (HTTPS; foxdesk.org remains a legacy alias)
- *   - GitHub (github.com, objects.githubusercontent.com)
+ * Allowed source: a release asset of FOXDESK_GITHUB_REPO on github.com, see
+ * update_download_url_is_trusted().
  *
  * @param string $url The URL to download from.
  * @return string|false Local file path on success, false on failure.
@@ -407,29 +430,8 @@ function download_remote_update(string $url): string|false
         return false;
     }
 
-    // Security: only allow HTTPS downloads from trusted hosts
-    $parsed = parse_url($url);
-    $host = strtolower($parsed['host'] ?? '');
-    $scheme = strtolower($parsed['scheme'] ?? '');
-
-    $allowed_hosts = [
-        'foxdesk.net',
-        'foxdesk.org',
-        'github.com',
-        'objects.githubusercontent.com',
-    ];
-
-    $is_trusted = false;
-    if ($scheme === 'https') {
-        foreach ($allowed_hosts as $allowed) {
-            if ($host === $allowed || str_ends_with($host, '.' . $allowed)) {
-                $is_trusted = true;
-                break;
-            }
-        }
-    }
-
-    if (!$is_trusted) {
+    // Security: the package may only come from this project's release downloads.
+    if (!update_download_url_is_trusted($url)) {
         if (function_exists('debug_log')) {
             debug_log('Update download blocked: untrusted source', [], 'warning', 'update-check');
         }

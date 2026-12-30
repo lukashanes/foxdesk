@@ -1998,4 +1998,10 @@ return [
     'Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.' => 'پیام‌های بیش از سقف همچنان ذخیره می‌شوند، فقط بدون تأییدیه. مدیران روزی یک هشدار دریافت می‌کنند. برای خاموش کردن پاسخ‌های خودکار 0 وارد کنید.',
     'Delete closed tickets after 3 years' => 'حذف تیکت‌های بسته پس از ۳ سال',
     'Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.' => 'به‌طور پیش‌فرض خاموش است. تیکت‌هایی را که ۳ سال بسته و بدون تغییر بوده‌اند، همراه با نظرها، ثبت زمان و فایل‌ها برای همیشه حذف می‌کند.',
+    'profile.email_change.sent' => 'پیوند تأیید را به {email} فرستادیم. ایمیل شما پس از باز کردن پیوند تغییر می‌کند.',
+    'profile.email_change.send_failed' => 'ایمیل تأیید ارسال نشد. از یک مدیر بخواهید ایمیل شما را تغییر دهد.',
+    'profile.email_change.invalid_link' => 'این پیوند تأیید نامعتبر است یا منقضی شده است.',
+    'profile.email_change.mail_subject' => 'نشانی ایمیل جدید خود را تأیید کنید',
+    'profile.email_change.mail_intro' => 'این نشانی به‌عنوان ایمیل جدید یک حساب در {app_name} وارد شده است. برای تأیید، وارد آن حساب شوید و این پیوند را باز کنید:',
+    'profile.email_change.mail_expiry' => 'این پیوند ۲۴ ساعت اعتبار دارد. اگر این تغییر را درخواست نکرده‌اید، می‌توانید این ایمیل را نادیده بگیرید.',
 ];

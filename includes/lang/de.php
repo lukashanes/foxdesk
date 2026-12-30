@@ -1960,4 +1960,10 @@ return [
     'Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.' => 'Nachrichten über dem Limit werden weiterhin gespeichert, nur ohne Bestätigung. Administratoren erhalten eine Warnung pro Tag. Mit 0 schalten Sie automatische Antworten aus.',
     'Delete closed tickets after 3 years' => 'Geschlossene Tickets nach 3 Jahren löschen',
     'Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.' => 'Standardmäßig aus. Löscht Tickets endgültig, die seit 3 Jahren geschlossen und unverändert sind, einschließlich Kommentaren, Zeiteinträgen und Dateien.',
+    'profile.email_change.sent' => 'Wir haben einen Bestätigungslink an {email} gesendet. Ihre E-Mail-Adresse wird geändert, sobald Sie den Link öffnen.',
+    'profile.email_change.send_failed' => 'Die Bestätigungs-E-Mail konnte nicht gesendet werden. Bitten Sie einen Administrator, Ihre E-Mail-Adresse zu ändern.',
+    'profile.email_change.invalid_link' => 'Dieser Bestätigungslink ist ungültig oder abgelaufen.',
+    'profile.email_change.mail_subject' => 'Bestätigen Sie Ihre neue E-Mail-Adresse',
+    'profile.email_change.mail_intro' => 'Diese Adresse wurde als neue E-Mail-Adresse eines Kontos in {app_name} angegeben. Melden Sie sich zur Bestätigung bei diesem Konto an und öffnen Sie diesen Link:',
+    'profile.email_change.mail_expiry' => 'Der Link ist 24 Stunden gültig. Wenn Sie diese Änderung nicht angefordert haben, können Sie diese E-Mail ignorieren.',
 ];

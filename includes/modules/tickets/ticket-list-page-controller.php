@@ -217,7 +217,7 @@ $ticket_status_display_name = static function (array $ticket) use ($statuses): s
 $priorities = get_priorities();
 $filter_users = [];
 if (is_agent()) {
-    $filter_users = get_all_users();
+    $filter_users = filter_people_visible_to_user(get_all_users());
 }
 // Inline-edit data: assignable agents + ticket types
 $assignable_agents = [];

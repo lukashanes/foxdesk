@@ -123,14 +123,14 @@
                                                     </a>
                                                     <?php if (!$active_token): ?>
                                                             <button type="button"
-                                                                onclick='editAiAgent(<?php echo json_encode($agent, JSON_HEX_APOS | JSON_HEX_QUOT); ?>, null)'
+                                                                onclick='editAiAgent(<?php echo json_encode($agent, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>, null)'
                                                                 class="p-1.5 rounded hover:bg-green-50 text-green-500 hover:text-green-700 transition-colors"
                                                                 title="<?php echo e(t('Create token with access')); ?>">
                                                                 <?php echo get_icon('key', 'w-4 h-4'); ?>
                                                             </button>
                                                     <?php endif; ?>
                                                     <button type="button"
-                                                        onclick='editAiAgent(<?php echo json_encode($agent, JSON_HEX_APOS | JSON_HEX_QUOT); ?>, <?php echo json_encode($active_token, JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'
+                                                        onclick='editAiAgent(<?php echo json_encode($agent, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>, <?php echo json_encode($active_token, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'
                                                         class="p-1.5 rounded hover:bg-blue-50 dark:bg-blue-900/20 text-blue-500 hover:text-blue-700 transition-colors"
                                                         title="<?php echo e(t('Edit')); ?>">
                                                         <?php echo get_icon('edit', 'w-4 h-4'); ?>

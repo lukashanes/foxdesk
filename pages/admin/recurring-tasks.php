@@ -331,13 +331,13 @@ include BASE_PATH . '/includes/header.php';
                                     </form>
 
                                     <!-- Edit -->
-                                    <button onclick='editTask(<?php echo json_encode($task, JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'
+                                    <button onclick='editTask(<?php echo json_encode($task, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'
                                         class="text-blue-600 hover:text-blue-800 text-sm font-medium px-1" title="<?php echo e(t('Edit')); ?>">
                                         <?php echo get_icon('edit', 'inline-block'); ?>
                                     </button>
 
                                     <!-- Preview -->
-                                    <button onclick='openPreviewModal(<?php echo json_encode($task, JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'
+                                    <button onclick='openPreviewModal(<?php echo json_encode($task, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'
                                         class="hover:text-blue-800 text-sm font-medium px-1 text-theme-muted" title="<?php echo e(t('Preview Ticket')); ?>">
                                         <?php echo get_icon('eye', 'inline-block'); ?>
                                     </button>
@@ -637,23 +637,23 @@ include BASE_PATH . '/includes/header.php';
         agents: <?php echo json_encode(array_combine(
             array_column($agents, 'id'),
             array_map(fn($a) => trim($a['first_name'] . ' ' . $a['last_name']), $agents)
-        ), JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
+        ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
         priorities: <?php echo json_encode(array_combine(
             array_column($priorities, 'id'),
             array_column($priorities, 'name')
-        ), JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
+        ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
         statuses: <?php echo json_encode(array_combine(
             array_column($statuses, 'id'),
             array_column($statuses, 'name')
-        ), JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
+        ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
         ticketTypes: <?php echo json_encode(array_combine(
             array_column($ticket_types, 'id'),
             array_column($ticket_types, 'name')
-        ), JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
+        ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
         organizations: <?php echo json_encode(array_combine(
             array_column($organizations, 'id'),
             array_column($organizations, 'name')
-        ), JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
+        ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
         labels: {
             title: <?php echo json_encode(t('Title')); ?>,
             description: <?php echo json_encode(t('Description')); ?>,

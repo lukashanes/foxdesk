@@ -1960,4 +1960,10 @@ return [
     'Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.' => '한도를 초과한 메시지도 저장되지만 확인 메일은 보내지 않습니다. 관리자는 하루에 한 번 알림을 받습니다. 자동 회신을 끄려면 0을 입력하세요.',
     'Delete closed tickets after 3 years' => '종료된 티켓을 3년 후 삭제',
     'Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.' => '기본적으로 꺼져 있습니다. 3년 동안 종료되고 변경되지 않은 티켓을 댓글, 시간 기록, 파일과 함께 영구 삭제합니다.',
+    'profile.email_change.sent' => '{email} 주소로 확인 링크를 보냈습니다. 링크를 열면 이메일이 변경됩니다.',
+    'profile.email_change.send_failed' => '확인 이메일을 보낼 수 없습니다. 관리자에게 이메일 변경을 요청하세요.',
+    'profile.email_change.invalid_link' => '이 확인 링크는 유효하지 않거나 만료되었습니다.',
+    'profile.email_change.mail_subject' => '새 이메일 주소 확인',
+    'profile.email_change.mail_intro' => '이 주소가 {app_name} 계정의 새 이메일로 입력되었습니다. 확인하려면 해당 계정에 로그인한 후 이 링크를 여세요:',
+    'profile.email_change.mail_expiry' => '링크는 24시간 동안 유효합니다. 이 변경을 요청하지 않았다면 이 이메일을 무시하셔도 됩니다.',
 ];

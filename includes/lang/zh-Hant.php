@@ -1963,4 +1963,10 @@ return [
     'Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.' => '超出上限的郵件仍會儲存，只是不傳送確認。管理員每天收到一次提醒。輸入 0 可關閉自動回覆。',
     'Delete closed tickets after 3 years' => '3 年後刪除已關閉的工單',
     'Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.' => '預設關閉。永久刪除已關閉且 3 年未變更的工單，包括留言、工時記錄和檔案。',
+    'profile.email_change.sent' => '我們已將確認連結寄至 {email}。開啟連結後，您的電子郵件才會變更。',
+    'profile.email_change.send_failed' => '無法寄出確認郵件。請聯絡管理員變更您的電子郵件。',
+    'profile.email_change.invalid_link' => '此確認連結無效或已過期。',
+    'profile.email_change.mail_subject' => '確認您的新電子郵件地址',
+    'profile.email_change.mail_intro' => '此地址已被填寫為 {app_name} 中某個帳戶的新電子郵件。若要確認，請登入該帳戶並開啟此連結：',
+    'profile.email_change.mail_expiry' => '連結有效期為 24 小時。如果您沒有要求此變更，可以忽略此郵件。',
 ];

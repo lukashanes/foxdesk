@@ -18,3 +18,29 @@ function ticket_conversation_user_can_access(int $ticket_id, int $user_id): bool
         return false;
     }
 }
+
+/**
+ * People the author of a comment may send a copy to.
+ *
+ * Choosing extra recipients is offered to the team only, so a choice sent by
+ * anyone else is ignored. Whether each chosen person may read the ticket is
+ * still decided when the notification is sent.
+ *
+ * @param mixed $requested Submitted user ids.
+ * @return int[]
+ */
+function ticket_comment_cc_user_ids($requested, ?array $author): array
+{
+    if (!is_array($requested) || !$author || !in_array($author['role'] ?? '', ['admin', 'agent'], true)) {
+        return [];
+    }
+
+    $ids = [];
+    foreach ($requested as $value) {
+        if (is_scalar($value) && (int) $value > 0) {
+            $ids[(int) $value] = true;
+        }
+    }
+
+    return array_slice(array_keys($ids), 0, 50);
+}

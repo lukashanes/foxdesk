@@ -421,7 +421,7 @@ document.addEventListener('click', function(event) {
     function escHtml(s) {
         var d = document.createElement('div');
         d.textContent = s || '';
-        return d.innerHTML;
+        return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function buildTimerUrl(t) {

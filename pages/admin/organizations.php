@@ -745,7 +745,7 @@ include BASE_PATH . '/includes/components/client-management-nav.php';
         if (str == null) return '';
         var div = document.createElement('div');
         div.textContent = String(str);
-        return div.innerHTML;
+        return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     // Edit Organization Modal Functions

@@ -60,7 +60,7 @@ function ticket_detail_context(int $ticket_id, array $ticket, array $user, array
         'tags_supported' => $tags_supported,
         'organizations' => ticket_detail_available_organizations($ticket, $user),
         'ticket_tags' => $ticket_tags,
-        'all_users' => is_agent() ? get_all_users() : [],
+        'all_users' => is_agent() ? filter_people_visible_to_user(get_all_users(), $user) : [],
         'share_state' => $share_state,
     ];
 }

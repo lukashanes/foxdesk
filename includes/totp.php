@@ -190,11 +190,15 @@ function verify_backup_code(int $user_id, string $code): bool
         return false;
     }
 
-    // Remove used code
+    // Remove used code. The code only counts if this request used it up, so two
+    // requests arriving together cannot both sign in with the same code.
     array_splice($stored_hashes, $index, 1);
-    db_update('users', [
+    $used = db_update('users', [
         'totp_backup_codes' => json_encode(array_values($stored_hashes))
-    ], 'id = ?', [$user_id]);
+    ], 'id = ? AND totp_backup_codes = ?', [$user_id, (string) $user['totp_backup_codes']]);
+    if ((int) $used !== 1) {
+        return false;
+    }
 
     if (function_exists('log_security_event')) {
         log_security_event('2fa_backup_used', $user_id, 'remaining=' . count($stored_hashes));

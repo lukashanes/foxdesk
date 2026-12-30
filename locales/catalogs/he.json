@@ -1955,5 +1955,11 @@
     "Automatic replies per sender and day": "תשובות אוטומטיות לכל שולח ביום",
     "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "הודעות מעל המגבלה עדיין נשמרות, רק ללא אישור. מנהלים מקבלים התראה אחת ביום. הזינו 0 כדי לכבות תשובות אוטומטיות.",
     "Delete closed tickets after 3 years": "מחיקת פניות סגורות אחרי 3 שנים",
-    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "כבוי כברירת מחדל. מוחק לצמיתות פניות סגורות שלא השתנו במשך 3 שנים, כולל תגובות, רישומי זמן וקבצים."
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "כבוי כברירת מחדל. מוחק לצמיתות פניות סגורות שלא השתנו במשך 3 שנים, כולל תגובות, רישומי זמן וקבצים.",
+    "profile.email_change.sent": "שלחנו קישור אישור אל {email}. הדוא\"ל שלך ישתנה לאחר פתיחת הקישור.",
+    "profile.email_change.send_failed": "לא ניתן היה לשלוח את הודעת האישור. בקש ממנהל מערכת לשנות את הדוא\"ל שלך.",
+    "profile.email_change.invalid_link": "קישור האישור הזה אינו תקף או שפג תוקפו.",
+    "profile.email_change.mail_subject": "אשר את כתובת הדוא\"ל החדשה שלך",
+    "profile.email_change.mail_intro": "כתובת זו הוזנה כדוא\"ל החדש של חשבון ב-{app_name}. כדי לאשר אותה, התחבר לחשבון זה ופתח את הקישור הבא:",
+    "profile.email_change.mail_expiry": "הקישור תקף למשך 24 שעות. אם לא ביקשת את השינוי הזה, אפשר להתעלם מהודעה זו."
 }

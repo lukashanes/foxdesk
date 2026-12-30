@@ -19,7 +19,8 @@ if (!$user_id) {
 // Get user details
 $user = get_user($user_id);
 
-if (!$user) {
+// A person the viewer may not look up reads the same as one who does not exist.
+if (!$user || !can_user_view_person($user, current_user())) {
     flash(t('User not found.'), 'error');
     redirect('admin', ['section' => 'users']);
 }

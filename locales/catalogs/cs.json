@@ -1955,5 +1955,11 @@
     "Automatic replies per sender and day": "Automatické odpovědi jednomu odesílateli za den",
     "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "Zprávy nad limit se dál ukládají, jen bez potvrzení. Správci dostanou jedno upozornění denně. Zadáním 0 automatické odpovědi vypnete.",
     "Delete closed tickets after 3 years": "Mazat uzavřené tikety po 3 letech",
-    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Ve výchozím stavu vypnuto. Trvale smaže tikety, které jsou 3 roky uzavřené a beze změny, včetně komentářů, záznamů času a souborů."
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Ve výchozím stavu vypnuto. Trvale smaže tikety, které jsou 3 roky uzavřené a beze změny, včetně komentářů, záznamů času a souborů.",
+    "profile.email_change.sent": "Na adresu {email} jsme poslali potvrzovací odkaz. E-mail se změní, až odkaz otevřete.",
+    "profile.email_change.send_failed": "Potvrzovací e-mail se nepodařilo odeslat. Požádejte o změnu e-mailu administrátora.",
+    "profile.email_change.invalid_link": "Tento potvrzovací odkaz je neplatný nebo jeho platnost vypršela.",
+    "profile.email_change.mail_subject": "Potvrďte svou novou e-mailovou adresu",
+    "profile.email_change.mail_intro": "Tato adresa byla zadána jako nový e-mail účtu v aplikaci {app_name}. Pro potvrzení se k tomuto účtu přihlaste a otevřete tento odkaz:",
+    "profile.email_change.mail_expiry": "Odkaz platí 24 hodin. Pokud jste o tuto změnu nežádali, můžete tento e-mail ignorovat."
 }

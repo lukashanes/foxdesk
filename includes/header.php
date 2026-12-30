@@ -701,7 +701,7 @@ if (file_exists(__DIR__ . '/pseudo-cron.php')) {
             function esc(s) {
                 var d = document.createElement('div');
                 d.textContent = s || '';
-                return d.innerHTML;
+                return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
             }
 
             function avatarClass(name, hue) {

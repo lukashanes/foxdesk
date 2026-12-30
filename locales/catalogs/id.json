@@ -1955,5 +1955,11 @@
     "Automatic replies per sender and day": "Balasan otomatis per pengirim per hari",
     "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "Pesan yang melebihi batas tetap disimpan, hanya tanpa konfirmasi. Administrator menerima satu peringatan per hari. Masukkan 0 untuk mematikan balasan otomatis.",
     "Delete closed tickets after 3 years": "Hapus tiket tertutup setelah 3 tahun",
-    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Nonaktif secara default. Menghapus permanen tiket yang tertutup dan tidak berubah selama 3 tahun, termasuk komentar, catatan waktu, dan file."
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Nonaktif secara default. Menghapus permanen tiket yang tertutup dan tidak berubah selama 3 tahun, termasuk komentar, catatan waktu, dan file.",
+    "profile.email_change.sent": "Kami telah mengirim tautan konfirmasi ke {email}. Email Anda berubah setelah Anda membuka tautan tersebut.",
+    "profile.email_change.send_failed": "Email konfirmasi tidak dapat dikirim. Minta administrator untuk mengubah email Anda.",
+    "profile.email_change.invalid_link": "Tautan konfirmasi ini tidak valid atau sudah kedaluwarsa.",
+    "profile.email_change.mail_subject": "Konfirmasi alamat email baru Anda",
+    "profile.email_change.mail_intro": "Alamat ini dimasukkan sebagai email baru untuk sebuah akun di {app_name}. Untuk mengonfirmasinya, masuk ke akun tersebut dan buka tautan ini:",
+    "profile.email_change.mail_expiry": "Tautan berlaku selama 24 jam. Jika Anda tidak meminta perubahan ini, abaikan email ini."
 }

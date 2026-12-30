@@ -355,6 +355,29 @@ function send_smtp_email($to, $subject, $body, $is_html, $config)
 }
 
 /**
+ * Ask the owner of a new address to confirm it (always sends, ignores
+ * notification settings). Written in the language of the person who asked.
+ */
+function send_email_change_confirmation($to, $confirm_link)
+{
+    $settings = get_settings();
+    $app_name = $settings['app_name'] ?? (defined('APP_NAME') ? APP_NAME : 'FoxDesk');
+    $subject = t('profile.email_change.mail_subject');
+    $body = t('Hello,') . "\n\n" . t('profile.email_change.mail_intro', ['app_name' => $app_name])
+        . "\n{$confirm_link}\n\n" . t('profile.email_change.mail_expiry');
+
+    return send_ticket_notification_email($to, $subject, $body, [
+        'language' => get_app_language(),
+        'eyebrow' => $app_name,
+        'title' => $subject,
+        'cta_label' => $subject,
+        'cta_url' => $confirm_link,
+        'preheader' => $subject,
+        'reason' => '',
+    ], true);
+}
+
+/**
  * Send password reset email (always sends, ignores notification settings)
  */
 function send_password_reset_email($to, $name, $reset_link)

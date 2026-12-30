@@ -1955,5 +1955,11 @@
     "Automatic replies per sender and day": "Respuestas automáticas por remitente y día",
     "Messages over the limit are still saved, only without a confirmation. Administrators get one alert a day. Enter 0 to turn automatic replies off.": "Los mensajes que superan el límite se siguen guardando, solo que sin confirmación. Los administradores reciben un aviso al día. Introduzca 0 para desactivar las respuestas automáticas.",
     "Delete closed tickets after 3 years": "Eliminar tickets cerrados después de 3 años",
-    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Desactivado de forma predeterminada. Elimina definitivamente los tickets cerrados y sin cambios durante 3 años, incluidos comentarios, registros de tiempo y archivos."
+    "Off by default. Permanently deletes tickets that are closed and unchanged for 3 years, including comments, time entries and files.": "Desactivado de forma predeterminada. Elimina definitivamente los tickets cerrados y sin cambios durante 3 años, incluidos comentarios, registros de tiempo y archivos.",
+    "profile.email_change.sent": "Hemos enviado un enlace de confirmación a {email}. Tu correo cambiará cuando abras el enlace.",
+    "profile.email_change.send_failed": "No se pudo enviar el correo de confirmación. Pide a un administrador que cambie tu correo.",
+    "profile.email_change.invalid_link": "Este enlace de confirmación no es válido o ha caducado.",
+    "profile.email_change.mail_subject": "Confirma tu nueva dirección de correo",
+    "profile.email_change.mail_intro": "Esta dirección se ha indicado como el nuevo correo de una cuenta en {app_name}. Para confirmarla, inicia sesión en esa cuenta y abre este enlace:",
+    "profile.email_change.mail_expiry": "El enlace es válido durante 24 horas. Si no has solicitado este cambio, puedes ignorar este correo."
 }

@@ -324,6 +324,150 @@ function can_user_use_organization($organization_id, $user = null): bool
 }
 
 /**
+ * Clients a person may look up: the client page, search and the people of a client.
+ *
+ * Null means every client: administrators and agents who work with all tickets.
+ * Any other agent gets the clients they are assigned to, plus the clients of the
+ * tickets they can already open. A customer gets their own clients.
+ *
+ * @return int[]|null
+ */
+function user_visible_client_ids(?array $user = null): ?array
+{
+    if ($user === null) {
+        $user = current_user();
+    }
+    if (!$user || empty($user['id'])) {
+        return [];
+    }
+
+    $role = (string) ($user['role'] ?? '');
+    if ($role === 'admin') {
+        return null;
+    }
+
+    $permissions = get_user_permissions((int) $user['id']) ?? [];
+    if ($role === 'agent' && ($permissions['ticket_scope'] ?? 'own') === 'all') {
+        return null;
+    }
+
+    $ids = get_user_organization_ids((int) $user['id']);
+    if ($role === 'agent') {
+        foreach (user_visible_ticket_column_values($user, 'organization_id') as $organization_id) {
+            $ids[] = $organization_id;
+        }
+    }
+
+    return normalize_organization_ids($ids);
+}
+
+/**
+ * Distinct client or requester ids of the tickets a person can open, using the
+ * same rule as the ticket list.
+ *
+ * @return int[]
+ */
+function user_visible_ticket_column_values(array $user, string $column): array
+{
+    if (!in_array($column, ['organization_id', 'user_id'], true)) {
+        return [];
+    }
+    require_once __DIR__ . '/ticket-query-functions.php';
+
+    $params = [];
+    $where = build_ticket_where_clause(build_ticket_visibility_filters_for_user($user, []), $params);
+    $values = [];
+    foreach (db_fetch_all("SELECT DISTINCT t.{$column} AS value FROM tickets t" . $where . " AND t.{$column} IS NOT NULL", $params) as $row) {
+        $values[] = (int) $row['value'];
+    }
+
+    return $values;
+}
+
+/**
+ * Whether a person may open the page of a client.
+ */
+function can_user_view_client($organization_id, ?array $user = null): bool
+{
+    $organization_id = (int) $organization_id;
+    if ($organization_id <= 0) {
+        return false;
+    }
+
+    $ids = user_visible_client_ids($user);
+    return $ids === null || in_array($organization_id, $ids, true);
+}
+
+/**
+ * Keep the people a team member may look up (profile, search, pickers).
+ *
+ * Administrators and agents who work with all tickets see everyone. Any other
+ * agent sees colleagues, the people of the clients they may look up, and the
+ * requesters of tickets they can open. Each row needs id and role.
+ */
+function filter_people_visible_to_user(array $people, ?array $viewer = null): array
+{
+    if ($viewer === null) {
+        $viewer = current_user();
+    }
+    if (!$viewer || empty($viewer['id'])) {
+        return [];
+    }
+
+    $viewer_id = (int) $viewer['id'];
+    $team = ['admin', 'agent'];
+    $client_ids = in_array($viewer['role'] ?? '', $team, true) ? user_visible_client_ids($viewer) : [];
+    if ($client_ids === null) {
+        return array_values($people);
+    }
+
+    $requester_ids = null;
+    $visible = [];
+    foreach ($people as $person) {
+        $person_id = (int) ($person['id'] ?? 0);
+        if ($person_id <= 0) {
+            continue;
+        }
+        if ($person_id === $viewer_id) {
+            $visible[] = $person;
+            continue;
+        }
+        if (!in_array($viewer['role'] ?? '', $team, true)) {
+            continue;
+        }
+        if (in_array($person['role'] ?? '', $team, true)) {
+            $visible[] = $person;
+            continue;
+        }
+
+        $person_clients = array_key_exists('permissions', $person) && array_key_exists('organization_id', $person) && isset($person['role'])
+            ? user_organization_ids_from_user($person)
+            : get_user_organization_ids($person_id);
+        if (array_intersect($person_clients, $client_ids)) {
+            $visible[] = $person;
+            continue;
+        }
+
+        if ($requester_ids === null) {
+            $requester_ids = array_flip(user_visible_ticket_column_values($viewer, 'user_id'));
+        }
+        if (isset($requester_ids[$person_id])) {
+            $visible[] = $person;
+        }
+    }
+
+    return $visible;
+}
+
+/**
+ * Whether a team member may look up one person.
+ */
+function can_user_view_person(array $person, ?array $viewer = null): bool
+{
+    return count(filter_people_visible_to_user([$person], $viewer)) === 1;
+}
+
+/**
  * Check whether a user can create a ticket on behalf of another user.
  */
 function can_user_create_ticket_for($target_user, $actor = null): bool
