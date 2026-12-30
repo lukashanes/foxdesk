@@ -55,7 +55,7 @@ Every release is published as an image for amd64 and arm64: `ghcr.io/lukashanes/
 git clone https://github.com/lukashanes/foxdesk.git
 cd foxdesk
 cp .env.example .env          # set DB_PASSWORD and DB_ROOT_PASSWORD
-echo "FOXDESK_IMAGE=ghcr.io/lukashanes/foxdesk:0.3.158" >> .env
+echo "FOXDESK_IMAGE=ghcr.io/lukashanes/foxdesk:0.3.159" >> .env
 docker compose pull app cron
 docker compose up -d --no-build
 ```
@@ -166,6 +166,8 @@ Tokens inherit the creating user's permissions and can be limited by capability.
 Calls use `index.php?page=api&action=agent-*`. Load `agent-docs`, then `agent-me`, at the start of an integration session, and send an `Idempotency-Key` header on write requests. Tokens are created in **Settings > Team & access > AI agents** (managed agents) or **Settings > API access** or **Profile > API access** (personal work-log keys or custom scopes).
 
 ## Releases and updates
+
+FoxDesk 0.3.159 (December 30, 2026) is a security release. All installations should update. Text written by customers is escaped more strictly on the ticket page and in notifications, a new email address in the profile takes effect only after its owner confirms it, agents limited to some clients look up only those clients and their people, files of a deleted comment stay with the team, and update packages are accepted only from the project's GitHub releases.
 
 FoxDesk 0.3.158 (December 23, 2026) limits what strangers can cause. Automatic replies to incoming e-mail have a daily limit while every message is still saved, attachments from unconfirmed senders are refused, public pages have stricter limits, and images that were never saved and old technical logs are removed. Agents and clients see ticket status and dates in the list again.
 

@@ -1,16 +1,15 @@
 {
-    "version": "0.3.158",
-    "date": "2026-12-23",
+    "version": "0.3.159",
+    "date": "2026-12-30",
     "min_php": "8.1",
     "changelog": [
-        "E-mail: automatic replies to incoming messages have a daily limit, 200 in total and 10 per sender by default. Messages over the limit are still saved and administrators get one alert a day. Change the limits in Settings > Email.",
-        "E-mail: attachments from senders nobody has confirmed are not saved. The message text is, with a note that files are missing.",
-        "Security: the request size limit also covers file forms, image and attachment links, the installer and the API without a valid key. Repeated wrong share links, file links and API keys are refused.",
-        "Maintenance: images pasted into a ticket or comment that was never saved are removed after a day. System, security and API logs are kept for 90 days.",
-        "Maintenance: a new option deletes tickets that have been closed and unchanged for 3 years. It is off by default.",
-        "Tickets: agents and clients see status, last update, priority and due date in the ticket list again.",
-        "Reports: setting a target total now gives exactly that amount when time is not a multiple of the rounding step.",
-        "API: the example shell scripts work on Debian and Ubuntu, read values with spaces from .env and send the required work date."
+        "Security: text written by customers, such as a ticket title from an e-mail subject or a person's name, is escaped more strictly on the ticket page, in notifications and in admin lists.",
+        "Security: a new email address in the profile takes effect after its owner opens a confirmation link sent to it. Administrators still change addresses directly.",
+        "Security: an agent limited to some clients opens and finds only those clients and their people, on the client page, in search, in user profiles and in people pickers.",
+        "Security: files of a deleted comment stay with the team and are no longer listed or served to the customer.",
+        "Security: sending a copy of a comment to other people and creating or revoking share links are accepted from the team only.",
+        "Security: a two-factor backup code works once even when two sign-in attempts arrive at the same moment.",
+        "Updates: the update package is downloaded only from the project's GitHub releases."
     ],
     "delete_files": []
 }

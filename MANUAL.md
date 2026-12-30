@@ -1,6 +1,6 @@
 # FoxDesk — User Manual
 
-> **Version 0.3.158** | Self-hosted PHP helpdesk & time-tracking platform
+> **Version 0.3.159** | Self-hosted PHP helpdesk & time-tracking platform
 
 ---
 
@@ -268,8 +268,11 @@ Clients (end users) have a simplified interface:
 - **Ticket View** — See ticket details and add public comments
 - **Profile** — Update name, email, password, language
 
+A new email address takes effect after its owner opens the confirmation link sent to it; the link is valid for 24 hours and works while signed in to the same account. This applies to agents too. If the confirmation cannot be delivered, an administrator changes the address in **Settings > Team & access** or **Settings > Clients**.
+
 Clients cannot see:
 - Internal notes
+- Files of a comment that has been deleted
 - Time tracking data
 - Other users' tickets
 - Admin settings or reports
@@ -494,6 +497,12 @@ Control who can create tickets via email:
 - **Session Security** — HttpOnly, SameSite, Secure cookie flags
 - **Login Throttling** — Protection against brute force
 
+### What Agents Can Look Up
+
+- An agent who works with all tickets, and every admin, can open every client and every person
+- Any other agent can open the clients they are assigned to and the clients of tickets they can open, and sees colleagues, the people of those clients and the requesters of their tickets. This covers the client page, search, user profiles and the people pickers
+- Sending a copy of a comment to other people and creating share links are team actions
+
 ### Admin Actions
 
 - Create/edit/archive users
@@ -586,6 +595,7 @@ Click any user name to see their activity:
 ### Auto-Update System
 
 FoxDesk checks for updates from foxdesk.net (primary) and GitHub releases (fallback).
+The update package itself is downloaded only from the project's GitHub releases.
 
 **Update process:**
 1. Admin sees update notification banner
